@@ -1,3 +1,4 @@
+<!-- ここから a-1 -->
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -19,6 +20,7 @@
       document.getElementById("app-icon").href = c.toDataURL("image/png");
     }, 500);
   </script>
+<!-- ここから a-2 -->
   <style>
     * { box-sizing: border-box; font-family: sans-serif; }
     body { margin: 0; padding: 8px; background: #e6f4f1; color: #2d3748; display: flex; justify-content: center; height: 100vh; overflow: hidden; touch-action: manipulation; }
@@ -32,6 +34,7 @@
     .btn-orange { background: #dd6b20 !important; color: #fff !important; }
     .btn-danger { background: #feb2b2 !important; color: #742a2a !important; padding: 4px 8px; font-size: 11px; }
     .btn-sm { padding: 4px 8px; font-size: 11px; }
+/* ここから a-3 */
     .ctrl-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
     .slot-pill { display: inline-flex; align-items: center; gap: 5px; background: #fff; padding: 3px 9px; border-radius: 9px; font-size: 12px; font-weight: bold; box-shadow: 0 2px 4px rgba(0,0,0,0.06); }
     .leave-badge { font-size: 11px; background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; padding: 2px 8px; border-radius: 8px; font-weight: bold; }
@@ -45,6 +48,7 @@
     table.board th.th-dr { background: #ebf8ff; color: #2b6cb0; }
     table.board th.th-dh { background: #e6fffa; color: #285e61; }
     table.board th.th-sq { background: #fffaf0; color: #c05621; }
+/* ここから a-4 */
     table.board td { border: 1px solid #e2e8f0; padding: 2px; vertical-align: top; height: 32px; font-size: 12px; }
     td.time-col { width: 56px; text-align: center; font-weight: bold; background: #f7fafc; color: #4a5568; vertical-align: middle; font-size: 11px; }
     td.slot-cell { cursor: pointer; transition: background 0.1s; }
@@ -61,6 +65,7 @@
     .appt-head { font-weight: bold; display: flex; justify-content: space-between; gap: 3px; }
     .appt-tx { font-weight: bold; margin-top: 1px; word-break: break-all; line-height: 1.3; }
     .dental-sym { font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 0.5px; }
+/* ここから a-5 */
     .week-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e0; }
     .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; min-height: 0; }
     .mini-day { background: #fff; border-radius: 8px; border: 1px solid #cbd5e0; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; transition: transform 0.1s; }
@@ -78,6 +83,7 @@
     .hm-break { height: 4px; background: #cbd5e0; margin: 1px 0; }
     .closed-banner { text-align: center; padding: 40px 20px; font-size: 18px; font-weight: bold; color: #718096; }
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 5px; flex-shrink: 0; }
+/* ここから a-6 */
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100; }
     .modal-body { width: 100%; max-width: 640px; max-height: 92vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 20px; padding: 16px; box-shadow: 8px 8px 16px #9fb8b3; }
     .modal-scroll { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
@@ -91,6 +97,7 @@
     .tooth-btn { padding: 5px 0; font-size: 11px; font-weight: bold; border: 1px solid #cbd5e0; background: #fff; border-radius: 5px; cursor: pointer; text-align: center; }
     .tooth-btn.active { background: #319795; color: #fff; border-color: #285e61; }
     .tooth-mid { border-right: 2px solid #2d3748 !important; }
+/* ここから a-7 */
     .tab-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
     .tab-btn { padding: 5px 9px; font-size: 11px; font-weight: bold; border-radius: 8px; border: 1px solid #cbd5e0; background: #fff; cursor: pointer; }
     .tab-btn.active { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
@@ -113,6 +120,7 @@
     .res-item:hover { border-color: #319795; background: #f0fff4; }
   </style>
 </head>
+<!-- ここから a-8 -->
 <body>
   <div class="box">
     <div class="top-bar">
@@ -148,6 +156,7 @@
         ※空き枠タップで即予約登録
       </div>
     </div>
+<!-- ここから a-9 -->
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
     <div class="main-split">
       <div class="left-pane">
@@ -169,8 +178,9 @@
         </div>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.2.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.2.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
+<!-- ここから a-10 -->
   <div class="modal" id="appt-modal">
     <div class="modal-body">
       <h3 id="modal-title" style="margin:0 0 10px; text-align:center; color:#285e61;">予約の登録</h3>
@@ -204,6 +214,7 @@
             <select id="f-time"></select>
           </div>
         </div>
+<!-- ここから a-11 -->
         <div class="sec-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:4px;">
             <span class="sec-lbl" style="margin:0;">① 部位選択（歯式ワンタップ・複数可）</span>
@@ -239,6 +250,7 @@
             <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
           </div>
         </div>
+<!-- ここから a-12 -->
         <div class="sec-box">
           <span class="sec-lbl">③ 所要時間・特別オプション</span>
           <div class="dur-row">
@@ -277,6 +289,7 @@
       </div>
     </div>
   </div>
+<!-- ここから a-13 -->
   <div class="modal" id="search-modal">
     <div class="modal-body" style="max-width:480px;">
       <h3 style="margin:0 0 10px; text-align:center; color:#2b6cb0;">🔍 患者予約検索</h3>
@@ -318,6 +331,7 @@
       </div>
     </div>
   </div>
+<!-- ここから a-14 -->
   <div class="modal" id="role-modal">
     <div class="modal-body" style="max-width:440px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 職員の職種設定（年休連動用）</h3>
@@ -332,6 +346,7 @@
   </div>
 
   <script>
+    // ここから a-14 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
     var curDate = "", appts = [], staffs = [], dayLeaves = [], holidays = {}, customClosed = {};
@@ -339,6 +354,7 @@
     var editingId = null, selectedDuration = 30, selectedTeeth = [], wholeArchLabel = "", freeTargetType = "DR";
     var proSel = { pre: "", item: "", act: "", opt: "" };
     var txStep = 1, firstTxLine = "";
+    // ここから a-15
     var PRESETS = {
       dh: [
         { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
@@ -359,7 +375,7 @@
       de: [
         { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30 }, { name: "FD-Cimp", min: 30 },
         { name: "BT", min: 30 }, { name: "試適", min: 30 }, { name: "試適（TOP）", min: 30 },
-        { name: "完成", min: 30 }, { name: "De新製したい", min: 30 }
+        { name: "完成", min: 30 }, { name: "De新製したい", min: 30 }, { name: "Deハセツ", min: 30 }
       ],
       wh: [
         { name: "ホワイトニング内容聞きたい", min: 30 }, { name: "Wトレー用印象", min: 30 },
@@ -370,10 +386,11 @@
         { name: "検診のみ", min: 30 }, { name: "検診引っかかった", min: 30 }, { name: "パノラマ説明", min: 30 },
         { name: "矯正相談", min: 30 }, { name: "ようす", min: 15 }, { name: "仮封ダツリ", min: 15 },
         { name: "dura ダツリ", min: 15 }, { name: "カクニン", min: 15 }, { name: "Deゆるい", min: 15 },
-        { name: "Deきつい", min: 15 }, { name: "折れた", min: 15 }, { name: "ハセツ", min: 15 },
+        { name: "Deきつい", min: 15 }, { name: "折れた", min: 15 }, { name: "ハセツ", min: 15 }, { name: "Deハセツ", min: 30 },
         { name: "RCT②", min: 10 }, { name: "Hys処", min: 10 }, { name: "sp", min: 10 }, { name: "抜糸", min: 10 }
       ]
     };
+    // ここから a-16
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderBoard(); renderWeekHeatmap(); }).catch(function(){});
 
     function api(path, opt) {
@@ -403,6 +420,7 @@
       document.getElementById("cur-date").value = curDate;
     }
     setToday();
+    // ここから a-17
     function addDaysStr(ds, days) {
       var p = ds.split("-").map(Number);
       var d = new Date(p[0], p[1]-1, p[2] + days);
@@ -441,6 +459,7 @@
       }
       return slots;
     }
+    // ここから a-18
     function timeToMin(t) {
       var p = t.split(":").map(Number);
       return p[0] * 60 + p[1];
@@ -463,6 +482,7 @@
       makeRow(lower, "lower-teeth");
     }
     initDentalGrid();
+    // ここから a-19
     function toggleTooth(code) {
       wholeArchLabel = "";
       var idx = selectedTeeth.indexOf(code);
@@ -512,6 +532,7 @@
       });
       document.getElementById("part-preview").innerText = formatTeethLabel() || "なし";
     }
+    // ここから a-20
     function setTreatmentWithStep(txt) {
       var txEl = document.getElementById("f-treatment");
       if (txStep === 2 && firstTxLine) {
@@ -548,6 +569,7 @@
       else addBtn.style.display = "none";
       checkFormReady();
     }
+    // ここから a-21
     function renderProMatrix() {
       function b(col, val, lbl) {
         var act = (proSel[col] === val) ? " active" : "";
@@ -580,6 +602,7 @@
       if (document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
       renderProMatrix();
     }
+    // ここから a-22
     function switchCat(cat, btnEl) {
       document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); });
       if (btnEl) btnEl.classList.add("active");
@@ -617,6 +640,7 @@
         }
       }
     }
+    // ここから a-23
     function setDuration(min) {
       selectedDuration = min;
       document.querySelectorAll(".dur-btn").forEach(function(b) {
@@ -651,6 +675,7 @@
       var t = document.getElementById("f-treatment").value.trim();
       document.getElementById("save-appt-btn").disabled = !(c && n && t);
     }
+    // ここから a-24
     function calcAutoSlotsForZone(zone) {
       var dhBase = 3, daAssistBase = 2;
       dayLeaves.forEach(function(lv) {
@@ -682,6 +707,7 @@
 
       var wrap = document.getElementById("board-wrap");
       if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + curDate + '）</div>'; return; }
+    // ここから a-25
       var lanes = ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
       var headers = '<tr><th style="width:56px;">時間</th>' +
         '<th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th>' +
@@ -715,6 +741,7 @@
             }).join("");
             return '<td class="slot-cell" onclick="openNewModal(\'' + sl.time + '\',\'SQUEEZE\')">' + sqCards + '</td>';
           }
+    // ここから a-26
           if (cellAppts.length > 0) {
             var a = cellAppts[0];
             var rows = spanRows(a.duration);
@@ -739,6 +766,7 @@
       }).join("");
       wrap.innerHTML = '<table class="board"><thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>';
     }
+    // ここから a-27
     function getOpenDaysList(startDs, count) {
       var list = [], dStr = startDs, guard = 0;
       while (list.length < count && guard < 60) {
@@ -786,6 +814,7 @@
     }
     function shiftWeek(diff) { weekOffset = Math.max(0, weekOffset + diff); renderWeekHeatmap(); }
     function jumpToDate(ds) { curDate = ds; document.getElementById("cur-date").value = curDate; loadAll(); }
+    // ここから a-28
     async function searchPatients() {
       var q = document.getElementById("pt-search-input").value.trim();
       var box = document.getElementById("pt-search-results");
@@ -808,6 +837,7 @@
           '<span style="color:#319795;">移動 ➡</span></div>';
       }).join("");
     }
+    // ここから a-29
     function setFreeType(t) {
       freeTargetType = t;
       document.getElementById("free-type-dr").classList.toggle("active", t === "DR");
@@ -843,6 +873,7 @@
             if (band === "PM" && sl1.zone !== "pm") continue;
             if (band === "EVENING" && m1 < 17 * 60) continue;
             if (band === "NIGHT" && m1 < 18 * 60) continue;
+    // ここから a-30
             var maxCount = 3;
             if (cfg) {
               maxCount = (freeTargetType === "DR") ? Number(cfg.dr_slots) : Number(cfg.dh_slots);
@@ -880,6 +911,7 @@
       }
       box.innerHTML = '<div style="background:#fed7d7; color:#c53030; padding:10px; border-radius:10px; font-size:12px; font-weight:bold; text-align:center;">45日以内に条件に合う空き枠が見つかりませんでした</div>';
     }
+    // ここから a-31
     function renderRoleList() {
       var box = document.getElementById("role-list");
       if (!staffs.length) { box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>'; return; }
@@ -902,30 +934,8 @@
       await api("/staff?name=eq." + encodeURIComponent(name), { method: "PATCH", body: JSON.stringify({ role: roleVal }) });
       await loadAll();
     }
-    function renderRoleList() {
-      var box = document.getElementById("role-list");
-      if (!staffs.length) { box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>'; return; }
-      box.innerHTML = staffs.map(function(s) {
-        var r = s.role || "";
-        return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; margin-bottom:6px; background:#fff; border-radius:10px; border:1px solid #cbd5e0;">' +
-          '<strong style="font-size:13px;">' + escapeHtml(s.name) + '</strong>' +
-          '<select style="width:auto; padding:5px 8px; font-size:12px;" onchange="saveStaffRole(\'' + s.name + '\', this.value)">' +
-            '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
-            '<option value="DR"' + (r === "DR" ? " selected" : "") + '>Dr</option>' +
-            '<option value="DH"' + (r === "DH" ? " selected" : "") + '>常勤DH</option>' +
-            '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パートDH</option>' +
-            '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>常勤DA</option>' +
-            '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パートDA</option>' +
-            '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付専念DA</option>' +
-          '</select></div>';
-      }).join("");
-    }
-    async function saveStaffRole(name, roleVal) {
-      await api("/staff?name=eq." + encodeURIComponent(name), { method: "PATCH", body: JSON.stringify({ role: roleVal }) });
-      await loadAll();
-    }
-    
-        function escapeHtml(s) {
+    // ここから a-32
+    function escapeHtml(s) {
       return String(s || "").replace(/[&<>"']/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]; });
     }
     function populateTimeOptions() {
@@ -955,7 +965,7 @@
       document.getElementById("appt-modal").style.display = "flex";
       setTimeout(function(){ document.getElementById("f-name").focus(); }, 50);
     }
-
+    // ここから a-33
     function openEditModal(id) {
       var a = appts.find(function(x){ return x.id === id; });
       if (!a) return;
@@ -988,6 +998,7 @@
       if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       document.getElementById("appt-modal").style.display = "flex";
     }
+    // ここから a-34
     async function loadAll() {
       try {
         var r1 = await api("/appointments?date=eq." + curDate + "&order=start_time.asc,id.asc");
@@ -1026,6 +1037,7 @@
     }
     loadAll();
     setInterval(loadAll, 8000);
+    // ここから a-35
     async function saveSlotConfig() {
       manualOverride = true;
       await api("/appointment_configs?on_conflict=date", {
@@ -1048,6 +1060,7 @@
     document.getElementById("open-search-btn").onclick = function() { document.getElementById("pt-search-input").value = ""; document.getElementById("search-modal").style.display = "flex"; document.getElementById("pt-search-input").focus(); };
     document.getElementById("open-free-btn").onclick = function() { document.getElementById("free-result-box").innerHTML = ""; document.getElementById("free-modal").style.display = "flex"; };
     document.getElementById("open-role-btn").onclick = function() { renderRoleList(); document.getElementById("role-modal").style.display = "flex"; };
+    // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
