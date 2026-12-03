@@ -799,16 +799,18 @@
     function renderRoleList() {
       var box = document.getElementById("role-list");
       if (!staffs.length) { box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>'; return; }
-      box.innerHTML = staffs.map(function(s, i) {
+      box.innerHTML = staffs.map(function(s) {
         var r = s.role || "";
         return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; margin-bottom:6px; background:#fff; border-radius:10px; border:1px solid #cbd5e0;">' +
           '<strong style="font-size:13px;">' + escapeHtml(s.name) + '</strong>' +
           '<select style="width:auto; padding:5px 8px; font-size:12px;" onchange="saveStaffRole(\'' + s.name + '\', this.value)">' +
-            '<option value=""' + (r === "" ? " selected" : "") + '>未設定（枠計算対象外）</option>' +
-            '<option value="DH"' + (r === "DH" ? " selected" : "") + '>🦷 常勤DH（3名体制）</option>' +
-            '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>🩺 アシストDA（2名体制）</option>' +
-            '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>💁‍♀️ 受付専念DA</option>' +
-            '<option value="DR"' + (r === "DR" ? " selected" : "") + '>👨‍⚕️ Dr（歯科医師）</option>' +
+            '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
+            '<option value="DR"' + (r === "DR" ? " selected" : "") + '>Dr</option>' +
+            '<option value="DH"' + (r === "DH" ? " selected" : "") + '>常勤DH</option>' +
+            '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パートDH</option>' +
+            '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>常勤DA</option>' +
+            '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パートDA</option>' +
+            '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付専念DA</option>' +
           '</select></div>';
       }).join("");
     }
