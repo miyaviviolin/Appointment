@@ -381,7 +381,7 @@
       de: [
         { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30 }, { name: "FD-Cimp", min: 30 },
         { name: "BT", min: 30 }, { name: "試適", min: 30 }, { name: "試適（TOP）", min: 30 },
-        { name: "完成", min: 30 }, { name: "De新製したい", min: 30 }, { name: "Deハセツ", min: 30 }
+        { name: "完成", min: 30 }, { name: "Adj", min: 30 }, { name: "De新製したい", min: 30 }, { name: "Deハセツ", min: 30 }
       ],
       wh: [
         { name: "ホワイトニング内容聞きたい", min: 30 }, { name: "Wトレー用印象", min: 30 },
@@ -396,6 +396,7 @@
         { name: "RCT②", min: 10 }, { name: "Hys処", min: 10 }, { name: "sp", min: 10 }, { name: "抜糸", min: 10 }
       ]
     };
+
     // ここから a-16
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderBoard(); renderWeekHeatmap(); }).catch(function(){});
 
