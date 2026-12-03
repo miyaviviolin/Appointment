@@ -59,7 +59,7 @@
     .appt-sq { background: #feebc8; border-left: 4px solid #dd6b20; color: #652b19; margin-bottom: 2px; height: auto; }
     .appt-bro { background: #fed7e2; border-left: 4px solid #d53f8c; color: #521b41; }
     .appt-head { font-weight: bold; display: flex; justify-content: space-between; gap: 3px; }
-    .appt-tx { font-weight: bold; margin-top: 1px; word-break: break-all; }
+    .appt-tx { font-weight: bold; margin-top: 1px; word-break: break-all; line-height: 1.3; }
     .dental-sym { font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 0.5px; }
     .week-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e0; }
     .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; min-height: 0; }
@@ -82,7 +82,8 @@
     .modal-body { width: 100%; max-width: 640px; max-height: 92vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 20px; padding: 16px; box-shadow: 8px 8px 16px #9fb8b3; }
     .modal-scroll { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
     .modal-footer { display: flex; gap: 8px; padding-top: 10px; margin-top: 8px; border-top: 1px solid #cbd5e0; flex-shrink: 0; }
-    input[type="text"], input[type="date"], select { width: 100%; padding: 8px 10px; border: none; border-radius: 10px; background: #e6f4f1; box-shadow: inset 2px 2px 5px #c4dad5, inset -2px -2px 5px #ffffff; font-size: 14px; color: #2d3748; }
+    input[type="text"], input[type="date"], select, textarea { width: 100%; padding: 8px 10px; border: none; border-radius: 10px; background: #e6f4f1; box-shadow: inset 2px 2px 5px #c4dad5, inset -2px -2px 5px #ffffff; font-size: 14px; color: #2d3748; font-family: inherit; }
+    textarea { resize: none; line-height: 1.4; }
     .ime-ja { ime-mode: active; }
     .sec-box { background: #f0f9f7; border-radius: 12px; padding: 10px; margin-bottom: 10px; border: 1px solid #cbd5e0; }
     .sec-lbl { font-size: 12px; font-weight: bold; color: #285e61; margin-bottom: 6px; display: block; }
@@ -168,20 +169,20 @@
         </div>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.1.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.2.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
   <div class="modal" id="appt-modal">
     <div class="modal-body">
       <h3 id="modal-title" style="margin:0 0 10px; text-align:center; color:#285e61;">予約の登録</h3>
       <div class="modal-scroll">
         <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <div style="flex:1; min-width:110px;">
-            <label class="sec-lbl">カルテ番号（4桁・必須）</label>
-            <input type="text" id="f-chart" maxlength="4" inputmode="numeric" placeholder="例：1234" oninput="onChartInput(this, 'f-name')">
-          </div>
           <div style="flex:2; min-width:170px;">
             <label class="sec-lbl">患者氏名（必須）</label>
-            <input type="text" id="f-name" lang="ja" inputmode="text" class="ime-ja" placeholder="例：山田 太郎 / やまだ たろう" oninput="checkFormReady()">
+            <input type="text" id="f-name" lang="ja" inputmode="text" autocapitalize="off" class="ime-ja" placeholder="例：山田 太郎 / やまだ たろう" oninput="checkFormReady()">
+          </div>
+          <div style="flex:1; min-width:110px;">
+            <label class="sec-lbl">カルテ番号（4桁・必須）</label>
+            <input type="text" id="f-chart" maxlength="4" inputmode="numeric" placeholder="例：1234" oninput="onChartInput(this, null)">
           </div>
         </div>
 
@@ -204,9 +205,10 @@
           </div>
         </div>
         <div class="sec-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:4px;">
             <span class="sec-lbl" style="margin:0;">① 部位選択（歯式ワンタップ・複数可）</span>
             <div style="display:flex; gap:4px;">
+              <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px; background:#bee3f8;" onclick="setWholeArch('全顎')">全顎</button>
               <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('上全顎')">上全顎</button>
               <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('下全顎')">下全顎</button>
               <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="clearTeeth()">クリア</button>
@@ -218,19 +220,23 @@
         </div>
 
         <div class="sec-box">
-          <span class="sec-lbl">② 処置内容プリセット（タップで入力）</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+            <span class="sec-lbl" style="margin:0;" id="tx-step-lbl">② 処置内容プリセット（タップで入力）</span>
+            <button type="button" class="btn btn-orange btn-sm" id="add-second-tx-btn" style="display:none;" onclick="startSecondTreatment()">＋ さらに治療追加</button>
+          </div>
           <div class="tab-row" id="cat-tabs">
             <button type="button" class="tab-btn active" onclick="switchCat('dh', this)">🦷 DH処置</button>
             <button type="button" class="tab-btn" onclick="switchCat('pro', this)">👑 補綴・印象</button>
             <button type="button" class="tab-btn" onclick="switchCat('rct', this)">🩺 根管・充填</button>
             <button type="button" class="tab-btn" onclick="switchCat('surg', this)">🔪 外科</button>
             <button type="button" class="tab-btn" onclick="switchCat('de', this)">😁 義歯</button>
+            <button type="button" class="tab-btn" onclick="switchCat('wh', this)">✨ W</button>
             <button type="button" class="tab-btn" onclick="switchCat('short', this)">⚡ 急患、短時間</button>
           </div>
           <div id="preset-area"></div>
           <div style="margin-top:8px;">
-            <label class="sec-lbl">処置内容（自由編集・追記OK）</label>
-            <input type="text" id="f-treatment" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="checkFormReady()">
+            <label class="sec-lbl">処置内容（2つ追加時は2段表示・自由編集OK）</label>
+            <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
           </div>
         </div>
         <div class="sec-box">
@@ -249,12 +255,12 @@
           <div id="brothers-box" style="display:none; margin-top:8px; padding:8px; background:#fff5f7; border:1px solid #fbb6ce; border-radius:10px;">
             <div style="font-size:12px; font-weight:bold; color:#b83280; margin-bottom:6px;">👦👧👦 残り2人分の情報を入力してください</div>
             <div style="display:flex; gap:6px; margin-bottom:6px;">
-              <input type="text" id="f-chart2" maxlength="4" inputmode="numeric" placeholder="2人目 カルテNo" oninput="onChartInput(this, 'f-name2')" style="flex:1;">
               <input type="text" id="f-name2" lang="ja" class="ime-ja" placeholder="2人目 患者氏名" style="flex:2;">
+              <input type="text" id="f-chart2" maxlength="4" inputmode="numeric" placeholder="2人目 カルテNo" oninput="onChartInput(this, null)" style="flex:1;">
             </div>
             <div style="display:flex; gap:6px;">
-              <input type="text" id="f-chart3" maxlength="4" inputmode="numeric" placeholder="3人目 カルテNo" oninput="onChartInput(this, 'f-name3')" style="flex:1;">
               <input type="text" id="f-name3" lang="ja" class="ime-ja" placeholder="3人目 患者氏名" style="flex:2;">
+              <input type="text" id="f-chart3" maxlength="4" inputmode="numeric" placeholder="3人目 カルテNo" oninput="onChartInput(this, null)" style="flex:1;">
             </div>
           </div>
           <div style="margin-top:8px;">
@@ -275,11 +281,11 @@
     <div class="modal-body" style="max-width:480px;">
       <h3 style="margin:0 0 10px; text-align:center; color:#2b6cb0;">🔍 患者予約検索</h3>
       <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <input type="text" id="pt-search-input" placeholder="カルテ番号 または 患者氏名を入力" onkeydown="if(event.key==='Enter')searchPatients()">
+        <input type="text" id="pt-search-input" placeholder="患者氏名 または カルテ番号を入力" onkeydown="if(event.key==='Enter')searchPatients()">
         <button type="button" class="btn btn-blue" onclick="searchPatients()" style="white-space:nowrap;">検索</button>
       </div>
       <div class="modal-scroll" id="pt-search-results" style="max-height:320px;">
-        <p style="text-align:center; font-size:12px; color:#718096;">カルテ番号や名前を入力して検索してください</p>
+        <p style="text-align:center; font-size:12px; color:#718096;">名前やカルテ番号を入力して検索してください</p>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('search-modal').style.display='none'">閉じる</button>
@@ -328,10 +334,11 @@
   <script>
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
-    var curDate = "", appts = [], weekAppts = [], staffs = [], dayLeaves = [], holidays = {}, customClosed = {};
+    var curDate = "", appts = [], staffs = [], dayLeaves = [], holidays = {}, customClosed = {};
     var drSlots = 3, dhSlots = 3, manualOverride = false, weekOffset = 1;
     var editingId = null, selectedDuration = 30, selectedTeeth = [], wholeArchLabel = "", freeTargetType = "DR";
     var proSel = { pre: "", item: "", act: "", opt: "" };
+    var txStep = 1, firstTxLine = "";
     var PRESETS = {
       dh: [
         { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
@@ -350,9 +357,13 @@
         { name: "10N確認", min: 30 }, { name: "X-p", min: 30 }
       ],
       de: [
-        { name: "BT", min: 30 }, { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30 },
-        { name: "FD-Cimp", min: 30 }, { name: "試適", min: 30 }, { name: "試適（TOP）", min: 30 },
+        { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30 }, { name: "FD-Cimp", min: 30 },
+        { name: "BT", min: 30 }, { name: "試適", min: 30 }, { name: "試適（TOP）", min: 30 },
         { name: "完成", min: 30 }, { name: "De新製したい", min: 30 }
+      ],
+      wh: [
+        { name: "ホワイトニング内容聞きたい", min: 30 }, { name: "Wトレー用印象", min: 30 },
+        { name: "W開始", min: 30 }, { name: "W確認", min: 30 }
       ],
       short: [
         { name: "イタイ", min: 15 }, { name: "イタイ", min: 30 }, { name: "みてほしい", min: 30 },
@@ -492,10 +503,50 @@
       return out.join(" , ");
     }
     function updatePartPreview() {
+      var isFull = (wholeArchLabel === "全顎");
       document.querySelectorAll(".tooth-btn").forEach(function(b) {
-        b.classList.toggle("active", selectedTeeth.indexOf(b.id.replace("t-", "")) !== -1);
+        var code = b.id.replace("t-", "");
+        var isUp = (wholeArchLabel === "上全顎" && code.indexOf("U") === 0);
+        var isLow = (wholeArchLabel === "下全顎" && code.indexOf("L") === 0);
+        b.classList.toggle("active", isFull || isUp || isLow || selectedTeeth.indexOf(code) !== -1);
       });
       document.getElementById("part-preview").innerText = formatTeethLabel() || "なし";
+    }
+    function setTreatmentWithStep(txt) {
+      var txEl = document.getElementById("f-treatment");
+      if (txStep === 2 && firstTxLine) {
+        var p2 = formatTeethLabel();
+        var line2 = (p2 ? (p2 + " ") : "") + txt;
+        txEl.value = firstTxLine + "\n" + line2;
+      } else {
+        txEl.value = txt;
+      }
+      var addBtn = document.getElementById("add-second-tx-btn");
+      if (txStep === 1 && txEl.value.trim()) addBtn.style.display = "inline-block";
+      else addBtn.style.display = "none";
+      checkFormReady();
+    }
+
+    function startSecondTreatment() {
+      var curTxt = document.getElementById("f-treatment").value.trim().split("\n")[0];
+      if (!curTxt) return;
+      var p1 = formatTeethLabel();
+      firstTxLine = (p1 ? (p1 + " ") : "") + curTxt;
+      txStep = 2;
+      proSel = { pre: "", item: "", act: "", opt: "" };
+      clearTeeth();
+      document.getElementById("tx-step-lbl").innerText = "② 2つ目の処置内容を選択してください";
+      document.getElementById("add-second-tx-btn").style.display = "none";
+      var activeTab = document.querySelector(".tab-btn.active");
+      if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
+    }
+
+    function onTxManualInput() {
+      var v = document.getElementById("f-treatment").value.trim();
+      var addBtn = document.getElementById("add-second-tx-btn");
+      if (txStep === 1 && v) addBtn.style.display = "inline-block";
+      else addBtn.style.display = "none";
+      checkFormReady();
     }
     function renderProMatrix() {
       function b(col, val, lbl) {
@@ -524,11 +575,10 @@
       if (proSel.item) parts.push(proSel.item);
       if (proSel.act) parts.push(proSel.act);
       if (proSel.opt) parts.push(proSel.opt);
-      document.getElementById("f-treatment").value = parts.join(" ");
-      setDuration(30);
+      setTreatmentWithStep(parts.join(" "));
+      if (txStep === 1) setDuration(30);
       if (document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
       renderProMatrix();
-      checkFormReady();
     }
     function switchCat(cat, btnEl) {
       document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); });
@@ -554,9 +604,10 @@
           document.getElementById("f-brothers").checked = false;
           document.getElementById("brothers-box").style.display = "none";
         }
+        checkFormReady();
       } else {
-        txEl.value = p.name;
-        if (p.min) setDuration(p.min);
+        setTreatmentWithStep(p.name);
+        if (txStep === 1 && p.min) setDuration(p.min);
         if (p.dh && document.getElementById("f-lane").value.indexOf("DR") === 0) document.getElementById("f-lane").value = "DH1";
         else if (!p.dh && document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
         if (p.name === "F（フッ素）") {
@@ -565,7 +616,6 @@
           onBrothersChange();
         }
       }
-      checkFormReady();
     }
     function setDuration(min) {
       selectedDuration = min;
@@ -658,9 +708,10 @@
           if (lane === "SQUEEZE") {
             var sqCards = cellAppts.map(function(a) {
               var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
+              var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
               return '<div class="appt-card appt-sq" onclick="event.stopPropagation(); openEditModal(' + a.id + ')">' +
                 '<div class="appt-head"><span>' + a.chart_no + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
-                '<div class="appt-tx">' + partSpan + escapeHtml(a.treatment) + '</div></div>';
+                '<div class="appt-tx">' + partSpan + txHtml + '</div></div>';
             }).join("");
             return '<td class="slot-cell" onclick="openNewModal(\'' + sl.time + '\',\'SQUEEZE\')">' + sqCards + '</td>';
           }
@@ -671,11 +722,12 @@
             var cardCls = "appt-card " + (a.is_brothers ? "appt-bro" : (isDr ? "appt-dr" : "appt-dh"));
             var broTag = a.is_brothers ? "👦👧👦3きょうだい " : "";
             var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
+            var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
             var noteHtml = a.note ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(a.note) + '</div>' : '';
             return '<td rowspan="' + rows + '" style="padding:2px;">' +
               '<div class="' + cardCls + '" onclick="openEditModal(' + a.id + ')">' +
               '<div class="appt-head"><span>' + broTag + a.chart_no + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
-              '<div class="appt-tx">' + partSpan + escapeHtml(a.treatment) + '</div>' +
+              '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
               noteHtml + '</div></td>';
           }
           if (laneDisabled) {
@@ -752,7 +804,7 @@
         var dow = dowNames[getDow(a.date)];
         return '<div class="res-item" onclick="document.getElementById(\'search-modal\').style.display=\'none\'; jumpToDate(\'' + a.date + '\')">' +
           '<div><div style="color:#2b6cb0;">' + a.date.replace(/-/g,"/") + ' (' + dow + ') ' + a.start_time + '〜 (' + a.duration + '分)</div>' +
-          '<div>' + a.chart_no + ' ' + escapeHtml(a.patient_name) + ' ｜ ' + (a.part ? escapeHtml(a.part) + ' ' : '') + escapeHtml(a.treatment) + '</div></div>' +
+          '<div>' + a.chart_no + ' ' + escapeHtml(a.patient_name) + ' ｜ ' + (a.part ? escapeHtml(a.part) + ' ' : '') + escapeHtml(a.treatment).replace(/\n/g," / ") + '</div></div>' +
           '<span style="color:#319795;">移動 ➡</span></div>';
       }).join("");
     }
@@ -850,42 +902,41 @@
       await api("/staff?name=eq." + encodeURIComponent(name), { method: "PATCH", body: JSON.stringify({ role: roleVal }) });
       await loadAll();
     }
-    function escapeHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]; });
+    function renderRoleList() {
+      var box = document.getElementById("role-list");
+      if (!staffs.length) { box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>'; return; }
+      box.innerHTML = staffs.map(function(s) {
+        var r = s.role || "";
+        return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; margin-bottom:6px; background:#fff; border-radius:10px; border:1px solid #cbd5e0;">' +
+          '<strong style="font-size:13px;">' + escapeHtml(s.name) + '</strong>' +
+          '<select style="width:auto; padding:5px 8px; font-size:12px;" onchange="saveStaffRole(\'' + s.name + '\', this.value)">' +
+            '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
+            '<option value="DR"' + (r === "DR" ? " selected" : "") + '>Dr</option>' +
+            '<option value="DH"' + (r === "DH" ? " selected" : "") + '>常勤DH</option>' +
+            '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パートDH</option>' +
+            '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>常勤DA</option>' +
+            '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パートDA</option>' +
+            '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付専念DA</option>' +
+          '</select></div>';
+      }).join("");
     }
-    function populateTimeOptions() {
-      var slots = buildTimeSlots(curDate).filter(function(s){ return s.zone !== "break"; });
-      document.getElementById("f-time").innerHTML = slots.map(function(s){ return '<option value="' + s.time + '">' + s.time + '</option>'; }).join("");
-    }
-    function openNewModal(timeStr, laneStr) {
-      editingId = null; proSel = { pre: "", item: "", act: "", opt: "" };
-      document.getElementById("modal-title").innerText = "新規予約の登録（" + curDate + "）";
-      document.getElementById("del-appt-btn").style.display = "none";
-      populateTimeOptions();
-      document.getElementById("f-chart").value = ""; document.getElementById("f-name").value = "";
-      document.getElementById("f-chart2").value = ""; document.getElementById("f-name2").value = "";
-      document.getElementById("f-chart3").value = ""; document.getElementById("f-name3").value = "";
-      document.getElementById("f-treatment").value = ""; document.getElementById("f-note").value = "";
-      document.getElementById("f-brothers").checked = false;
-      document.getElementById("brothers-box").style.display = "none";
-      document.getElementById("f-squeeze-chk").checked = (laneStr === "SQUEEZE");
-      document.getElementById("f-lane").value = laneStr || "DR1";
-      if (timeStr) document.getElementById("f-time").value = timeStr;
-      clearTeeth(); setDuration(laneStr === "SQUEEZE" ? 15 : 30); checkFormReady();
-      var activeTab = document.querySelector(".tab-btn.active");
-      if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
-      document.getElementById("appt-modal").style.display = "flex";
+    async function saveStaffRole(name, roleVal) {
+      await api("/staff?name=eq." + encodeURIComponent(name), { method: "PATCH", body: JSON.stringify({ role: roleVal }) });
+      await loadAll();
     }
     function openEditModal(id) {
       var a = appts.find(function(x){ return x.id === id; });
       if (!a) return;
       editingId = id; proSel = { pre: "", item: "", act: "", opt: "" };
+      txStep = 1; firstTxLine = "";
+      document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
       document.getElementById("del-appt-btn").style.display = "inline-block";
       populateTimeOptions();
       document.getElementById("f-chart").value = a.chart_no || ""; document.getElementById("f-name").value = a.patient_name || "";
       document.getElementById("f-lane").value = a.lane || "DR1"; document.getElementById("f-time").value = a.start_time || "09:00";
       document.getElementById("f-treatment").value = a.treatment || "";
+      document.getElementById("add-second-tx-btn").style.display = (a.treatment && a.treatment.indexOf("\n") === -1) ? "inline-block" : "none";
       document.getElementById("f-chart2").value = ""; document.getElementById("f-name2").value = "";
       document.getElementById("f-chart3").value = ""; document.getElementById("f-name3").value = "";
       var restLines = [];
@@ -977,6 +1028,7 @@
       var userNote = document.getElementById("f-note").value.trim();
       if (userNote) noteLines.push(userNote);
 
+      var finalPart = (txStep === 2) ? "" : formatTeethLabel();
       var payload = {
         date: curDate,
         start_time: document.getElementById("f-time").value,
@@ -984,7 +1036,7 @@
         lane: document.getElementById("f-lane").value,
         chart_no: document.getElementById("f-chart").value.trim(),
         patient_name: document.getElementById("f-name").value.trim(),
-        part: formatTeethLabel(),
+        part: finalPart,
         treatment: document.getElementById("f-treatment").value.trim(),
         is_brothers: isBro,
         note: noteLines.join("\n")
