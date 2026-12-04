@@ -52,13 +52,22 @@
 
 /* ここから a-4 */
     table.board td { border: 1px solid #e2e8f0; padding: 2px; vertical-align: top; height: 32px; font-size: 12px; }
-    td.time-col { width: 54px; text-align: center; font-weight: bold; background: #f7fafc; color: #4a5568; vertical-align: middle; font-size: 11px; }
+    td.time-col { width: 54px; text-align: center; background: #f7fafc; vertical-align: middle; }
+    td.time-00 { font-size: 13px; font-weight: 900; color: #1a365d; background: #edf2f7; }
+    td.time-30 { font-size: 11px; font-weight: bold; color: #4a5568; }
+    td.time-15 { font-size: 9.5px; font-weight: normal; color: #a0aec0; }
+    tr.hour-alt td { background-color: #f8fafc; }
+    tr.hour-alt td.time-col { background-color: #f1f5f9; }
+    tr.hour-alt td.time-00 { background-color: #e2e8f0; }
+    tr.line-00 td { border-top: 2px solid #94a3b8 !important; }
+    tr.line-30 td { border-top: 1px solid #cbd5e0 !important; }
+    tr.line-15 td { border-top: 1px dashed #e2e8f0 !important; }
     td.slot-cell { cursor: pointer; transition: background 0.1s; }
-    td.slot-cell:hover { background: #f0fff4; }
+    td.slot-cell:hover { background: #e6fffa !important; }
     td.slot-off { background: #edf2f7 !important; color: #a0aec0; text-align: center; vertical-align: middle; cursor: not-allowed; font-size: 10px; }
     tr.zone-early td { background-color: #fffaf0; }
     tr.zone-lunch td { background-color: #f0fff4; }
-    tr.zone-break td { background-color: #e2e8f0 !important; height: 20px; text-align: center; font-weight: bold; color: #718096; font-size: 11px; vertical-align: middle; }
+    tr.zone-break td { background-color: #e2e8f0 !important; height: 20px; text-align: center; font-weight: bold; color: #718096; font-size: 11px; vertical-align: middle; border-top: 2px solid #94a3b8 !important; }
     .appt-card { border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: pointer; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
     .appt-dr { background: #bee3f8; border-left: 4px solid #2b6cb0; color: #1a365d; }
     .appt-dh { background: #b2f5ea; border-left: 4px solid #2c7a7b; color: #1d4044; }
@@ -68,6 +77,7 @@
     .appt-head { font-weight: bold; display: flex; justify-content: space-between; gap: 3px; }
     .appt-tx { font-weight: bold; margin-top: 1px; word-break: break-all; line-height: 1.3; }
     .dental-sym { font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 0.5px; }
+
 
 /* ここから a-5 */
     .week-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e0; }
@@ -865,7 +875,7 @@
             return '<td class="slot-cell" onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + sqCards + '</td>';
           }
 
-     // ここから a-26
+    // ここから a-26
           if (cellAppts.length > 0) {
             var maxRows = Math.max.apply(null, cellAppts.map(function(x){ return spanRows(x.duration); }));
             for (var rr = 1; rr < maxRows; rr++) skipMap[(rIdx + rr) + "_" + lane] = true;
@@ -888,10 +898,17 @@
           }
           return '<td class="slot-cell" onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')"></td>';
         }).join("");
-        return '<tr class="' + trCls + '"><td class="time-col">' + sl.time + '</td>' + cells + '</tr>';
+        var hrNum = Number(sl.time.slice(0, 2));
+        var mmStr = sl.time.slice(3, 5);
+        var lineCls = (mmStr === "00") ? "line-00" : (mmStr === "30" ? "line-30" : "line-15");
+        var timeCls = (mmStr === "00") ? "time-00" : (mmStr === "30" ? "time-30" : "time-15");
+        var altCls = (hrNum % 2 === 0 && sl.zone !== "early" && sl.zone !== "lunch") ? "hour-alt" : "";
+        var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
+        return '<tr class="' + [trCls, lineCls, altCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
       wrap.innerHTML = '<table class="board"><thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>';
     }
+
 
     // ここから a-27
     function getOpenDaysList(startDs, count) {
