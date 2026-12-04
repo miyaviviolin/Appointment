@@ -262,13 +262,14 @@
             <button type="button" class="btn btn-orange btn-sm" id="add-second-tx-btn" style="display:none;" onclick="startSecondTreatment()">＋ さらに治療追加</button>
           </div>
           <div class="tab-row" id="cat-tabs">
-            <button type="button" class="tab-btn active" onclick="switchCat('dh', this)">🦷 DH処置</button>
-            <button type="button" class="tab-btn" onclick="switchCat('pro', this)">👑 補綴・印象</button>
-            <button type="button" class="tab-btn" onclick="switchCat('rct', this)">🩺 根管・充填</button>
-            <button type="button" class="tab-btn" onclick="switchCat('surg', this)">🔪 外科</button>
-            <button type="button" class="tab-btn" onclick="switchCat('de', this)">😁 義歯</button>
-            <button type="button" class="tab-btn" onclick="switchCat('wh', this)">✨ W</button>
-            <button type="button" class="tab-btn" onclick="switchCat('short', this)">⚡ 急患、短時間</button>
+            <button type="button" class="tab-btn active" id="tab-dh" onclick="switchCat('dh', this)">🦷 DH処置</button>
+            <button type="button" class="tab-btn" id="tab-pro" onclick="switchCat('pro', this)">👑 補綴・印象</button>
+            <button type="button" class="tab-btn" id="tab-rct" onclick="switchCat('rct', this)">🩺 根治・充填</button>
+            <button type="button" class="tab-btn" id="tab-surg" onclick="switchCat('surg', this)">🔪 外科</button>
+            <button type="button" class="tab-btn" id="tab-de" onclick="switchCat('de', this)">😁 義歯</button>
+            <button type="button" class="tab-btn" id="tab-wh" onclick="switchCat('wh', this)">✨ W</button>
+            <button type="button" class="tab-btn" id="tab-short" onclick="switchCat('short', this)">⚡ 急患、短時間</button>
+            <button type="button" class="tab-btn" id="tab-dec" style="display:none; border-color:#fbb6ce;" onclick="switchCat('dec', this)">🍼 乳歯処置</button>
           </div>
           <div id="preset-area"></div>
           <div style="margin-top:8px;">
@@ -276,7 +277,6 @@
             <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
           </div>
         </div>
-
 
 <!-- ここから a-12 -->
         <div class="sec-box">
@@ -384,14 +384,7 @@
     var proSel = { pre: "", item: "", act: "", opt: "" };
     var txStep = 1, firstTxLine = "", isImplantMode = false, isDeciduousMode = false, deArch = "", currentCat = "dh";
 
-    // ここから a-15
-    var DECIDUOUS_EXTRAS = [
-      { name: "生切", min: 30, dec: true },
-      { name: "抜いてほしい", min: 30, dec: true },
-      { name: "グラグラ", min: 15, dec: true },
-      { name: "変なところに生えてきた", min: 30, dec: true }
-    ];
-
+     // ここから a-15
     var PRESETS = {
       dh: [
         { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
@@ -425,6 +418,12 @@
         { name: "ダツリ", min: 15, isDatsuri: true }, { name: "カクニン", min: 15 }, { name: "Deゆるい", min: 15 },
         { name: "Deきつい", min: 15 }, { name: "折れた", min: 15 }, { name: "ハセツ", min: 15 }, { name: "Deハセツ", min: 30 },
         { name: "RCT②", min: 10 }, { name: "Hys処", min: 10 }, { name: "sp", min: 10 }, { name: "抜糸", min: 10 }
+      ],
+      dec: [
+        { name: "生切", min: 30, dec: true },
+        { name: "抜いてほしい", min: 30, dec: true },
+        { name: "グラグラ", min: 15, dec: true },
+        { name: "変なところに生えてきた", min: 30, dec: true }
       ]
     };
 
@@ -542,6 +541,10 @@
         decBtn.style.background = isDeciduousMode ? "#d53f8c" : "#fff";
         decBtn.style.color = isDeciduousMode ? "#fff" : "#2d3748";
       }
+      var decTab = document.getElementById("tab-dec");
+      if (decTab) {
+        decTab.style.display = isDeciduousMode ? "inline-block" : "none";
+      }
       var impBtn = document.getElementById("imp-mode-btn");
       if (impBtn) {
         impBtn.style.background = isImplantMode ? "#2b6cb0" : "#fff";
@@ -580,7 +583,11 @@
       if (isDeciduousMode) isImplantMode = false;
       updateModeButtons();
       initDentalGrid();
-      if (currentCat !== "pro") switchCat(currentCat, null);
+      if (isDeciduousMode) {
+        switchCat("dec", document.getElementById("tab-dec"));
+      } else if (currentCat === "dec") {
+        switchCat("dh", document.getElementById("tab-dh"));
+      }
     }
 
     function toggleImplantMode() {
@@ -588,8 +595,11 @@
       if (isImplantMode) isDeciduousMode = false;
       updateModeButtons();
       initDentalGrid();
-      if (currentCat !== "pro") switchCat(currentCat, null);
+      if (currentCat === "dec") {
+        switchCat("dh", document.getElementById("tab-dh"));
+      }
     }
+
 
     // ここから a-19
     function toggleTooth(code) {
@@ -754,14 +764,12 @@
     function switchCat(cat, btnEl) {
       currentCat = cat;
       if (btnEl) {
-        document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); });
+        document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); b.style.background = ""; b.style.color = ""; });
         btnEl.classList.add("active");
+        if (cat === "dec") { btnEl.style.background = "#d53f8c"; btnEl.style.color = "#fff"; }
       }
       if (cat === "pro") { renderProMatrix(); return; }
       var list = (PRESETS[cat] || []).slice();
-      if (isDeciduousMode) {
-        list = DECIDUOUS_EXTRAS.concat(list);
-      }
       var topHtml = "";
       if (cat === "de") {
         var arches = ["上顎", "下顎", "上下顎"];
@@ -784,7 +792,6 @@
 
     function applyPresetObj(cat, idx) {
       var list = (PRESETS[cat] || []).slice();
-      if (isDeciduousMode) list = DECIDUOUS_EXTRAS.concat(list);
       var p = list[idx];
       if (!p) return;
       if (p.isDatsuri) {
@@ -820,7 +827,6 @@
       }
     }
 
-   
 
     // ここから a-23
     function setDuration(min) {
