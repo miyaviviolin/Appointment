@@ -393,12 +393,13 @@
       short: [
         { name: "イタイ", min: 15 }, { name: "イタイ", min: 30 }, { name: "みてほしい", min: 30 },
         { name: "検診のみ", min: 30 }, { name: "検診引っかかった", min: 30 }, { name: "パノラマ説明", min: 30 },
-        { name: "矯正相談", min: 30 }, { name: "ようす", min: 15 }, { name: "仮封ダツリ", min: 15 },
-        { name: "dura ダツリ", min: 15 }, { name: "カクニン", min: 15 }, { name: "Deゆるい", min: 15 },
+        { name: "矯正相談", min: 30 }, { name: "ようす", min: 15 }, { name: "ダツリ", min: 15, isDatsuri: true },
+        { name: "カクニン", min: 15 }, { name: "Deゆるい", min: 15 },
         { name: "Deきつい", min: 15 }, { name: "折れた", min: 15 }, { name: "ハセツ", min: 15 }, { name: "Deハセツ", min: 30 },
         { name: "RCT②", min: 10 }, { name: "Hys処", min: 10 }, { name: "sp", min: 10 }, { name: "抜糸", min: 10 }
       ]
     };
+
 
     // ここから a-16
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderBoard(); renderWeekHeatmap(); }).catch(function(){});
@@ -645,6 +646,27 @@
       switchCat("de", null);
     }
 
+    function openDatsuriPicker() {
+      var items = ["Tec", "dura", "仮封", "補綴物", "歯牙"];
+      var box = document.getElementById("datsuri-sub-area");
+      if (!box) return;
+      box.style.display = "block";
+      box.innerHTML = '<div style="margin-top:7px; padding:7px; background:#fffaf0; border:1px solid #fbd38d; border-radius:9px;">' +
+        '<div style="font-size:11px; font-weight:bold; color:#c05621; margin-bottom:5px;">▼ ダツリの種類を選択してください</div>' +
+        '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
+        items.map(function(it) {
+          return '<button type="button" class="p-chip sub" style="font-size:12px; padding:6px 10px;" onclick="pickDatsuriItem(\'' + it + '\')">' + it + '</button>';
+        }).join("") + '</div></div>';
+    }
+
+    function pickDatsuriItem(item) {
+      setTreatmentWithStep(item + "ダツリ");
+      if (txStep === 1) setDuration(15);
+      if (document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
+      var box = document.getElementById("datsuri-sub-area");
+      if (box) { box.style.display = "none"; box.innerHTML = ""; }
+    }
+
     function switchCat(cat, btnEl) {
       if (btnEl) {
         document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); });
@@ -662,17 +684,24 @@
           }).join("") +
           '<button type="button" class="p-chip sub" onclick="setDeArch(\'\')">指定なし</button></div>';
       }
+      var subHolder = (cat === "short") ? '<div id="datsuri-sub-area" style="display:none;"></div>' : '';
       document.getElementById("preset-area").innerHTML = topHtml + '<div class="preset-grid">' + list.map(function(p, idx) {
         var cls = "p-chip" + (p.dh ? " dh" : "") + (p.sub ? " sub" : "");
         var lbl = p.sub ? p.name : (p.name + (p.min ? " (" + p.min + "分)" : ""));
         return '<button type="button" class="' + cls + '" onclick="applyPreset(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
-      }).join("") + '</div>';
+      }).join("") + '</div>' + subHolder;
     }
     switchCat("dh", document.querySelector(".tab-btn"));
 
     function applyPreset(cat, idx) {
       var p = PRESETS[cat][idx];
       if (!p) return;
+      if (p.isDatsuri) {
+        if (txStep === 1) setDuration(15);
+        if (document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
+        openDatsuriPicker();
+        return;
+      }
       var txEl = document.getElementById("f-treatment");
       if (p.sub) {
         var cur = txEl.value.trim();
