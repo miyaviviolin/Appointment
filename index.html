@@ -713,9 +713,12 @@
         var txName = (cat === "de" && deArch) ? (deArch + " " + p.name) : p.name;
         setTreatmentWithStep(txName);
         if (txStep === 1 && !editingId && p.min) setDuration(p.min);
-        if (txStep === 1 && !editingId) {
-          if (p.dh && document.getElementById("f-lane").value.indexOf("DR") === 0) document.getElementById("f-lane").value = "DH1";
-          else if (!p.dh && document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
+        var hasMente = document.getElementById("f-treatment").value.indexOf("メンテ") !== -1;
+        var curLane = document.getElementById("f-lane").value;
+        if ((p.dh || hasMente) && curLane.indexOf("DR") === 0) {
+          document.getElementById("f-lane").value = "DH1";
+        } else if (!p.dh && !hasMente && txStep === 1 && !editingId && curLane.indexOf("DH") === 0) {
+          document.getElementById("f-lane").value = "DR1";
         }
         if (p.name === "F（フッ素）") {
           var ok = confirm("3きょうだいを計1時間枠（60分）で入力しますか？");
@@ -1159,7 +1162,8 @@
     document.getElementById("open-search-btn").onclick = function() { document.getElementById("pt-search-input").value = ""; document.getElementById("search-modal").style.display = "flex"; document.getElementById("pt-search-input").focus(); };
     document.getElementById("open-free-btn").onclick = function() { document.getElementById("free-result-box").innerHTML = ""; document.getElementById("free-modal").style.display = "flex"; };
     document.getElementById("open-role-btn").onclick = function() { renderRoleList(); document.getElementById("role-modal").style.display = "flex"; };
-    // ここから a-36
+
+        // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
@@ -1172,16 +1176,26 @@
       var userNote = document.getElementById("f-note").value.trim();
       if (userNote) noteLines.push(userNote);
 
+      var txText = document.getElementById("f-treatment").value.trim();
+      var saveLane = document.getElementById("f-lane").value;
+      if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
+        var st = document.getElementById("f-time").value;
+        var freeDh = ["DH1", "DH2", "DH3"].find(function(ln) {
+          return !appts.some(function(x){ return x.id !== editingId && x.lane === ln && x.start_time === st; });
+        });
+        saveLane = freeDh || "DH1";
+      }
+
       var finalPart = (txStep === 2) ? "" : formatTeethLabel();
       var payload = {
         date: curDate,
         start_time: document.getElementById("f-time").value,
         duration: selectedDuration,
-        lane: document.getElementById("f-lane").value,
+        lane: saveLane,
         chart_no: document.getElementById("f-chart").value.trim(),
         patient_name: document.getElementById("f-name").value.trim(),
         part: finalPart,
-        treatment: document.getElementById("f-treatment").value.trim(),
+        treatment: txText,
         is_brothers: isBro,
         note: noteLines.join("\n")
       };
