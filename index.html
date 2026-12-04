@@ -986,7 +986,6 @@
       wrap.innerHTML = '<table class="board"><thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>';
     }
 
-
     // ここから a-27
     function getOpenDaysList(startDs, count) {
       var list = [], dStr = startDs, guard = 0;
@@ -1007,24 +1006,49 @@
 
       var days = getOpenDaysList(baseStart, 5);
       if (!days.length) return;
-      var res = await api("/appointments?date=gte." + days[0] + "&date=lte." + days[days.length - 1]);
-      var wList = res.ok ? await res.json() : [];
+      var dMin = days[0], dMax = days[days.length - 1];
+      var r1 = await api("/appointments?date=gte." + dMin + "&date=lte." + dMax);
+      var wList = r1.ok ? await r1.json() : [];
+      var r2 = await api("/appointment_configs?date=gte." + dMin + "&date=lte." + dMax);
+      var wCfgs = r2.ok ? await r2.json() : [];
+      var r3 = await api("/leaves?date=gte." + dMin + "&date=lte." + dMax);
+      var wLeaves = r3.ok ? await r3.json() : [];
       var dowNames = ["日","月","火","水","木","金","土"];
 
       document.getElementById("week-grid").innerHTML = days.map(function(ds) {
         var dow = getDow(ds), isSat = (dow === 6);
         var slots = buildTimeSlots(ds).filter(function(s){ return s.zone === "am" || s.zone === "pm"; });
         var dayData = wList.filter(function(a){ return a.date === ds && a.lane !== "SQUEEZE" && a.lane !== "PRIORITY"; });
+        var cfg = wCfgs.find(function(c){ return c.date === ds; });
+        var dLvs = wLeaves.filter(function(l){ return l.date === ds; });
 
         var cellsHtml = slots.map(function(sl) {
           if (sl.time === "14:00" && isSat) return '<div class="hm-break"></div>';
           if (sl.time === "15:00" && !isSat) return '<div class="hm-break"></div>';
+          var cap = 6;
+          if (cfg) {
+            var drC = (sl.zone === "pm") ? Number(cfg.dr_slots_pm != null ? cfg.dr_slots_pm : cfg.dr_slots) : Number(cfg.dr_slots || 3);
+            var dhC = (sl.zone === "pm") ? Number(cfg.dh_slots_pm != null ? cfg.dh_slots_pm : cfg.dh_slots) : Number(cfg.dh_slots || 3);
+            cap = Math.max(1, drC + dhC);
+          } else {
+            var dhB = 3, daB = 2;
+            dLvs.forEach(function(lv) {
+              var st = staffs.find(function(s){ return s.name === lv.name; });
+              if (!st || !st.role) return;
+              var hit = (lv.type === "全休") || (lv.type === "午前休" && sl.zone === "am") || (lv.type === "午後休" && sl.zone === "pm");
+              if (!hit) return;
+              if (st.role === "DH") dhB--;
+              if (st.role === "DA_ASSIST") daB--;
+            });
+            cap = Math.max(1, (daB <= 1 ? 2 : 3) + Math.max(1, dhB));
+          }
           var sm = timeToMin(sl.time);
           var busy = dayData.filter(function(a){
             var st = timeToMin(a.start_time);
             return sm >= st && sm < (st + Number(a.duration || 30));
           }).length;
-          var lvl = busy === 0 ? 0 : (busy <= 2 ? 1 : (busy <= 4 ? 2 : (busy === 5 ? 3 : 4)));
+          var ratio = busy / cap;
+          var lvl = busy === 0 ? 0 : (ratio >= 1 ? 4 : (ratio >= 0.66 ? 3 : (ratio >= 0.36 ? 2 : 1)));
           return '<div class="hm-cell hm-' + lvl + '"></div>';
         }).join("");
         var md = Number(ds.slice(5,7)) + "/" + Number(ds.slice(8,10));
@@ -1036,6 +1060,8 @@
     }
     function shiftWeek(diff) { weekOffset = Math.max(0, weekOffset + diff); renderWeekHeatmap(); }
     function jumpToDate(ds) { curDate = ds; document.getElementById("cur-date").value = curDate; loadAll(); }
+
+
     // ここから a-28
     async function searchPatients() {
       var q = document.getElementById("pt-search-input").value.trim();
