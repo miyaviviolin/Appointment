@@ -730,7 +730,8 @@
       if (document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
       renderProMatrix();
     }
-    // ここから a-22
+
+        // ここから a-22
     function setDeArch(val) {
       deArch = (deArch === val) ? "" : val;
       var cur = document.getElementById("f-treatment").value.trim();
@@ -742,7 +743,7 @@
     }
 
     function openDatsuriPicker() {
-      var items = ["Tec", "dura", "仮封", "補綴物", "歯牙"];
+      var items = ["Tec", "dura", "仮封", "補綴物", "歯牙", "不明（問診未）"];
       var box = document.getElementById("datsuri-sub-area");
       if (!box) return;
       box.style.display = "block";
@@ -755,7 +756,8 @@
     }
 
     function pickDatsuriItem(item) {
-      setTreatmentWithStep(item + "ダツリ");
+      var label = (item === "不明（問診未）") ? ("ダツリ" + item) : (item + "ダツリ");
+      setTreatmentWithStep(label);
       if (txStep === 1 && !editingId) setDuration(15);
       var box = document.getElementById("datsuri-sub-area");
       if (box) { box.style.display = "none"; box.innerHTML = ""; }
