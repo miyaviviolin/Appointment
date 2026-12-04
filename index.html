@@ -158,18 +158,22 @@
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <div class="slot-pill">
           <span>👨‍⚕️ Dr枠:</span>
-          <button type="button" class="btn btn-sm" id="dr-slot-btn" onclick="cycleDrSlots()">3枠</button>
+          <button type="button" class="btn btn-sm" id="dr-am-btn" onclick="cycleSlot('dr','am')">午前3枠</button>
+          <button type="button" class="btn btn-sm" id="dr-pm-btn" onclick="cycleSlot('dr','pm')">午後3枠</button>
         </div>
         <div class="slot-pill">
           <span>🦷 DH枠:</span>
-          <button type="button" class="btn btn-sm" id="dh-slot-btn" onclick="cycleDhSlots()">3枠</button>
+          <button type="button" class="btn btn-sm" id="dh-am-btn" onclick="cycleSlot('dh','am')">午前3枠</button>
+          <button type="button" class="btn btn-sm" id="dh-pm-btn" onclick="cycleSlot('dh','pm')">午後3枠</button>
         </div>
+        <button type="button" class="btn btn-sm" id="reset-auto-btn" style="display:none; background:#edf2f7;" onclick="resetAutoSlots()">自動に戻す</button>
         <span id="leave-info-badge"></span>
       </div>
       <div style="font-size:11px; font-weight:bold; color:#4a5568;">
         ※空き枠タップで即予約登録
       </div>
     </div>
+
 <!-- ここから a-9 -->
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
     <div class="main-split">
@@ -370,7 +374,7 @@
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
     var curDate = "", appts = [], staffs = [], dayLeaves = [], holidays = {}, customClosed = {};
-    var drSlots = 3, dhSlots = 3, manualOverride = false, weekOffset = 1;
+    var drSlotsAm = 3, drSlotsPm = 3, dhSlotsAm = 3, dhSlotsPm = 3, manualOverride = false, weekOffset = 1;
     var editingId = null, selectedDuration = 30, selectedTeeth = [], wholeArchLabel = "", freeTargetType = "DR";
     var proSel = { pre: "", item: "", act: "", opt: "" };
     var txStep = 1, firstTxLine = "", isImplantMode = false, deArch = "";
@@ -822,14 +826,31 @@
       return { dr: calcDr, dh: calcDh };
     }
 
+    function getZoneSlots(zone) {
+      if (manualOverride) {
+        if (zone === "pm") return { dr: drSlotsPm, dh: dhSlotsPm };
+        if (zone === "lunch") return { dr: 0, dh: Math.max(dhSlotsAm, dhSlotsPm) };
+        return { dr: drSlotsAm, dh: dhSlotsAm };
+      }
+      if (zone === "lunch") {
+        var amS = calcAutoSlotsForZone("am"), pmS = calcAutoSlotsForZone("pm");
+        return { dr: 0, dh: Math.max(amS.dh, pmS.dh) };
+      }
+      return calcAutoSlotsForZone(zone);
+    }
+
     function renderBoard() {
       var dowNames = ["日","月","火","水","木","金","土"];
       var dow = getDow(curDate), isSat = (dow === 6), closed = isClosed(curDate);
       var badge = document.getElementById("day-badge");
       badge.innerText = "(" + dowNames[dow] + ") " + (closed ? "休診日" : (isSat ? "土曜診療 9:00〜17:30" : "平日診療 9:00〜19:00"));
       badge.style.color = closed ? "#e53e3e" : (isSat ? "#2b6cb0" : "#285e61");
-      document.getElementById("dr-slot-btn").innerText = drSlots + "枠" + (manualOverride ? "(手動)" : "(自動)");
-      document.getElementById("dh-slot-btn").innerText = dhSlots + "枠" + (manualOverride ? "(手動)" : "(自動)");
+      var tag = manualOverride ? "(手動)" : "(自動)";
+      document.getElementById("dr-am-btn").innerText = "午前" + drSlotsAm + "枠" + tag;
+      document.getElementById("dr-pm-btn").innerText = "午後" + drSlotsPm + "枠" + tag;
+      document.getElementById("dh-am-btn").innerText = "午前" + dhSlotsAm + "枠" + tag;
+      document.getElementById("dh-pm-btn").innerText = "午後" + dhSlotsPm + "枠" + tag;
+      document.getElementById("reset-auto-btn").style.display = manualOverride ? "inline-block" : "none";
 
       var lvBadge = document.getElementById("leave-info-badge");
       lvBadge.innerHTML = dayLeaves.length
@@ -838,6 +859,7 @@
 
       var wrap = document.getElementById("board-wrap");
       if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + curDate + '）</div>'; return; }
+
         // ここから a-25
       var lanes = ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"];
       var headers = '<tr><th style="width:54px;">時間</th>' +
@@ -850,7 +872,8 @@
       var skipMap = {};
       var rowsHtml = slots.map(function(sl, rIdx) {
         if (sl.zone === "break") return '<tr class="zone-break"><td colspan="9">' + sl.label + '</td></tr>';
-        var zSlots = manualOverride ? { dr: drSlots, dh: dhSlots } : calcAutoSlotsForZone(sl.zone);
+        var zSlots = getZoneSlots(sl.zone);
+
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
         var cells = lanes.map(function(lane) {
           var key = rIdx + "_" + lane;
@@ -1020,9 +1043,13 @@
             if (band === "NIGHT" && m1 < 18 * 60) continue;
     // ここから a-30
             var maxCount = 3;
-            if (cfg) {
-              maxCount = (freeTargetType === "DR") ? Number(cfg.dr_slots) : Number(cfg.dh_slots);
-            } else {
+           if (cfg) {
+  var isPm = (sl1.zone === "pm");
+  maxCount = (freeTargetType === "DR")
+    ? Number(isPm ? (cfg.dr_slots_pm || cfg.dr_slots) : cfg.dr_slots)
+    : Number(isPm ? (cfg.dh_slots_pm || cfg.dh_slots) : cfg.dh_slots);
+} else {
+
               var dhB = 3, daB = 2;
               allLeaves.filter(function(l){ return l.date === dStr; }).forEach(function(lv) {
                 var st = staffs.find(function(s){ return s.name === lv.name; });
@@ -1164,13 +1191,16 @@
           var cfgs = await r2.json();
           if (cfgs.length) {
             manualOverride = true;
-            drSlots = Number(cfgs[0].dr_slots);
-            dhSlots = Number(cfgs[0].dh_slots);
+            drSlotsAm = Number(cfgs[0].dr_slots || 3);
+            drSlotsPm = Number(cfgs[0].dr_slots_pm !== undefined && cfgs[0].dr_slots_pm !== null ? cfgs[0].dr_slots_pm : drSlotsAm);
+            dhSlotsAm = Number(cfgs[0].dh_slots || 3);
+            dhSlotsPm = Number(cfgs[0].dh_slots_pm !== undefined && cfgs[0].dh_slots_pm !== null ? cfgs[0].dh_slots_pm : dhSlotsAm);
           } else {
             manualOverride = false;
-            var auto = calcAutoSlotsForZone("am");
-            drSlots = auto.dr;
-            dhSlots = auto.dh;
+            var autoAm = calcAutoSlotsForZone("am");
+            var autoPm = calcAutoSlotsForZone("pm");
+            drSlotsAm = autoAm.dr; drSlotsPm = autoPm.dr;
+            dhSlotsAm = autoAm.dh; dhSlotsPm = autoPm.dh;
           }
         }
         var r3 = await api("/closed_days?select=*");
@@ -1188,18 +1218,34 @@
     }
     loadAll();
     setInterval(loadAll, 8000);
+
     // ここから a-35
     async function saveSlotConfig() {
       manualOverride = true;
       await api("/appointment_configs?on_conflict=date", {
         method: "POST",
         headers: { "Prefer": "resolution=merge-duplicates" },
-        body: JSON.stringify({ date: curDate, dr_slots: drSlots, dh_slots: dhSlots })
+        body: JSON.stringify({
+          date: curDate,
+          dr_slots: drSlotsAm,
+          dr_slots_pm: drSlotsPm,
+          dh_slots: dhSlotsAm,
+          dh_slots_pm: dhSlotsPm
+        })
       });
       renderBoard();
     }
-    function cycleDrSlots() { drSlots = (drSlots === 3) ? 2 : 3; saveSlotConfig(); }
-    function cycleDhSlots() { dhSlots = (dhSlots === 3) ? 2 : (dhSlots === 2 ? 1 : 3); saveSlotConfig(); }
+    async function resetAutoSlots() {
+      await api("/appointment_configs?date=eq." + curDate, { method: "DELETE" });
+      await loadAll();
+    }
+    function cycleSlot(role, period) {
+      if (role === "dr" && period === "am") drSlotsAm = (drSlotsAm === 3) ? 2 : 3;
+      if (role === "dr" && period === "pm") drSlotsPm = (drSlotsPm === 3) ? 2 : 3;
+      if (role === "dh" && period === "am") dhSlotsAm = (dhSlotsAm === 3) ? 2 : (dhSlotsAm === 2 ? 1 : 3);
+      if (role === "dh" && period === "pm") dhSlotsPm = (dhSlotsPm === 3) ? 2 : (dhSlotsPm === 2 ? 1 : 3);
+      saveSlotConfig();
+    }
     function shiftDate(days) { jumpToDate(addDaysStr(curDate, days)); }
 
     document.getElementById("prev-day").onclick = function() { shiftDate(-1); };
