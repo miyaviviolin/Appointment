@@ -661,8 +661,7 @@
 
     function pickDatsuriItem(item) {
       setTreatmentWithStep(item + "ダツリ");
-      if (txStep === 1) setDuration(15);
-      if (document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
+      if (txStep === 1 && !editingId) setDuration(15);
       var box = document.getElementById("datsuri-sub-area");
       if (box) { box.style.display = "none"; box.innerHTML = ""; }
     }
@@ -697,8 +696,7 @@
       var p = PRESETS[cat][idx];
       if (!p) return;
       if (p.isDatsuri) {
-        if (txStep === 1) setDuration(15);
-        if (document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
+        if (txStep === 1 && !editingId) setDuration(15);
         openDatsuriPicker();
         return;
       }
@@ -714,9 +712,11 @@
       } else {
         var txName = (cat === "de" && deArch) ? (deArch + " " + p.name) : p.name;
         setTreatmentWithStep(txName);
-        if (txStep === 1 && p.min) setDuration(p.min);
-        if (p.dh && document.getElementById("f-lane").value.indexOf("DR") === 0) document.getElementById("f-lane").value = "DH1";
-        else if (!p.dh && document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
+        if (txStep === 1 && !editingId && p.min) setDuration(p.min);
+        if (txStep === 1 && !editingId) {
+          if (p.dh && document.getElementById("f-lane").value.indexOf("DR") === 0) document.getElementById("f-lane").value = "DH1";
+          else if (!p.dh && document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
+        }
         if (p.name === "F（フッ素）") {
           var ok = confirm("3きょうだいを計1時間枠（60分）で入力しますか？");
           document.getElementById("f-brothers").checked = ok;
@@ -724,6 +724,8 @@
         }
       }
     }
+
+   
 
     // ここから a-23
     function setDuration(min) {
@@ -829,21 +831,23 @@
             return '<td class="slot-cell" onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + sqCards + '</td>';
           }
 
-    // ここから a-26
+     // ここから a-26
           if (cellAppts.length > 0) {
-            var a = cellAppts[0];
-            var rows = spanRows(a.duration);
-            for (var rr = 1; rr < rows; rr++) skipMap[(rIdx + rr) + "_" + lane] = true;
-            var cardCls = "appt-card " + (a.is_brothers ? "appt-bro" : (isDr ? "appt-dr" : "appt-dh"));
-            var broTag = a.is_brothers ? "👦👧👦3きょうだい " : "";
-            var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
-            var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
-            var noteHtml = a.note ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(a.note) + '</div>' : '';
-            return '<td rowspan="' + rows + '" style="padding:2px;">' +
-              '<div class="' + cardCls + '" onclick="openEditModal(' + a.id + ')">' +
-              '<div class="appt-head"><span>' + broTag + a.chart_no + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
-              '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
-              noteHtml + '</div></td>';
+            var maxRows = Math.max.apply(null, cellAppts.map(function(x){ return spanRows(x.duration); }));
+            for (var rr = 1; rr < maxRows; rr++) skipMap[(rIdx + rr) + "_" + lane] = true;
+            var cardsHtml = cellAppts.map(function(a) {
+              var cardCls = "appt-card " + (a.is_brothers ? "appt-bro" : (isDr ? "appt-dr" : "appt-dh"));
+              var broTag = a.is_brothers ? "👦👧👦3きょうだい " : "";
+              var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
+              var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
+              var noteHtml = a.note ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(a.note) + '</div>' : '';
+              var multiStyle = cellAppts.length > 1 ? ' style="height:auto; margin-bottom:2px;"' : '';
+              return '<div class="' + cardCls + '"' + multiStyle + ' onclick="openEditModal(' + a.id + ')">' +
+                '<div class="appt-head"><span>' + broTag + a.chart_no + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
+                '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
+                noteHtml + '</div>';
+            }).join("");
+            return '<td rowspan="' + maxRows + '" style="padding:2px;">' + cardsHtml + '</td>';
           }
           if (laneDisabled) {
             return '<td class="slot-off">' + (sl.zone === "early" ? "診療前" : (sl.zone === "lunch" && isDr ? "昼パート帯" : "休止枠")) + '</td>';
@@ -854,6 +858,7 @@
       }).join("");
       wrap.innerHTML = '<table class="board"><thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>';
     }
+
     // ここから a-27
     function getOpenDaysList(startDs, count) {
       var list = [], dStr = startDs, guard = 0;
