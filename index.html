@@ -636,12 +636,34 @@
       renderProMatrix();
     }
     // ここから a-22
+    function setDeArch(val) {
+      deArch = (deArch === val) ? "" : val;
+      var cur = document.getElementById("f-treatment").value.trim();
+      if (cur) {
+        var base = cur.replace(/^(上顎|下顎|上下顎)\s+/, "");
+        setTreatmentWithStep(deArch ? (deArch + " " + base) : base);
+      }
+      switchCat("de", null);
+    }
+
     function switchCat(cat, btnEl) {
-      document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); });
-      if (btnEl) btnEl.classList.add("active");
+      if (btnEl) {
+        document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); });
+        btnEl.classList.add("active");
+      }
       if (cat === "pro") { renderProMatrix(); return; }
       var list = PRESETS[cat] || [];
-      document.getElementById("preset-area").innerHTML = '<div class="preset-grid">' + list.map(function(p, idx) {
+      var topHtml = "";
+      if (cat === "de") {
+        var arches = ["上顎", "下顎", "上下顎"];
+        topHtml = '<div style="display:flex; gap:5px; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed #cbd5e0;">' +
+          arches.map(function(a) {
+            var act = (deArch === a) ? ' style="background:#2b6cb0; color:#fff; border-color:#1a365d;"' : '';
+            return '<button type="button" class="p-chip"' + act + ' onclick="setDeArch(\'' + a + '\')">' + a + '</button>';
+          }).join("") +
+          '<button type="button" class="p-chip sub" onclick="setDeArch(\'\')">指定なし</button></div>';
+      }
+      document.getElementById("preset-area").innerHTML = topHtml + '<div class="preset-grid">' + list.map(function(p, idx) {
         var cls = "p-chip" + (p.dh ? " dh" : "") + (p.sub ? " sub" : "");
         var lbl = p.sub ? p.name : (p.name + (p.min ? " (" + p.min + "分)" : ""));
         return '<button type="button" class="' + cls + '" onclick="applyPreset(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
@@ -662,7 +684,8 @@
         }
         checkFormReady();
       } else {
-        setTreatmentWithStep(p.name);
+        var txName = (cat === "de" && deArch) ? (deArch + " " + p.name) : p.name;
+        setTreatmentWithStep(txName);
         if (txStep === 1 && p.min) setDuration(p.min);
         if (p.dh && document.getElementById("f-lane").value.indexOf("DR") === 0) document.getElementById("f-lane").value = "DH1";
         else if (!p.dh && document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
@@ -673,6 +696,7 @@
         }
       }
     }
+
     // ここから a-23
     function setDuration(min) {
       selectedDuration = min;
