@@ -117,7 +117,11 @@
     .tooth-mid { border-right: 2px solid #2d3748 !important; }
 
 /* ここから a-7 */
-    .tab-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+    .zone-major { background: #edf2f7; border: 1px solid #cbd5e0; border-radius: 10px; padding: 7px; margin-bottom: 8px; }
+    .zone-minor { background: #ffffff; border: 1px solid #bee3f8; border-radius: 10px; padding: 8px; margin-bottom: 8px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.03); }
+    .zone-free { background: #fffbeb; border: 1.5px solid #fbd38d; border-radius: 10px; padding: 8px; }
+    .zone-free textarea { background: #ffffff !important; box-shadow: inset 1px 1px 4px rgba(0,0,0,0.08) !important; border: 1px solid #f6ad55 !important; }
+    .tab-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 0; }
     .tab-btn { padding: 5px 9px; font-size: 11px; font-weight: bold; border-radius: 8px; border: 1px solid #cbd5e0; background: #fff; cursor: pointer; }
     .tab-btn.active { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
     .preset-grid { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -125,7 +129,7 @@
     .p-chip.dh { border-color: #b2f5ea; background: #e6fffa; color: #285e61; }
     .p-chip.sub { border-color: #fbd38d; background: #fffaf0; color: #c05621; font-size: 11px; }
     .p-chip:active { transform: scale(0.96); }
-    .pro-matrix { display: grid; grid-template-columns: 0.9fr 1.8fr 0.8fr 0.9fr; gap: 5px; background: #fff; padding: 6px; border-radius: 10px; border: 1px solid #cbd5e0; }
+    .pro-matrix { display: grid; grid-template-columns: 0.9fr 1.8fr 0.8fr 0.9fr; gap: 5px; background: #f8fafc; padding: 6px; border-radius: 8px; border: 1px solid #cbd5e0; }
     .pro-col { display: flex; flex-direction: column; gap: 4px; }
     .pro-subrow { display: flex; gap: 4px; }
     .pro-btn { flex: 1; padding: 7px 4px; font-size: 12px; font-weight: bold; border-radius: 7px; border: 1px solid #bee3f8; background: #ebf8ff; color: #2b6cb0; cursor: pointer; text-align: center; }
@@ -139,6 +143,7 @@
     .res-item:hover { border-color: #319795; background: #f0fff4; }
   </style>
 </head>
+
 <!-- ここから a-8 -->
 <body>
   <div class="box">
@@ -268,23 +273,33 @@
             <span class="sec-lbl" style="margin:0;" id="tx-step-lbl">② 処置内容プリセット（タップで入力）</span>
             <button type="button" class="btn btn-orange btn-sm" id="add-second-tx-btn" style="display:none;" onclick="startSecondTreatment()">＋ さらに治療追加</button>
           </div>
-          <div class="tab-row" id="cat-tabs">
-            <button type="button" class="tab-btn active" id="tab-dh" onclick="switchCat('dh', this)">🦷 DH処置</button>
-            <button type="button" class="tab-btn" id="tab-pro" onclick="switchCat('pro', this)">👑 補綴・印象</button>
-            <button type="button" class="tab-btn" id="tab-rct" onclick="switchCat('rct', this)">🩺 根治・充填</button>
-            <button type="button" class="tab-btn" id="tab-surg" onclick="switchCat('surg', this)">🔪 外科</button>
-            <button type="button" class="tab-btn" id="tab-de" onclick="switchCat('de', this)">😁 義歯</button>
-            <button type="button" class="tab-btn" id="tab-tmj" onclick="switchCat('tmj', this)">🦴 TMJ</button>
-            <button type="button" class="tab-btn" id="tab-wh" onclick="switchCat('wh', this)">✨ W</button>
-            <button type="button" class="tab-btn" id="tab-short" onclick="switchCat('short', this)">⚡ 急患、短時間</button>
-            <button type="button" class="tab-btn" id="tab-dec" style="display:none; border-color:#fbb6ce;" onclick="switchCat('dec', this)">🍼 乳歯処置</button>
+
+          <div class="zone-major">
+            <div style="font-size:10px; font-weight:bold; color:#4a5568; margin-bottom:4px;">▼ 大項目（カテゴリ）</div>
+            <div class="tab-row" id="cat-tabs">
+              <button type="button" class="tab-btn active" id="tab-dh" onclick="switchCat('dh', this)">🦷 DH処置</button>
+              <button type="button" class="tab-btn" id="tab-pro" onclick="switchCat('pro', this)">👑 補綴・印象</button>
+              <button type="button" class="tab-btn" id="tab-rct" onclick="switchCat('rct', this)">🩺 根治・充填</button>
+              <button type="button" class="tab-btn" id="tab-surg" onclick="switchCat('surg', this)">🔪 外科</button>
+              <button type="button" class="tab-btn" id="tab-de" onclick="switchCat('de', this)">😁 義歯</button>
+              <button type="button" class="tab-btn" id="tab-tmj" onclick="switchCat('tmj', this)">🦴 TMJ</button>
+              <button type="button" class="tab-btn" id="tab-wh" onclick="switchCat('wh', this)">✨ W</button>
+              <button type="button" class="tab-btn" id="tab-short" onclick="switchCat('short', this)">⚡ 急患、短時間</button>
+              <button type="button" class="tab-btn" id="tab-dec" style="display:none; border-color:#fbb6ce;" onclick="switchCat('dec', this)">🍼 乳歯処置</button>
+            </div>
           </div>
-          <div id="preset-area"></div>
-          <div style="margin-top:8px;">
-            <label class="sec-lbl">処置内容（2つ追加時は2段表示・自由編集OK）</label>
+
+          <div class="zone-minor">
+            <div style="font-size:10px; font-weight:bold; color:#2b6cb0; margin-bottom:5px;">▼ 中項目（処置メニュー選択）</div>
+            <div id="preset-area"></div>
+          </div>
+
+          <div class="zone-free">
+            <label class="sec-lbl" style="color:#b7791f; margin-bottom:4px;">▼ 決定内容・自由入力（2つ追加時は2段表示・手入力編集OK）</label>
             <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
           </div>
         </div>
+
 
 <!-- ここから a-12 -->
         <div class="sec-box">
