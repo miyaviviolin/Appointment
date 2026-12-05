@@ -131,7 +131,7 @@
     .ime-ja { ime-mode: active; }
     .sec-box { background: #f0f9f7; border-radius: 12px; padding: 10px; margin-bottom: 10px; border: 1px solid #cbd5e0; }
     .sec-lbl { font-size: 12px; font-weight: bold; color: #285e61; margin-bottom: 6px; display: block; }
-    .dental-grid { display: grid; grid-template-columns: repeat(14, 1fr); gap: 2px; margin-bottom: 6px; }
+    .dental-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin-bottom: 6px; }
     .dental-grid.dec-mode { grid-template-columns: repeat(10, 1fr); }
     .tooth-btn { padding: 5px 0; font-size: 11px; font-weight: bold; border: 1px solid #cbd5e0; background: #fff; border-radius: 5px; cursor: pointer; text-align: center; }
     .tooth-btn.active { background: #319795; color: #fff; border-color: #285e61; }
@@ -752,11 +752,11 @@
     function initDentalGrid() {
       var upper = isDeciduousMode
         ? ["URE","URD","URC","URB","URA","ULA","ULB","ULC","ULD","ULE"]
-        : ["UR7","UR6","UR5","UR4","UR3","UR2","UR1","UL1","UL2","UL3","UL4","UL5","UL6","UL7"];
+        : ["UR8","UR7","UR6","UR5","UR4","UR3","UR2","UR1","UL1","UL2","UL3","UL4","UL5","UL6","UL7","UL8"];
       var lower = isDeciduousMode
         ? ["LRE","LRD","LRC","LRB","LRA","LLA","LLB","LLC","LLD","LLE"]
-        : ["LR7","LR6","LR5","LR4","LR3","LR2","LR1","LL1","LL2","LL3","LL4","LL5","LL6","LL7"];
-      var midIdx = isDeciduousMode ? 4 : 6;
+        : ["LR8","LR7","LR6","LR5","LR4","LR3","LR2","LR1","LL1","LL2","LL3","LL4","LL5","LL6","LL7","LL8"];
+      var midIdx = isDeciduousMode ? 4 : 7;
       function makeRow(arr, elId) {
         var box = document.getElementById(elId);
         box.classList.toggle("dec-mode", isDeciduousMode);
@@ -819,7 +819,7 @@
     function formatTeethLabel() {
       if (wholeArchLabel) return wholeArchLabel;
       if (selectedTeeth.length === 0) return "";
-      var orderMap = { E:5, D:4, C:3, B:2, A:1, "7":7, "6":6, "5":5, "4":4, "3":3, "2":2, "1":1 };
+      var orderMap = { E:5, D:4, C:3, B:2, A:1, "8":8, "7":7, "6":6, "5":5, "4":4, "3":3, "2":2, "1":1 };
       var groups = { UR: [], UL: [], LR: [], LL: [] };
       selectedTeeth.forEach(function(c) { groups[c.slice(0,2)].push(c.slice(2)); });
       groups.UR.sort(function(a,b){ return (orderMap[b]||0) - (orderMap[a]||0); });
