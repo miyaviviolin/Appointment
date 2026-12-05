@@ -88,7 +88,7 @@
     #board-overlay .appt-card { position: absolute; pointer-events: auto; height: auto; box-sizing: border-box; }
     .overlap-multi { outline: 2px dashed #dd6b20; }
     body.is-dragging .appt-card { pointer-events: none !important; }
-    .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 0 0 3px 0; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .appt-card:active { cursor: grabbing; opacity: 0.75; }
     .appt-dr { background: #bee3f8; border-left: 4px solid #2b6cb0; color: #1a365d; }
     .appt-dh { background: #b2f5ea; border-left: 4px solid #2c7a7b; color: #1d4044; }
@@ -98,8 +98,10 @@
     .appt-vis { background: #e9d8fd; border-left: 4px solid #6b46c1; color: #44337a; }
     .appt-caution { border: 2px solid #e53e3e !important; border-left: 5px solid #c53030 !important; box-shadow: 0 0 0 1px rgba(229,62,62,0.25), 0 2px 5px rgba(229,62,62,0.25) !important; }
     .appt-caution .appt-head span:first-child { color: #c53030 !important; font-weight: 900 !important; }
-    .appt-head { font-weight: bold; display: flex; justify-content: space-between; gap: 3px; white-space: nowrap; overflow: hidden; }
-    .appt-tx { font-weight: bold; margin-top: 1px; word-break: break-all; line-height: 1.3; }
+    .appt-head { font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 3px; white-space: nowrap; overflow: hidden; padding: 2px 5px; background: rgba(255, 255, 255, 0.52); border-bottom: 1px solid rgba(0, 0, 0, 0.13); border-radius: 0 5px 0 0; cursor: grab; }
+    .appt-card:hover .appt-head { background: rgba(255, 255, 255, 0.75); }
+    .appt-tx { font-weight: bold; margin-top: 2px; padding: 0 5px; word-break: break-all; line-height: 1.3; }
+    .appt-card > div:last-child:not(.appt-head):not(.appt-tx) { padding: 0 5px; }
     .dental-sym { font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 0.5px; }
     .break-vis-chip { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #553c9a; border: 1px solid #b794f4; border-radius: 6px; padding: 1px 7px; margin-left: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
     .top-right-stack { display: flex; flex-direction: column; align-items: stretch; gap: 5px; margin-left: auto; flex: 1; min-width: 280px; max-width: 560px; }
