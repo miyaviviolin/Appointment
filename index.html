@@ -160,15 +160,14 @@
         <button type="button" class="btn btn-sm" id="today-btn">今日</button>
         <span id="day-badge" style="font-weight:bold; font-size:13px; padding:4px 8px; border-radius:8px; background:#fff;"></span>
         <span id="total-pt-badge" style="font-weight:900; font-size:13px; padding:4px 10px; border-radius:8px; background:#ebf8ff; color:#1a365d; border:1px solid #90cdf4;">👥 計0名</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; margin-left:auto;">
         <div class="memo-bar" title="本日の申し送り・集荷・休診スタッフメモ">
           <span style="font-size:12px;">📌</span>
           <input type="text" id="day-memo-input" lang="ja" class="ime-ja" placeholder="本日の申し送り（例：〇ヤマト、中村休）" onchange="saveDayMemo()">
         </div>
-      </div>
-      <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
         <button type="button" class="btn btn-blue" id="open-search-btn">🔍 患者検索</button>
         <button type="button" class="btn btn-orange" id="open-free-btn">⚡ 空き枠検索</button>
-        <button type="button" class="btn btn-sm" style="background:#e9d8fd; color:#44337a;" id="open-visitor-btn">📦 訪問客</button>
         <button type="button" class="btn btn-sm" style="background:#e9d8fd; color:#44337a;" id="open-import-btn">📥 一括取込</button>
         <button type="button" class="btn btn-sm" id="open-role-btn">⚙️ 職種設定</button>
         <button type="button" class="btn btn-primary" id="new-appt-btn">＋ 新規予約</button>
@@ -195,6 +194,7 @@
         ※空き枠タップで即予約 ／ 昼休憩・昼パートタップで訪問客登録
       </div>
     </div>
+
 
 <!-- ここから a-9 -->
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
@@ -1616,7 +1616,7 @@
       document.getElementById("import-modal").style.display = "flex";
     };
 
-        // ここから a-36
+            // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
@@ -1720,8 +1720,6 @@
       document.getElementById("save-vis-btn").disabled = false;
     }
 
-    document.getElementById("open-visitor-btn").onclick = function() { openVisitorModal(null, null); };
-
     document.getElementById("save-vis-btn").onclick = async function() {
       var vName = document.getElementById("v-name").value.trim();
       if (!vName) return;
@@ -1754,4 +1752,3 @@
   </script>
 </body>
 </html>
-
