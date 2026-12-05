@@ -233,9 +233,10 @@
         <span id="leave-info-badge"></span>
       </div>
       <div style="font-size:11px; font-weight:bold; color:#4a5568;">
-        ※空き枠タップで即予約 ／ カード長押しで⚠️要注意切替
+        ※空枠タップで即予約可能 ／ カード長押しで⚠️予約要注意切り替え
       </div>
     </div>
+
 
 
 <!-- ここから a-9 -->
@@ -608,7 +609,17 @@
 
 
     // ここから a-16
-    fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){ holidays = d; renderBoard(); renderWeekHeatmap(); }).catch(function(){});
+    var autoSkipClosedOnBoot = true;
+    fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){
+      holidays = d;
+      if (autoSkipClosedOnBoot && isClosed(curDate)) {
+        setToday();
+        loadAll();
+      } else {
+        renderBoard();
+        renderWeekHeatmap();
+      }
+    }).catch(function(){});
 
     function api(path, opt) {
       opt = opt || {};
@@ -675,10 +686,17 @@
       return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
     }
     function setToday() {
-      curDate = getTodayStr();
+      var target = getTodayStr();
+      var guard = 0;
+      while (isClosed(target) && guard < 30) {
+        target = addDaysStr(target, 1);
+        guard++;
+      }
+      curDate = target;
       document.getElementById("cur-date").value = curDate;
     }
     setToday();
+
 
 
     // ここから a-17
@@ -2021,8 +2039,21 @@
     }
 
         // ここから a-34
-    async function loadAll() {
+        async function loadAll() {
       try {
+        var r3 = await api("/closed_days?select=*");
+        if (r3.ok) {
+          var cd = await r3.json();
+          customClosed = {};
+          cd.forEach(function(item){ customClosed[item.date] = item.is_closed; });
+        }
+        if (autoSkipClosedOnBoot && isClosed(curDate)) {
+          autoSkipClosedOnBoot = false;
+          setToday();
+          return await loadAll();
+        }
+        autoSkipClosedOnBoot = false;
+
         var r1 = await api("/appointments?date=eq." + curDate + "&order=start_time.asc,id.asc");
         if (!r1.ok) throw new Error(await r1.text());
         appts = await r1.json();
@@ -2051,12 +2082,6 @@
             drSlotsAm = autoAm.dr; drSlotsPm = autoPm.dr;
             dhSlotsAm = autoAm.dh; dhSlotsLunch = 3; dhSlotsPm = autoPm.dh;
           }
-        }
-        var r3 = await api("/closed_days?select=*");
-        if (r3.ok) {
-          var cd = await r3.json();
-          customClosed = {};
-          cd.forEach(function(item){ customClosed[item.date] = item.is_closed; });
         }
         renderBoard();
         renderWeekHeatmap();
