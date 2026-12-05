@@ -77,9 +77,13 @@
     .appt-sq { background: #feebc8; border-left: 4px solid #dd6b20; color: #652b19; margin-bottom: 2px; height: auto; }
     .appt-pr { background: #fed7d7; border-left: 4px solid #c53030; color: #742a2a; margin-bottom: 2px; height: auto; }
     .appt-bro { background: #fed7e2; border-left: 4px solid #d53f8c; color: #521b41; }
+    .appt-vis { background: #e9d8fd; border-left: 4px solid #6b46c1; color: #44337a; }
     .appt-head { font-weight: bold; display: flex; justify-content: space-between; gap: 3px; white-space: nowrap; overflow: hidden; }
     .appt-tx { font-weight: bold; margin-top: 1px; word-break: break-all; line-height: 1.3; }
     .dental-sym { font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 0.5px; }
+    .break-vis-chip { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #553c9a; border: 1px solid #b794f4; border-radius: 6px; padding: 1px 7px; margin-left: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
+    .memo-bar { display: inline-flex; align-items: center; gap: 4px; background: #fffbeb; border: 1px solid #f6ad55; border-radius: 8px; padding: 2px 8px; }
+    .memo-bar input { background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-size: 12px !important; font-weight: bold; color: #744210; width: 210px; }
 
 
 /* ここから a-5 */
@@ -156,10 +160,15 @@
         <button type="button" class="btn btn-sm" id="today-btn">今日</button>
         <span id="day-badge" style="font-weight:bold; font-size:13px; padding:4px 8px; border-radius:8px; background:#fff;"></span>
         <span id="total-pt-badge" style="font-weight:900; font-size:13px; padding:4px 10px; border-radius:8px; background:#ebf8ff; color:#1a365d; border:1px solid #90cdf4;">👥 計0名</span>
+        <div class="memo-bar" title="本日の申し送り・集荷・休診スタッフメモ">
+          <span style="font-size:12px;">📌</span>
+          <input type="text" id="day-memo-input" lang="ja" class="ime-ja" placeholder="本日の申し送り（例：〇ヤマト、中村休）" onchange="saveDayMemo()">
+        </div>
       </div>
       <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
         <button type="button" class="btn btn-blue" id="open-search-btn">🔍 患者検索</button>
         <button type="button" class="btn btn-orange" id="open-free-btn">⚡ 空き枠検索</button>
+        <button type="button" class="btn btn-sm" style="background:#e9d8fd; color:#44337a;" id="open-visitor-btn">📦 訪問客</button>
         <button type="button" class="btn btn-sm" style="background:#e9d8fd; color:#44337a;" id="open-import-btn">📥 一括取込</button>
         <button type="button" class="btn btn-sm" id="open-role-btn">⚙️ 職種設定</button>
         <button type="button" class="btn btn-primary" id="new-appt-btn">＋ 新規予約</button>
@@ -183,10 +192,9 @@
         <span id="leave-info-badge"></span>
       </div>
       <div style="font-size:11px; font-weight:bold; color:#4a5568;">
-        ※空き枠タップで即予約登録 ／ カードドラッグで時刻移動
+        ※空き枠タップで即予約 ／ 昼休憩・昼パートタップで訪問客登録
       </div>
     </div>
-
 
 <!-- ここから a-9 -->
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
@@ -210,8 +218,9 @@
         </div>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.2.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.3.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
+
 <!-- ここから a-10 -->
   <div class="modal" id="appt-modal">
     <div class="modal-body">
@@ -399,6 +408,32 @@
     </div>
   </div>
 
+  <div class="modal" id="visitor-modal">
+    <div class="modal-body" style="max-width:440px;">
+      <h3 id="vis-modal-title" style="margin:0 0 10px; text-align:center; color:#553c9a;">📦 訪問客・業者予定の登録</h3>
+      <div class="sec-box">
+        <label class="sec-lbl">① 訪問時間</label>
+        <select id="v-time" style="margin-bottom:10px;"></select>
+        <label class="sec-lbl">② 訪問先・業者名（ワンタップ選択または手入力）</label>
+        <div class="preset-grid" style="margin-bottom:8px;">
+          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('アクアクララ','ボトル交換')">💧 アクアクララ</button>
+          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('技工所','技工物納品・回収')">🦷 技工所</button>
+          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('歯科材料業者','納品・打合せ')">📦 歯科材料業者</button>
+          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('ヤマト集荷','集荷対応')">🚚 ヤマト集荷</button>
+          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('メンテナンス業者','機器点検')">🔧 メンテナンス</button>
+        </div>
+        <input type="text" id="v-name" lang="ja" class="ime-ja" placeholder="業者名・来客名を入力（必須）" oninput="document.getElementById('save-vis-btn').disabled=!this.value.trim()">
+        <label class="sec-lbl" style="margin-top:8px;">③ 用件・メモ（任意）</label>
+        <input type="text" id="v-note" lang="ja" class="ime-ja" placeholder="例：13:00頃、裏口対応など">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="del-vis-btn" style="display:none;">削除</button>
+        <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('visitor-modal').style.display='none'">閉じる</button>
+        <button type="button" class="btn btn-primary" id="save-vis-btn" style="flex:1.5; background:#6b46c1 !important;" disabled>保存する</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal" id="import-modal">
     <div class="modal-body" style="max-width:760px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#44337a;">📥 アナログ予約表 一括取り込み（無料版）</h3>
@@ -432,6 +467,7 @@
     var proSel = { pre: "", item: "", act: "", opt: "" };
     var txStep = 1, firstTxLine = "", isImplantMode = false, isDeciduousMode = false, deArch = "", currentCat = "dh";
     var importRows = [];
+
 
     // ここから a-15
     var PRESETS = {
@@ -990,7 +1026,10 @@
       badge.innerText = "(" + dowNames[dow] + ") " + (closed ? "休診日" : (isSat ? "土曜診療 9:00〜17:30" : "平日診療 9:00〜19:00"));
       badge.style.color = closed ? "#e53e3e" : (isSat ? "#2b6cb0" : "#285e61");
 
-      var totalPts = appts.reduce(function(sum, a){ return sum + (a.is_brothers ? 3 : 1); }, 0);
+      var totalPts = appts.reduce(function(sum, a){
+        if (a.lane === "VISITOR") return sum;
+        return sum + (a.is_brothers ? 3 : 1);
+      }, 0);
       document.getElementById("total-pt-badge").innerText = "👥 計" + totalPts + "名";
 
       var tag = manualOverride ? "(手動)" : "(自動)";
@@ -1009,6 +1048,7 @@
       var wrap = document.getElementById("board-wrap");
       if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + curDate + '）</div>'; return; }
 
+
     // ここから a-25
       var lanes = ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"];
       var headers = '<tr><th style="width:54px;">時間</th>' +
@@ -1020,7 +1060,13 @@
       var slots = buildTimeSlots(curDate);
       var skipMap = {};
       var rowsHtml = slots.map(function(sl, rIdx) {
-        if (sl.zone === "break") return '<tr class="zone-break"><td colspan="9">' + sl.label + '</td></tr>';
+        if (sl.zone === "break") {
+          var breakVis = appts.filter(function(a){ return a.lane === "VISITOR" && (a.start_time === sl.time || (isSat && a.start_time >= "12:30" && a.start_time < "14:30")); });
+          var visChips = breakVis.map(function(v) {
+            return '<span class="break-vis-chip" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' + escapeHtml(v.patient_name) + (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') + '</span>';
+          }).join("");
+          return '<tr class="zone-break" style="cursor:pointer;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')"><td colspan="9">' + sl.label + visChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td></tr>';
+        }
         var zSlots = getZoneSlots(sl.zone);
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
         var cells = lanes.map(function(lane) {
@@ -1068,6 +1114,18 @@
             return '<td rowspan="' + maxRows + '" style="padding:2px;"' + dndAttrs + '>' + cardsHtml + '</td>';
           }
           if (laneDisabled) {
+            if (sl.zone === "lunch" && lane === "DR1") {
+              var lunchVis = appts.filter(function(a){ return a.lane === "VISITOR" && a.start_time === sl.time; });
+              if (lunchVis.length > 0) {
+                var vHtml = lunchVis.map(function(v) {
+                  return '<div class="appt-card appt-vis" style="height:auto; margin-bottom:2px;" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">' +
+                    '<div class="appt-head"><span>📦 ' + escapeHtml(v.patient_name) + '</span></div>' +
+                    (v.treatment ? '<div class="appt-tx" style="font-size:10px;">' + escapeHtml(v.treatment) + '</div>' : '') + '</div>';
+                }).join("");
+                return '<td class="slot-off" style="padding:2px; cursor:pointer;" onclick="openVisitorModal(null,\'' + sl.time + '\')">' + vHtml + '</td>';
+              }
+              return '<td class="slot-off" style="cursor:pointer;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')">昼パート帯（＋訪問客）</td>';
+            }
             return '<td class="slot-off"' + dndAttrs + '>' + (sl.zone === "early" ? "診療前" : (sl.zone === "lunch" && isDr ? "昼パート帯" : "休止枠")) + '</td>';
           }
           return '<td class="slot-cell"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')"></td>';
@@ -1082,6 +1140,7 @@
       }).join("");
       wrap.innerHTML = '<table class="board"><thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>';
     }
+
 
     // ここから a-27
     function getOpenDaysList(startDs, count) {
@@ -1115,7 +1174,7 @@
       document.getElementById("week-grid").innerHTML = days.map(function(ds) {
         var dow = getDow(ds), isSat = (dow === 6);
         var slots = buildTimeSlots(ds).filter(function(s){ return s.zone === "am" || s.zone === "pm"; });
-        var dayData = wList.filter(function(a){ return a.date === ds && a.lane !== "SQUEEZE" && a.lane !== "PRIORITY"; });
+        var dayData = wList.filter(function(a){ return a.date === ds && a.lane !== "SQUEEZE" && a.lane !== "PRIORITY" && a.lane !== "VISITOR"; });
         var cfg = wCfgs.find(function(c){ return c.date === ds; });
         var dLvs = wLeaves.filter(function(l){ return l.date === ds; });
 
@@ -1123,7 +1182,7 @@
           if (sl.time === "14:30" && isSat) return '<div class="hm-break"></div>';
           if (sl.time === "15:00" && !isSat) return '<div class="hm-break"></div>';
           var cap = 6;
-          if (cfg) {
+          if (cfg && (cfg.dr_slots || cfg.dh_slots)) {
             var drC = (sl.zone === "pm") ? Number(cfg.dr_slots_pm != null ? cfg.dr_slots_pm : cfg.dr_slots) : Number(cfg.dr_slots || 3);
             var dhC = (sl.zone === "pm") ? Number(cfg.dh_slots_pm != null ? cfg.dh_slots_pm : cfg.dh_slots) : Number(cfg.dh_slots || 3);
             cap = Math.max(1, drC + dhC);
@@ -1458,7 +1517,8 @@
       if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       document.getElementById("appt-modal").style.display = "flex";
     }
-    // ここから a-34
+
+        // ここから a-34
     async function loadAll() {
       try {
         var r1 = await api("/appointments?date=eq." + curDate + "&order=start_time.asc,id.asc");
@@ -1471,7 +1531,11 @@
         var r2 = await api("/appointment_configs?date=eq." + curDate);
         if (r2.ok) {
           var cfgs = await r2.json();
-          if (cfgs.length) {
+          var memoEl = document.getElementById("day-memo-input");
+          if (memoEl && document.activeElement !== memoEl) {
+            memoEl.value = (cfgs.length && cfgs[0].day_memo) ? cfgs[0].day_memo : "";
+          }
+          if (cfgs.length && (cfgs[0].dr_slots || cfgs[0].dh_slots)) {
             manualOverride = true;
             drSlotsAm = Number(cfgs[0].dr_slots || 3);
             drSlotsPm = Number(cfgs[0].dr_slots_pm !== undefined && cfgs[0].dr_slots_pm !== null ? cfgs[0].dr_slots_pm : drSlotsAm);
@@ -1501,6 +1565,7 @@
     }
     loadAll();
     setInterval(loadAll, 8000);
+
 
     // ここから a-35
     async function saveSlotConfig() {
@@ -1601,6 +1666,92 @@
       document.getElementById("appt-modal").style.display = "none";
       await loadAll();
     };
+
+    var editingVisitorId = null;
+
+    async function saveDayMemo() {
+      var memoVal = document.getElementById("day-memo-input").value.trim();
+      var payload = { date: curDate, day_memo: memoVal };
+      if (manualOverride) {
+        payload.dr_slots = drSlotsAm;
+        payload.dr_slots_pm = drSlotsPm;
+        payload.dh_slots = dhSlotsAm;
+        payload.dh_slots_lunch = dhSlotsLunch;
+        payload.dh_slots_pm = dhSlotsPm;
+      }
+      await api("/appointment_configs?on_conflict=date", {
+        method: "POST",
+        headers: { "Prefer": "resolution=merge-duplicates" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    function openVisitorModal(id, defaultTime) {
+      editingVisitorId = id || null;
+      var slots = buildTimeSlots(curDate);
+      document.getElementById("v-time").innerHTML = slots.map(function(s) {
+        var lbl = (s.zone === "break") ? (s.time + "（昼休憩帯）") : s.time;
+        return '<option value="' + s.time + '">' + lbl + '</option>';
+      }).join("");
+      var delBtn = document.getElementById("del-vis-btn");
+      if (editingVisitorId) {
+        var v = appts.find(function(x){ return x.id === editingVisitorId; });
+        if (!v) return;
+        document.getElementById("vis-modal-title").innerText = "📦 訪問客・業者予定の変更";
+        document.getElementById("v-time").value = v.start_time || "13:00";
+        document.getElementById("v-name").value = v.patient_name || "";
+        document.getElementById("v-note").value = v.treatment || "";
+        document.getElementById("save-vis-btn").disabled = false;
+        delBtn.style.display = "inline-block";
+      } else {
+        document.getElementById("vis-modal-title").innerText = "📦 訪問客・業者予定の登録（" + curDate + "）";
+        document.getElementById("v-time").value = defaultTime || (getDow(curDate) === 6 ? "12:30" : "13:00");
+        document.getElementById("v-name").value = "";
+        document.getElementById("v-note").value = "";
+        document.getElementById("save-vis-btn").disabled = true;
+        delBtn.style.display = "none";
+      }
+      document.getElementById("visitor-modal").style.display = "flex";
+    }
+
+    function pickVisitorPreset(name, note) {
+      document.getElementById("v-name").value = name;
+      if (note) document.getElementById("v-note").value = note;
+      document.getElementById("save-vis-btn").disabled = false;
+    }
+
+    document.getElementById("open-visitor-btn").onclick = function() { openVisitorModal(null, null); };
+
+    document.getElementById("save-vis-btn").onclick = async function() {
+      var vName = document.getElementById("v-name").value.trim();
+      if (!vName) return;
+      var payload = {
+        date: curDate,
+        start_time: document.getElementById("v-time").value,
+        duration: 15,
+        lane: "VISITOR",
+        chart_no: "業者",
+        patient_name: vName,
+        part: "",
+        treatment: document.getElementById("v-note").value.trim(),
+        is_brothers: false,
+        note: ""
+      };
+      var res = editingVisitorId
+        ? await api("/appointments?id=eq." + editingVisitorId, { method: "PATCH", body: JSON.stringify(payload) })
+        : await api("/appointments", { method: "POST", body: JSON.stringify(payload) });
+      if (!res.ok) return alert("保存エラー: " + await res.text());
+      document.getElementById("visitor-modal").style.display = "none";
+      await loadAll();
+    };
+
+    document.getElementById("del-vis-btn").onclick = async function() {
+      if (!editingVisitorId || !confirm("この訪問客予定を削除しますか？")) return;
+      await api("/appointments?id=eq." + editingVisitorId, { method: "DELETE" });
+      document.getElementById("visitor-modal").style.display = "none";
+      await loadAll();
+    };
   </script>
 </body>
 </html>
+
