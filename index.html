@@ -904,7 +904,7 @@
       }
       document.getElementById("preset-area").innerHTML =
         '<div class="pro-matrix">' +
-          '<div class="pro-col">' + b("pre","除去して","除去して") + b("pre","","―") + '</div>' +
+          '<div class="pro-col">' + b("pre","除去して","除去して") + b("pre","形成して","形成して") + b("pre","","―") + '</div>' +
           '<div class="pro-col">' +
             '<div class="pro-subrow">' + b("item","CAD In","CAD In") + b("item","CAD 冠","CAD 冠") + '</div>' +
             '<div class="pro-subrow">' + b("item","In","In") + b("item","冠","冠") + '</div>' +
@@ -929,6 +929,7 @@
       if (document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
       renderProMatrix();
     }
+
 
     // ここから a-22-1
     function setDeArch(val) {
