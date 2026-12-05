@@ -63,6 +63,7 @@
     table.board th.th-pr { background: #fff5f5; color: #c53030; }
 
     /* ここから a-4 */
+    .board-wrap { flex: 1; width: 100%; overflow: auto; border-radius: 14px; background: #fff; box-shadow: inset 2px 2px 6px #cbd5e0; min-height: 0; position: relative; }
     table.board td { border: 1px solid #e2e8f0; padding: 2px; vertical-align: top; height: 32px; font-size: 12px; }
     td.time-col { width: 54px; text-align: center; background: #f7fafc; vertical-align: middle; }
     td.time-00 { font-size: 13px; font-weight: 900; color: #1a365d; background: #edf2f7; }
@@ -83,8 +84,8 @@
     tr.zone-break-sub td { background: #e2e8f0 !important; height: 22px; color: #718096; font-size: 10px; vertical-align: middle; border-top: 1px dashed #cbd5e0 !important; }
     .sq-row { display: flex; gap: 2px; align-items: stretch; }
     .sq-row .appt-sq { flex: 1; min-width: 0; margin-bottom: 0; }
-    .overlap-wrap { position: relative; width: 100%; height: 100%; }
-    .overlap-card { position: absolute; box-sizing: border-box; }
+    #board-overlay { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 6; }
+    #board-overlay .appt-card { position: absolute; pointer-events: auto; height: auto; box-sizing: border-box; }
     .overlap-multi { outline: 2px dashed #dd6b20; }
     body.is-dragging .appt-card { pointer-events: none !important; }
     .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -1387,8 +1388,7 @@
         '<th class="th-pr">🚨 最優先</th></tr>';
 
       var slots = buildTimeSlots(curDate);
-      var skipMap = {};
-      var rowsHtml = slots.map(function(sl, rIdx) {
+      var rowsHtml = slots.map(function(sl) {
         if (sl.zone === "break") {
           var breakVis = appts.filter(function(a){ return a.lane === "VISITOR" && (a.start_time === sl.time || a.start_time === "14:45" || (isSat && a.start_time >= "12:30" && a.start_time < "14:30")); });
           var visChips = breakVis.map(function(v) {
@@ -1407,8 +1407,6 @@
         var zSlots = getZoneSlots(sl.zone);
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
         var cells = lanes.map(function(lane) {
-          var key = rIdx + "_" + lane;
-          if (skipMap[key]) return "";
           var isDr = lane.indexOf("DR") === 0, isDh = lane.indexOf("DH") === 0;
           var slotNum = (isDr || isDh) ? Number(lane.slice(2)) : 0;
           var laneDisabled = (isDr && slotNum > zSlots.dr) || (isDh && slotNum > zSlots.dh);
@@ -1416,9 +1414,9 @@
             if (sl.zone === "early") laneDisabled = true;
             if (sl.zone === "lunch" && isDr) laneDisabled = true;
           }
-          var dndAttrs = ' ondragover="onDragOverSlot(event)" ondragleave="onDragLeaveSlot(event)" ondrop="onDropSlot(event,\'' + sl.time + '\',\'' + lane + '\')"';
-          var cellAppts = appts.filter(function(a){ return a.lane === lane && a.start_time === sl.time; });
+          var dndAttrs = ' ondragover="onDragOverSlot(event)" ondragleave="onDragLeaveSlot(event)" ondrop="onDropSlot(event,\'' + sl.time + '\',\'' + lane + '\',1)"';
           if (lane === "SQUEEZE" || lane === "PRIORITY") {
+            var cellAppts = appts.filter(function(a){ return a.lane === lane && a.start_time === sl.time; });
             var cCls = (lane === "PRIORITY") ? "appt-pr" : "appt-sq";
             var sqCards = cellAppts.map(function(a) {
               var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
@@ -1427,106 +1425,18 @@
               var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
               var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
               var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
-              return '<div class="appt-card ' + cCls + cauCls + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
+              return '<div class="appt-card ' + cCls + cauCls + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
                 '<div class="appt-head"><span>' + cauTag + escapeHtml(a.chart_no) + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
                 '<div class="appt-tx">' + partSpan + txHtml + '</div></div>';
             }).join("");
             var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1) ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
-            return '<td class="slot-cell"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + innerHtml + '</td>';
+            return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + innerHtml + '</td>';
           }
+
 
 
 
     // ここから a-26
-          if (cellAppts.length > 0) {
-            var laneAll = appts.filter(function(a){ return a.lane === lane; });
-            var clusterStart = rIdx;
-            var clusterEnd = rIdx + Math.max.apply(null, cellAppts.map(function(x){ return spanRows(x.duration); }));
-            var clusterAppts = cellAppts.slice();
-
-            var expanded = true;
-            while (expanded) {
-              expanded = false;
-              for (var s = clusterStart; s < clusterEnd && s < slots.length; s++) {
-                var sTime = slots[s].time;
-                var found = laneAll.filter(function(a){ return a.start_time === sTime; });
-                found.forEach(function(fa) {
-                  if (!clusterAppts.some(function(ca){ return ca.id === fa.id; })) {
-                    clusterAppts.push(fa);
-                    var faEnd = s + spanRows(fa.duration);
-                    if (faEnd > clusterEnd) clusterEnd = faEnd;
-                    expanded = true;
-                  }
-                });
-              }
-            }
-
-            var totalRows = Math.max(1, clusterEnd - clusterStart);
-            for (var rr = 1; rr < totalRows; rr++) {
-              skipMap[(rIdx + rr) + "_" + lane] = true;
-            }
-
-            clusterAppts.sort(function(x, y) {
-              if (x.start_time !== y.start_time) return timeToMin(x.start_time) - timeToMin(y.start_time);
-              return x.id - y.id;
-            });
-
-            var colsEnd = [];
-            var placed = clusterAppts.map(function(a) {
-              var aStartIdx = slots.findIndex(function(slObj){ return slObj.time === a.start_time; });
-              if (aStartIdx < clusterStart) aStartIdx = clusterStart;
-              var aRows = spanRows(a.duration);
-              var colIdx = 0;
-              while (colsEnd[colIdx] !== undefined && colsEnd[colIdx] > aStartIdx) {
-                colIdx++;
-              }
-              colsEnd[colIdx] = aStartIdx + aRows;
-              return { appt: a, startIdx: aStartIdx, rows: aRows, col: colIdx };
-            });
-
-            var numCols = Math.max(1, colsEnd.length);
-            var isMulti = (numCols > 1 || clusterAppts.length > 1);
-            var dndCluster = ' ondragover="onDragOverSlot(event)" ondragleave="onDragLeaveSlot(event)" ondrop="onDropSlot(event,\'' + sl.time + '\',\'' + lane + '\',' + totalRows + ')"';
-
-            if (!isMulti) {
-              var a = clusterAppts[0];
-              var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
-              var cardCls = "appt-card " + (a.is_brothers ? "appt-bro" : (isDr ? "appt-dr" : "appt-dh")) + (isCaution ? " appt-caution" : "");
-              var cauTag = isCaution ? "⚠️" : "";
-              var broTag = a.is_brothers ? "👦👧👦3きょうだい " : "";
-              var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
-              var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
-              var cleanNote = String(a.note || "").replace(/【要注意】\n?/g, "").trim();
-              var noteHtml = cleanNote ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(cleanNote) + '</div>' : '';
-              var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
-              return '<td rowspan="' + totalRows + '" style="padding:2px;"' + dndCluster + '>' +
-                '<div class="' + cardCls + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
-                  '<div class="appt-head"><span>' + cauTag + broTag + escapeHtml(a.chart_no) + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
-                  '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
-                  noteHtml + '</div></td>';
-            } else {
-              var cellHeightPx = totalRows * 32;
-              var colWidthPct = 100 / numCols;
-              var cardsHtml = placed.map(function(p) {
-                var a = p.appt;
-                var topPct = ((p.startIdx - clusterStart) / totalRows) * 100;
-                var heightPct = (p.rows / totalRows) * 100;
-                var leftPct = p.col * colWidthPct;
-                var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
-                var cardCls = "appt-card overlap-card overlap-multi " + (a.is_brothers ? "appt-bro" : (isDr ? "appt-dr" : "appt-dh")) + (isCaution ? " appt-caution" : "");
-                var cauTag = isCaution ? "⚠️" : "";
-                var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
-                var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
-                var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
-                var posStyle = 'top:calc(' + topPct + '% + 1px); height:calc(' + heightPct + '% - 2px); left:calc(' + leftPct + '% + 1px); width:calc(' + colWidthPct + '% - 2px);';
-                return '<div class="' + cardCls + '" style="' + posStyle + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
-                  '<div class="appt-head"><span>' + cauTag + escapeHtml(a.chart_no) + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
-                  '<div class="appt-tx">' + partSpan + txHtml + '</div></div>';
-              }).join("");
-              return '<td rowspan="' + totalRows + '" style="padding:1px; height:' + cellHeightPx + 'px;"' + dndCluster + '>' +
-                '<div class="overlap-wrap" style="min-height:' + (cellHeightPx - 4) + 'px;">' + cardsHtml + '</div></td>';
-            }
-          }
           if (laneDisabled) {
             if (sl.zone === "lunch" && lane === "DR1") {
               var lunchVis = appts.filter(function(a){ return a.lane === "VISITOR" && a.start_time === sl.time; });
@@ -1540,9 +1450,9 @@
               }
               return '<td class="slot-off" style="cursor:pointer;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')">昼パート帯（＋訪問客）</td>';
             }
-            return '<td class="slot-off"' + dndAttrs + '>' + (sl.zone === "early" ? "診療前" : (sl.zone === "lunch" && isDr ? "昼パート帯" : "休止枠")) + '</td>';
+            return '<td class="slot-off" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + '>' + (sl.zone === "early" ? "診療前" : (sl.zone === "lunch" && isDr ? "昼パート帯" : "休止枠")) + '</td>';
           }
-          return '<td class="slot-cell"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')"></td>';
+          return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')"></td>';
         }).join("");
         var hrNum = Number(sl.time.slice(0, 2));
         var mmStr = sl.time.slice(3, 5);
@@ -1550,10 +1460,119 @@
         var timeCls = (mmStr === "00") ? "time-00" : (mmStr === "30" ? "time-30" : "time-15");
         var altCls = (hrNum % 2 === 0 && sl.zone !== "early" && sl.zone !== "lunch") ? "hour-alt" : "";
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
-        return '<tr class="' + [trCls, lineCls, altCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
+        return '<tr data-row-time="' + sl.time + '" class="' + [trCls, lineCls, altCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-      wrap.innerHTML = '<table class="board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>';
+      wrap.innerHTML = '<table class="board" id="board-table">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div id="board-overlay"></div>';
+      renderBoardOverlay();
     }
+
+    function renderBoardOverlay() {
+      var wrap = document.getElementById("board-wrap");
+      var tbl = document.getElementById("board-table");
+      var ov = document.getElementById("board-overlay");
+      if (!wrap || !tbl || !ov) return;
+
+      var wrapRect = wrap.getBoundingClientRect();
+      var scrTop = wrap.scrollTop;
+      var scrLeft = wrap.scrollLeft;
+      ov.style.width = tbl.offsetWidth + "px";
+      ov.style.height = tbl.offsetHeight + "px";
+
+      var mainLanes = ["DR1","DR2","DR3","DH1","DH2","DH3"];
+      var colBox = {};
+      var ths = tbl.querySelectorAll("thead th");
+      mainLanes.forEach(function(ln, idx) {
+        var th = ths[idx + 1];
+        if (th) {
+          var r = th.getBoundingClientRect();
+          colBox[ln] = { left: r.left - wrapRect.left + scrLeft, width: r.width };
+        }
+      });
+
+      var rowTopMap = {};
+      var rowBottomMap = {};
+      tbl.querySelectorAll("tbody tr[data-row-time]").forEach(function(tr) {
+        var t = tr.getAttribute("data-row-time");
+        var r = tr.getBoundingClientRect();
+        rowTopMap[t] = r.top - wrapRect.top + scrTop;
+        rowBottomMap[t] = r.bottom - wrapRect.top + scrTop;
+      });
+
+      var slots = buildTimeSlots(curDate);
+      var html = "";
+
+      mainLanes.forEach(function(lane) {
+        if (!colBox[lane]) return;
+        var isDr = lane.indexOf("DR") === 0;
+        var laneItems = appts.filter(function(a){ return a.lane === lane && rowTopMap[a.start_time] !== undefined; });
+        if (!laneItems.length) return;
+
+        var items = laneItems.map(function(a) {
+          var sIdx = slots.findIndex(function(s){ return s.time === a.start_time; });
+          var rows = spanRows(a.duration);
+          var eIdx = Math.min(slots.length - 1, sIdx + rows - 1);
+          var topPx = rowTopMap[slots[sIdx].time];
+          var botPx = rowBottomMap[slots[eIdx].time];
+          return { appt: a, sIdx: sIdx, eIdx: eIdx, top: topPx, height: Math.max(24, botPx - topPx) };
+        });
+
+        items.sort(function(x, y) {
+          if (x.sIdx !== y.sIdx) return x.sIdx - y.sIdx;
+          return x.appt.id - y.appt.id;
+        });
+
+        var clusters = [];
+        items.forEach(function(it) {
+          var last = clusters[clusters.length - 1];
+          if (!last || it.sIdx > last.maxEndIdx) {
+            clusters.push({ maxEndIdx: it.eIdx, list: [it] });
+          } else {
+            last.list.push(it);
+            if (it.eIdx > last.maxEndIdx) last.maxEndIdx = it.eIdx;
+          }
+        });
+
+        clusters.forEach(function(cl) {
+          var colsEnd = [];
+          cl.list.forEach(function(it) {
+            var c = 0;
+            while (colsEnd[c] !== undefined && colsEnd[c] >= it.sIdx) c++;
+            colsEnd[c] = it.eIdx;
+            it.col = c;
+          });
+          var numCols = Math.max(1, colsEnd.length);
+          var isMulti = numCols > 1;
+          var baseLeft = colBox[lane].left;
+          var baseWidth = colBox[lane].width;
+          var subW = baseWidth / numCols;
+
+          cl.list.forEach(function(it) {
+            var a = it.appt;
+            var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
+            var cardCls = "appt-card " + (a.is_brothers ? "appt-bro" : (isDr ? "appt-dr" : "appt-dh")) + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "");
+            var cauTag = isCaution ? "⚠️" : "";
+            var broTag = (!isMulti && a.is_brothers) ? "👦👧👦3きょうだい " : "";
+            var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
+            var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
+            var cleanNote = String(a.note || "").replace(/【要注意】\n?/g, "").trim();
+            var noteHtml = (!isMulti && cleanNote) ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(cleanNote) + '</div>' : '';
+            var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
+            var lPx = baseLeft + it.col * subW + 2;
+            var wPx = Math.max(20, subW - 4);
+            var tPx = it.top + 2;
+            var hPx = Math.max(22, it.height - 4);
+            html += '<div class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
+              '<div class="appt-head"><span>' + cauTag + broTag + escapeHtml(a.chart_no) + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
+              '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
+              noteHtml + '</div>';
+          });
+        });
+      });
+
+      ov.innerHTML = html;
+    }
+    window.addEventListener("resize", renderBoardOverlay);
+
 
 
     // ここから a-27
