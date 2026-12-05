@@ -1073,19 +1073,57 @@
       }
       openEditModal(id);
     }
+    async function isCautionPatient(chartNo, ptName) {
+      var c = String(chartNo || "").trim();
+      var n = String(ptName || "").trim();
+      if (!c && !n) return false;
+      var conds = [];
+      if (c && c !== "業者") conds.push("chart_no.eq." + encodeURIComponent(c));
+      if (n) conds.push("patient_name.eq." + encodeURIComponent(n));
+      if (!conds.length) return false;
+      var q = conds.length > 1 ? ("or=(" + conds.join(",") + ")") : conds[0];
+      var res = await api("/appointments?" + q + "&select=id,note&order=date.desc,id.desc&limit=1");
+      if (!res.ok) return false;
+      var rows = await res.json();
+      return rows.length > 0 && String(rows[0].note || "").indexOf("【要注意】") !== -1;
+    }
+
     async function toggleCautionFlag(id) {
       var a = appts.find(function(x){ return x.id === id; });
       if (!a) return;
       var curNote = String(a.note || "");
       var hasCaution = curNote.indexOf("【要注意】") !== -1;
-      var nextNote = hasCaution
-        ? curNote.replace(/【要注意】\n?/g, "").trim()
-        : ("【要注意】" + (curNote ? "\n" + curNote : ""));
-      var res = await api("/appointments?id=eq." + id, {
-        method: "PATCH",
-        body: JSON.stringify({ note: nextNote })
-      });
-      if (!res.ok) return alert("更新エラー: " + await res.text());
+      if (hasCaution) {
+        var c = String(a.chart_no || "").trim();
+        var n = String(a.patient_name || "").trim();
+        var conds = [];
+        if (c && c !== "業者") conds.push("chart_no.eq." + encodeURIComponent(c));
+        if (n) conds.push("patient_name.eq." + encodeURIComponent(n));
+        if (conds.length) {
+          var q = conds.length > 1 ? ("or=(" + conds.join(",") + ")") : conds[0];
+          var rHist = await api("/appointments?" + q + "&note=ilike.*%E3%80%90%E8%A6%81%E6%B3%A8%E6%84%8F%E3%80%91*&select=id,note");
+          if (rHist.ok) {
+            var hRows = await rHist.json();
+            for (var i = 0; i < hRows.length; i++) {
+              var cleaned = String(hRows[i].note || "").replace(/【要注意】\n?/g, "").trim();
+              await api("/appointments?id=eq." + hRows[i].id, {
+                method: "PATCH",
+                body: JSON.stringify({ note: cleaned })
+              });
+            }
+          }
+        } else {
+          var nextNote = curNote.replace(/【要注意】\n?/g, "").trim();
+          await api("/appointments?id=eq." + id, { method: "PATCH", body: JSON.stringify({ note: nextNote }) });
+        }
+      } else {
+        var addNote = "【要注意】" + (curNote ? "\n" + curNote : "");
+        var res = await api("/appointments?id=eq." + id, {
+          method: "PATCH",
+          body: JSON.stringify({ note: addNote })
+        });
+        if (!res.ok) return alert("更新エラー: " + await res.text());
+      }
       await loadAll();
     }
 
@@ -1153,7 +1191,6 @@
 
       var wrap = document.getElementById("board-wrap");
       if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + formatDateWithDow(curDate) + '）</div>'; return; }
-
 
 
     // ここから a-25
@@ -1802,6 +1839,20 @@
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
+      var chartVal = document.getElementById("f-chart").value.trim();
+      var nameVal = document.getElementById("f-name").value.trim();
+
+      if (editingId) {
+        var oldAppt = appts.find(function(x){ return x.id === editingId; });
+        if (oldAppt && String(oldAppt.note || "").indexOf("【要注意】") !== -1) {
+          noteLines.push("【要注意】");
+        }
+      } else {
+        if (await isCautionPatient(chartVal, nameVal)) {
+          noteLines.push("【要注意】");
+        }
+      }
+
       if (isBro) {
         var c2 = document.getElementById("f-chart2").value.trim(), n2 = document.getElementById("f-name2").value.trim();
         var c3 = document.getElementById("f-chart3").value.trim(), n3 = document.getElementById("f-name3").value.trim();
@@ -1827,8 +1878,8 @@
         start_time: document.getElementById("f-time").value,
         duration: selectedDuration,
         lane: saveLane,
-        chart_no: document.getElementById("f-chart").value.trim(),
-        patient_name: document.getElementById("f-name").value.trim(),
+        chart_no: chartVal,
+        patient_name: nameVal,
         part: finalPart,
         treatment: txText,
         is_brothers: isBro,
