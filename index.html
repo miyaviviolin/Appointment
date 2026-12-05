@@ -20,7 +20,8 @@
       document.getElementById("app-icon").href = c.toDataURL("image/png");
     }, 500);
   </script>
-<!-- ここから a-2 -->
+
+  <!-- ここから a-2 -->
   <style>
     /* a-2 */
     * { box-sizing: border-box; font-family: sans-serif; }
@@ -40,6 +41,8 @@
     .btn-nav-day:hover { background: #bee3f8 !important; }
     .btn-nav-today { background: #319795 !important; color: #ffffff !important; border: 1.5px solid #285e61 !important; padding: 8px 14px !important; font-size: 15px !important; font-weight: 900 !important; border-radius: 10px !important; box-shadow: none !important; }
     .btn-nav-today:hover { background: #2c7a7b !important; }
+    .btn-nav-free { background: #dd6b20 !important; color: #ffffff !important; border: 2px solid #c05621 !important; padding: 10px 16px !important; font-size: 16px !important; font-weight: 900 !important; border-radius: 13px !important; box-shadow: 0 3px 8px rgba(221, 107, 32, 0.25) !important; }
+    .btn-nav-free:hover { background: #c05621 !important; }
     .date-main-input { width: auto !important; padding: 6px 10px !important; font-weight: 900 !important; font-size: 20px !important; color: #1a365d !important; background: #f7fafc !important; border: 2px solid #3182ce !important; border-radius: 10px !important; box-shadow: inset 0 1px 2px rgba(0,0,0,0.08) !important; cursor: pointer; }
     .date-dow-pill { font-size: 19px; font-weight: 900; padding: 5px 9px; border-radius: 10px; background: #edf2f7; color: #1a365d; }
 
@@ -185,7 +188,8 @@
           <button type="button" class="btn btn-nav-today" id="today-btn">今日</button>
         </div>
         <span id="day-badge" style="display:none; font-weight:bold; font-size:13px; padding:5px 9px; border-radius:8px; background:#fff5f5; color:#e53e3e; border:1px solid #feb2b2;"></span>
-        <span id="total-pt-badge" style="font-weight:900; font-size:14px; padding:6px 10px; border-radius:10px; background:#ebf8ff; color:#1a365d; border:1.5px solid #90cdf4; white-space:nowrap;">👥 計0名</span>
+        <span id="total-pt-badge" style="font-weight:900; font-size:14px; padding:8px 11px; border-radius:11px; background:#ebf8ff; color:#1a365d; border:1.5px solid #90cdf4; white-space:nowrap;">👥 計0名</span>
+        <button type="button" class="btn btn-nav-free" id="open-free-btn">⚡ 空き枠</button>
       </div>
       <div class="top-right-stack">
         <div class="memo-bar" title="本日の申し送り・集荷・休診スタッフメモ">
@@ -194,7 +198,6 @@
         </div>
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
           <button type="button" class="btn btn-blue" id="open-search-btn">🔍 患者検索</button>
-          <button type="button" class="btn btn-orange" id="open-free-btn">⚡ 空き枠検索</button>
           <button type="button" class="btn btn-sm" style="background:#e9d8fd; color:#44337a;" id="open-import-btn">📥 一括取込</button>
           <button type="button" class="btn btn-sm" id="open-role-btn">⚙️ 職種設定</button>
           <button type="button" class="btn btn-primary" id="new-appt-btn">＋ 新規予約</button>
@@ -219,7 +222,7 @@
         <span id="leave-info-badge"></span>
       </div>
       <div style="font-size:11px; font-weight:bold; color:#4a5568;">
-        ※空き枠タップで即予約 ／ カード長押しで⚠️要注意切替
+        ※空き枠タップで即予約可能 ／ カード長押しで⚠️要注意患者切替
       </div>
     </div>
 
