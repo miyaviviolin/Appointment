@@ -1979,7 +1979,16 @@
       if (role === "dh" && period === "pm") dhSlotsPm = (dhSlotsPm === 3) ? 2 : (dhSlotsPm === 2 ? 1 : 3);
       saveSlotConfig();
     }
-    function shiftDate(days) { jumpToDate(addDaysStr(curDate, days)); }
+    function shiftDate(days) {
+      var step = days >= 0 ? 1 : -1;
+      var target = addDaysStr(curDate, step);
+      var guard = 0;
+      while (isClosed(target) && guard < 30) {
+        target = addDaysStr(target, step);
+        guard++;
+      }
+      jumpToDate(target);
+    }
 
     document.getElementById("prev-day").onclick = function() { shiftDate(-1); };
     document.getElementById("next-day").onclick = function() { shiftDate(1); };
