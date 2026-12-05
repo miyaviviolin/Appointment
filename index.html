@@ -160,6 +160,7 @@
       <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
         <button type="button" class="btn btn-blue" id="open-search-btn">🔍 患者検索</button>
         <button type="button" class="btn btn-orange" id="open-free-btn">⚡ 空き枠検索</button>
+        <button type="button" class="btn btn-sm" style="background:#e9d8fd; color:#44337a;" id="open-import-btn">📥 一括取込</button>
         <button type="button" class="btn btn-sm" id="open-role-btn">⚙️ 職種設定</button>
         <button type="button" class="btn btn-primary" id="new-appt-btn">＋ 新規予約</button>
       </div>
@@ -383,16 +384,40 @@
       </div>
     </div>
   </div>
-<!-- ここから a-14 -->
+
+    <!-- ここから a-14 -->
   <div class="modal" id="role-modal">
     <div class="modal-body" style="max-width:440px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 職員の職種設定（年休連動用）</h3>
       <p style="font-size:11px; color:#4a5568; margin:0 0 10px; text-align:center;">
-        ※「常勤DH」「常勤DA」を設定すると、年休カレンダーの予定と連動して本日のDr・DH枠数が自動調整されます
+        ※「社員DH」「社員DA」を設定すると、年休カレンダーの予定と連動して本日のDr・DH枠数が自動調整されます
       </p>
       <div class="modal-scroll" id="role-list" style="max-height:300px;"></div>
       <div class="modal-footer">
         <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('role-modal').style.display='none'; loadAll();">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="import-modal">
+    <div class="modal-body" style="max-width:760px;">
+      <h3 style="margin:0 0 8px; text-align:center; color:#44337a;">📥 アナログ予約表 一括取り込み（無料版）</h3>
+      <div class="modal-scroll">
+        <div class="sec-box">
+          <div style="font-size:11px; color:#4a5568; font-weight:bold; margin-bottom:6px;">
+            ① チャットで出力された予約データ（JSON）を下に貼り付けて「解析プレビュー」を押してください（登録先：<span id="imp-target-date" style="color:#2b6cb0;"></span>）
+          </div>
+          <textarea id="import-json-input" rows="4" placeholder='ここにデータを貼り付け（例：[{"time":"09:00","lane":"DR1","chart":"4069","name":"竹林奏真","part":"","tx":"CR","min":30}, ...]）'></textarea>
+          <div style="display:flex; gap:6px; margin-top:6px;">
+            <button type="button" class="btn btn-blue" onclick="previewImportData()" style="flex:1;">🔍 解析プレビュー（IDから氏名自動照合）</button>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('import-json-input').value=''; document.getElementById('import-preview-area').innerHTML=''; document.getElementById('exec-import-btn').disabled=true;">クリア</button>
+          </div>
+        </div>
+        <div id="import-preview-area"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('import-modal').style.display='none'">閉じる</button>
+        <button type="button" class="btn btn-primary" id="exec-import-btn" disabled style="flex:1.5;" onclick="executeBatchImport()">この内容で一括登録する</button>
       </div>
     </div>
   </div>
@@ -406,6 +431,7 @@
     var editingId = null, selectedDuration = 30, selectedTeeth = [], wholeArchLabel = "", freeTargetType = "DR";
     var proSel = { pre: "", item: "", act: "", opt: "" };
     var txStep = 1, firstTxLine = "", isImplantMode = false, isDeciduousMode = false, deArch = "", currentCat = "dh";
+    var importRows = [];
 
     // ここから a-15
     var PRESETS = {
@@ -1234,7 +1260,8 @@
       }
       box.innerHTML = '<div style="background:#fed7d7; color:#c53030; padding:10px; border-radius:10px; font-size:12px; font-weight:bold; text-align:center;">45日以内に条件に合う空き枠が見つかりませんでした</div>';
     }
-    // ここから a-31
+
+        // ここから a-31
     function renderRoleList() {
       var box = document.getElementById("role-list");
       if (!staffs.length) { box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>'; return; }
@@ -1244,18 +1271,122 @@
           '<strong style="font-size:13px;">' + escapeHtml(s.name) + '</strong>' +
           '<select style="width:auto; padding:5px 8px; font-size:12px;" onchange="saveStaffRole(\'' + s.name + '\', this.value)">' +
             '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
-            '<option value="DR"' + (r === "DR" ? " selected" : "") + '>Dr</option>' +
-            '<option value="DH"' + (r === "DH" ? " selected" : "") + '>常勤DH</option>' +
-            '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パートDH</option>' +
-            '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>常勤DA</option>' +
-            '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パートDA</option>' +
-            '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付専念DA</option>' +
+            '<option value="DH"' + (r === "DH" ? " selected" : "") + '>社員DH</option>' +
+            '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>社員DA</option>' +
+            '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パDH</option>' +
+            '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パDA</option>' +
+            '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付DA</option>' +
           '</select></div>';
       }).join("");
     }
     async function saveStaffRole(name, roleVal) {
       await api("/staff?name=eq." + encodeURIComponent(name), { method: "PATCH", body: JSON.stringify({ role: roleVal }) });
       await loadAll();
+    }
+
+    async function previewImportData() {
+      var raw = document.getElementById("import-json-input").value.trim();
+      var area = document.getElementById("import-preview-area");
+      var execBtn = document.getElementById("exec-import-btn");
+      execBtn.disabled = true;
+      if (!raw) { area.innerHTML = '<p style="color:#e53e3e; font-size:12px; text-align:center;">データを貼り付けてください</p>'; return; }
+      var cleaned = raw.replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
+      var parsed = [];
+      try { parsed = JSON.parse(cleaned); } catch (e) {
+        area.innerHTML = '<p style="color:#e53e3e; font-size:12px; text-align:center;">形式エラー: チャットで出力された [ ... ] 全体をコピーして貼り付けてください</p>';
+        return;
+      }
+      if (!Array.isArray(parsed) || !parsed.length) {
+        area.innerHTML = '<p style="color:#e53e3e; font-size:12px; text-align:center;">有効なデータがありません</p>';
+        return;
+      }
+      area.innerHTML = '<p style="text-align:center; font-size:12px;">過去のカルテ番号から患者氏名を自動照合中...</p>';
+      var numCharts = parsed.map(function(r){ return String(r.chart || "").trim(); }).filter(function(c){ return /^\d+$/.test(c); });
+      var nameMap = {};
+      if (numCharts.length) {
+        var uniqueCharts = Array.from(new Set(numCharts));
+        var res = await api("/appointments?chart_no=in.(" + uniqueCharts.join(",") + ")&order=id.desc&limit=500");
+        if (res.ok) {
+          var hist = await res.json();
+          hist.forEach(function(h) {
+            if (h.chart_no && h.patient_name && !nameMap[h.chart_no]) nameMap[h.chart_no] = h.patient_name;
+          });
+        }
+      }
+      importRows = parsed.map(function(r) {
+        var c = String(r.chart || "").trim();
+        var matched = (c && nameMap[c]) ? nameMap[c] : "";
+        return {
+          checked: true,
+          time: String(r.time || "09:00").trim(),
+          lane: String(r.lane || "DR1").trim(),
+          chart: c || "NEW1",
+          name: matched || String(r.name || "").trim(),
+          autoFixed: Boolean(matched && matched !== String(r.name || "").trim()),
+          part: String(r.part || "").trim(),
+          tx: String(r.tx || "").trim(),
+          min: Number(r.min || 30),
+          is_brothers: Boolean(r.is_brothers)
+        };
+      });
+      renderImportTable();
+      execBtn.disabled = false;
+    }
+
+    function renderImportTable() {
+      var area = document.getElementById("import-preview-area");
+      var activeCnt = importRows.filter(function(r){ return r.checked; }).length;
+      document.getElementById("exec-import-btn").innerText = "選択中の " + activeCnt + "件 を一括登録する";
+      document.getElementById("exec-import-btn").disabled = (activeCnt === 0);
+      area.innerHTML = '<div style="font-size:11px; font-weight:bold; color:#285e61; margin-bottom:4px;">' +
+        '▼ プレビュー確認（緑文字はDBから漢字を自動補正済・直接書き換えやチェック解除も可）</div>' +
+        '<div style="overflow-x:auto; background:#fff; border-radius:10px; border:1px solid #cbd5e0;">' +
+        '<table style="width:100%; border-collapse:collapse; font-size:11px;">' +
+        '<thead><tr style="background:#edf2f7;">' +
+          '<th style="padding:4px;">登録</th><th>時間</th><th>枠</th><th>ID</th><th>患者氏名</th><th>部位</th><th>処置内容</th><th>分</th>' +
+        '</tr></thead><tbody>' +
+        importRows.map(function(r, idx) {
+          var nameStyle = r.autoFixed ? ' style="padding:3px; font-size:11px; color:#276749; font-weight:bold; background:#f0fff4;"' : ' style="padding:3px; font-size:11px;"';
+          return '<tr style="border-top:1px solid #e2e8f0;">' +
+            '<td style="text-align:center;"><input type="checkbox"' + (r.checked ? ' checked' : '') + ' onchange="importRows[' + idx + '].checked=this.checked; renderImportTable();"></td>' +
+            '<td><input type="text" value="' + escapeHtml(r.time) + '" style="width:46px; padding:3px; font-size:11px;" onchange="importRows[' + idx + '].time=this.value"></td>' +
+            '<td><input type="text" value="' + escapeHtml(r.lane) + '" style="width:58px; padding:3px; font-size:11px;" onchange="importRows[' + idx + '].lane=this.value"></td>' +
+            '<td><input type="text" value="' + escapeHtml(r.chart) + '" style="width:44px; padding:3px; font-size:11px;" onchange="importRows[' + idx + '].chart=this.value"></td>' +
+            '<td><input type="text" value="' + escapeHtml(r.name) + '"' + nameStyle + ' onchange="importRows[' + idx + '].name=this.value"></td>' +
+            '<td><input type="text" value="' + escapeHtml(r.part) + '" style="width:55px; padding:3px; font-size:11px;" onchange="importRows[' + idx + '].part=this.value"></td>' +
+            '<td><input type="text" value="' + escapeHtml(r.tx) + '" style="width:110px; padding:3px; font-size:11px;" onchange="importRows[' + idx + '].tx=this.value"></td>' +
+            '<td><input type="text" value="' + r.min + '" style="width:32px; padding:3px; font-size:11px;" onchange="importRows[' + idx + '].min=Number(this.value)||30"></td>' +
+          '</tr>';
+        }).join("") + '</tbody></table></div>';
+    }
+
+    async function executeBatchImport() {
+      var targets = importRows.filter(function(r){ return r.checked && r.name && r.tx; });
+      if (!targets.length) return;
+      var btn = document.getElementById("exec-import-btn");
+      btn.disabled = true; btn.innerText = "登録中...";
+      var payloads = targets.map(function(r) {
+        return {
+          date: curDate,
+          start_time: r.time,
+          duration: r.min,
+          lane: r.lane,
+          chart_no: r.chart,
+          patient_name: r.name,
+          part: r.part,
+          treatment: r.tx,
+          is_brothers: r.is_brothers,
+          note: ""
+        };
+      });
+      var res = await api("/appointments", { method: "POST", body: JSON.stringify(payloads) });
+      if (!res.ok) {
+        btn.disabled = false;
+        return alert("一括登録エラー: " + await res.text());
+      }
+      document.getElementById("import-modal").style.display = "none";
+      await loadAll();
+      alert(payloads.length + "件の予約を一括登録しました！");
     }
 
         // ここから a-32
@@ -1411,6 +1542,14 @@
     document.getElementById("open-search-btn").onclick = function() { document.getElementById("pt-search-input").value = ""; document.getElementById("search-modal").style.display = "flex"; document.getElementById("pt-search-input").focus(); };
     document.getElementById("open-free-btn").onclick = function() { document.getElementById("free-result-box").innerHTML = ""; document.getElementById("free-modal").style.display = "flex"; };
     document.getElementById("open-role-btn").onclick = function() { renderRoleList(); document.getElementById("role-modal").style.display = "flex"; };
+    document.getElementById("open-import-btn").onclick = function() {
+      importRows = [];
+      document.getElementById("imp-target-date").innerText = curDate;
+      document.getElementById("import-json-input").value = "";
+      document.getElementById("import-preview-area").innerHTML = "";
+      document.getElementById("exec-import-btn").disabled = true;
+      document.getElementById("import-modal").style.display = "flex";
+    };
 
         // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
