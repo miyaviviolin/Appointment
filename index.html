@@ -79,11 +79,11 @@
     td.slot-off { background: #edf2f7 !important; color: #a0aec0; text-align: center; vertical-align: middle; cursor: not-allowed; font-size: 10px; }
     tr.zone-early td { background-color: #fffaf0; }
     tr.zone-lunch td { background-color: #f0fff4; }
-    tr.zone-break td { background: #e2e8f0 !important; height: 26px; text-align: center; font-weight: bold; color: #4a5568; font-size: 11px; vertical-align: middle; border-top: 2px solid #94a3b8 !important; }
-    tr.zone-break-sub td { background: #e2e8f0 !important; height: 22px; text-align: center; color: #718096; font-size: 10px; vertical-align: middle; border-top: 1px dashed #cbd5e0 !important; }
+    tr.zone-break td { background: #e2e8f0 !important; height: 26px; font-weight: bold; color: #4a5568; font-size: 11px; vertical-align: middle; border-top: 2px solid #94a3b8 !important; }
+    tr.zone-break-sub td { background: #e2e8f0 !important; height: 22px; color: #718096; font-size: 10px; vertical-align: middle; border-top: 1px dashed #cbd5e0 !important; }
     .sq-row { display: flex; gap: 2px; align-items: stretch; }
     .sq-row .appt-sq { flex: 1; min-width: 0; margin-bottom: 0; }
-    .appt-card { border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .appt-card:active { cursor: grabbing; opacity: 0.75; }
     .appt-dr { background: #bee3f8; border-left: 4px solid #2b6cb0; color: #1a365d; }
     .appt-dh { background: #b2f5ea; border-left: 4px solid #2c7a7b; color: #1d4044; }
@@ -1222,10 +1222,14 @@
             return '<span class="break-vis-chip" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' + escapeHtml(v.patient_name) + (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') + '</span>';
           }).join("");
           var brStyle = isSat ? ' style="cursor:pointer; height:36px;"' : ' style="cursor:pointer;"';
-          return '<tr class="zone-break"' + brStyle + ' title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')"><td colspan="9">' + sl.label + visChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td></tr>';
+          return '<tr class="zone-break"' + brStyle + ' title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')">' +
+            '<td colspan="4" style="text-align:left; padding-left:10px; border-right:none;">' + sl.label + visChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td>' +
+            '<td colspan="5" style="border-left:none;"></td></tr>';
         }
         if (sl.zone === "break_sub") {
-          return '<tr class="zone-break-sub" style="cursor:pointer;" onclick="openVisitorModal(null,\'14:30\')"><td colspan="9"></td></tr>';
+          return '<tr class="zone-break-sub" style="cursor:pointer;" onclick="openVisitorModal(null,\'14:30\')">' +
+            '<td colspan="4" style="border-right:none;"></td>' +
+            '<td colspan="5" style="border-left:none;"></td></tr>';
         }
         var zSlots = getZoneSlots(sl.zone);
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
