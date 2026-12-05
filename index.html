@@ -79,7 +79,8 @@
     td.slot-off { background: #edf2f7 !important; color: #a0aec0; text-align: center; vertical-align: middle; cursor: not-allowed; font-size: 10px; }
     tr.zone-early td { background-color: #fffaf0; }
     tr.zone-lunch td { background-color: #f0fff4; }
-    tr.zone-break td { background-color: #e2e8f0 !important; height: 20px; text-align: center; font-weight: bold; color: #718096; font-size: 11px; vertical-align: middle; border-top: 2px solid #94a3b8 !important; }
+    tr.zone-break td { background: #e2e8f0 !important; height: 26px; text-align: center; font-weight: bold; color: #4a5568; font-size: 11px; vertical-align: middle; border-top: 2px solid #94a3b8 !important; }
+    tr.zone-break-sub td { background: #e2e8f0 !important; height: 22px; text-align: center; color: #718096; font-size: 10px; vertical-align: middle; border-top: 1px dashed #cbd5e0 !important; }
     .sq-row { display: flex; gap: 2px; align-items: stretch; }
     .sq-row .appt-sq { flex: 1; min-width: 0; margin-bottom: 0; }
     .appt-card { border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
@@ -685,6 +686,7 @@
       if (!isSat) {
         addRange(12, 30, 14, 30, "lunch");
         slots.push({ time: "14:30", zone: "break", label: "昼休憩（14:30〜15:00）" });
+        slots.push({ time: "14:45", zone: "break_sub", label: "" });
         addRange(15, 0, 19, 0, "pm");
       } else {
         slots.push({ time: "12:30", zone: "break", label: "土曜昼休み（12:30〜14:30）" });
@@ -1215,11 +1217,15 @@
       var skipMap = {};
       var rowsHtml = slots.map(function(sl, rIdx) {
         if (sl.zone === "break") {
-          var breakVis = appts.filter(function(a){ return a.lane === "VISITOR" && (a.start_time === sl.time || (isSat && a.start_time >= "12:30" && a.start_time < "14:30")); });
+          var breakVis = appts.filter(function(a){ return a.lane === "VISITOR" && (a.start_time === sl.time || a.start_time === "14:45" || (isSat && a.start_time >= "12:30" && a.start_time < "14:30")); });
           var visChips = breakVis.map(function(v) {
             return '<span class="break-vis-chip" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' + escapeHtml(v.patient_name) + (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') + '</span>';
           }).join("");
-          return '<tr class="zone-break" style="cursor:pointer;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')"><td colspan="9">' + sl.label + visChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td></tr>';
+          var brStyle = isSat ? ' style="cursor:pointer; height:36px;"' : ' style="cursor:pointer;"';
+          return '<tr class="zone-break"' + brStyle + ' title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')"><td colspan="9">' + sl.label + visChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td></tr>';
+        }
+        if (sl.zone === "break_sub") {
+          return '<tr class="zone-break-sub" style="cursor:pointer;" onclick="openVisitorModal(null,\'14:30\')"><td colspan="9"></td></tr>';
         }
         var zSlots = getZoneSlots(sl.zone);
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
@@ -1251,6 +1257,7 @@
             var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1) ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
             return '<td class="slot-cell"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + innerHtml + '</td>';
           }
+
 
 
     // ここから a-26
