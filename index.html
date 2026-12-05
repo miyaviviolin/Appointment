@@ -592,6 +592,11 @@
       var p = ds.split("-").map(Number);
       return new Date(p[0], p[1]-1, p[2]).getDay();
     }
+    function formatDateWithDow(ds) {
+      if (!ds) return "";
+      var dowNames = ["日","月","火","水","木","金","土"];
+      return ds + "(" + dowNames[getDow(ds)] + ")";
+    }
     function isClosed(ds) {
       if (customClosed[ds] !== undefined) return customClosed[ds];
       var dow = getDow(ds);
@@ -621,6 +626,7 @@
       }
       return slots;
     }
+
 
     // ここから a-18
     function timeToMin(t) {
@@ -1040,7 +1046,8 @@
         : '';
 
       var wrap = document.getElementById("board-wrap");
-      if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + curDate + '）</div>'; return; }
+      if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + formatDateWithDow(curDate) + '）</div>'; return; }
+
 
 
     // ここから a-25
@@ -1459,7 +1466,7 @@
       if (currentCat !== "pro") switchCat(currentCat, null);
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("add-second-tx-btn").style.display = "none";
-      document.getElementById("modal-title").innerText = "新規予約の登録（" + curDate + "）";
+      document.getElementById("modal-title").innerText = "新規予約の登録（" + formatDateWithDow(curDate) + "）";
       document.getElementById("del-appt-btn").style.display = "none";
       populateTimeOptions();
       document.getElementById("f-chart").value = ""; document.getElementById("f-name").value = "";
@@ -1477,6 +1484,7 @@
       document.getElementById("appt-modal").style.display = "flex";
       setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
     }
+
 
     // ここから a-33
     function openEditModal(id) {
@@ -1603,14 +1611,15 @@
     document.getElementById("open-role-btn").onclick = function() { renderRoleList(); document.getElementById("role-modal").style.display = "flex"; };
     document.getElementById("open-import-btn").onclick = function() {
       importRows = [];
-      document.getElementById("imp-target-date").innerText = curDate;
+      document.getElementById("imp-target-date").innerText = formatDateWithDow(curDate);
       document.getElementById("import-json-input").value = "";
       document.getElementById("import-preview-area").innerHTML = "";
       document.getElementById("exec-import-btn").disabled = true;
       document.getElementById("import-modal").style.display = "flex";
     };
 
-         // ここから a-36
+
+           // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
@@ -1719,14 +1728,14 @@
       if (editingVisitorId) {
         var v = appts.find(function(x){ return x.id === editingVisitorId; });
         if (!v) return;
-        document.getElementById("vis-modal-title").innerText = "📦 訪問客・業者予定の変更";
+        document.getElementById("vis-modal-title").innerText = "📦 訪問客・業者予定の変更（" + formatDateWithDow(curDate) + "）";
         document.getElementById("v-time").value = v.start_time || "13:00";
         document.getElementById("v-name").value = v.patient_name || "";
         document.getElementById("v-note").value = v.treatment || "";
         document.getElementById("save-vis-btn").disabled = false;
         delBtn.style.display = "inline-block";
       } else {
-        document.getElementById("vis-modal-title").innerText = "📦 訪問客・業者予定の登録（" + curDate + "）";
+        document.getElementById("vis-modal-title").innerText = "📦 訪問客・業者予定の登録（" + formatDateWithDow(curDate) + "）";
         document.getElementById("v-time").value = defaultTime || (getDow(curDate) === 6 ? "12:30" : "13:00");
         document.getElementById("v-name").value = "";
         document.getElementById("v-note").value = "";
