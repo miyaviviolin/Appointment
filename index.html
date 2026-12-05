@@ -414,15 +414,9 @@
       <div class="sec-box">
         <label class="sec-lbl">① 訪問時間</label>
         <select id="v-time" style="margin-bottom:10px;"></select>
-        <label class="sec-lbl">② 訪問先・業者名（ワンタップ選択または手入力）</label>
-        <div class="preset-grid" style="margin-bottom:8px;">
-          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('アクアクララ','ボトル交換')">💧 アクアクララ</button>
-          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('技工所','技工物納品・回収')">🦷 技工所</button>
-          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('歯科材料業者','納品・打合せ')">📦 歯科材料業者</button>
-          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('ヤマト集荷','集荷対応')">🚚 ヤマト集荷</button>
-          <button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset('メンテナンス業者','機器点検')">🔧 メンテナンス</button>
-        </div>
-        <input type="text" id="v-name" lang="ja" class="ime-ja" placeholder="業者名・来客名を入力（必須）" oninput="document.getElementById('save-vis-btn').disabled=!this.value.trim()">
+        <label class="sec-lbl">② 訪問先・業者名（必須）</label>
+        <div id="vis-frequent-area" class="preset-grid" style="margin-bottom:8px; display:none;"></div>
+        <input type="text" id="v-name" lang="ja" class="ime-ja" placeholder="業者名・来客名を入力（3回以上の登録で自動ボタン化）" oninput="document.getElementById('save-vis-btn').disabled=!this.value.trim()">
         <label class="sec-lbl" style="margin-top:8px;">③ 用件・メモ（任意）</label>
         <input type="text" id="v-note" lang="ja" class="ime-ja" placeholder="例：13:00頃、裏口対応など">
       </div>
@@ -1616,7 +1610,7 @@
       document.getElementById("import-modal").style.display = "flex";
     };
 
-            // ここから a-36
+         // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
@@ -1686,6 +1680,34 @@
       });
     }
 
+    async function loadFrequentVisitors() {
+      var area = document.getElementById("vis-frequent-area");
+      if (!area) return;
+      area.style.display = "none";
+      area.innerHTML = "";
+      var res = await api("/appointments?lane=eq.VISITOR&select=patient_name,treatment&order=id.desc&limit=500");
+      if (!res.ok) return;
+      var list = await res.json();
+      var stats = {};
+      list.forEach(function(item) {
+        var nm = String(item.patient_name || "").trim();
+        if (!nm) return;
+        if (!stats[nm]) stats[nm] = { count: 0, note: "" };
+        stats[nm].count++;
+        if (!stats[nm].note && item.treatment) stats[nm].note = item.treatment;
+      });
+      var frequent = Object.keys(stats).filter(function(k){ return stats[k].count >= 3; })
+        .sort(function(a, b){ return stats[b].count - stats[a].count; });
+      if (!frequent.length) return;
+      area.style.display = "flex";
+      area.innerHTML = frequent.map(function(nm) {
+        var safeNm = escapeHtml(nm);
+        var encNm = encodeURIComponent(nm);
+        var encNt = encodeURIComponent(stats[nm].note || "");
+        return '<button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset(decodeURIComponent(\'' + encNm + '\'),decodeURIComponent(\'' + encNt + '\'))">📦 ' + safeNm + '</button>';
+      }).join("");
+    }
+
     function openVisitorModal(id, defaultTime) {
       editingVisitorId = id || null;
       var slots = buildTimeSlots(curDate);
@@ -1712,11 +1734,14 @@
         delBtn.style.display = "none";
       }
       document.getElementById("visitor-modal").style.display = "flex";
+      loadFrequentVisitors();
     }
 
     function pickVisitorPreset(name, note) {
       document.getElementById("v-name").value = name;
-      if (note) document.getElementById("v-note").value = note;
+      if (note && !document.getElementById("v-note").value.trim()) {
+        document.getElementById("v-note").value = note;
+      }
       document.getElementById("save-vis-btn").disabled = false;
     }
 
