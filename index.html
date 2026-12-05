@@ -1206,13 +1206,19 @@
       if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + formatDateWithDow(curDate) + '）</div>'; return; }
 
 
-    // ここから a-25
+     // ここから a-25
       var lanes = ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"];
-      var headers = '<tr><th style="width:54px;">時間</th>' +
+      var colgroupHtml = '<colgroup>' +
+        '<col style="width:52px;">' +
+        '<col style="width:12.5%;"><col style="width:12.5%;"><col style="width:12.5%;">' +
+        '<col style="width:12.5%;"><col style="width:12.5%;"><col style="width:12.5%;">' +
+        '<col style="width:15%;"><col style="width:10%;">' +
+        '</colgroup>';
+      var headers = '<tr><th>時間</th>' +
         '<th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th>' +
         '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
-        '<th class="th-sq" style="width:14%;">⚡ ねじ込み</th>' +
-        '<th class="th-pr" style="width:10%;">🚨 最優先</th></tr>';
+        '<th class="th-sq">⚡ ねじ込み</th>' +
+        '<th class="th-pr">🚨 最優先</th></tr>';
 
       var slots = buildTimeSlots(curDate);
       var skipMap = {};
@@ -1312,7 +1318,8 @@
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
         return '<tr class="' + [trCls, lineCls, altCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-      wrap.innerHTML = '<table class="board"><thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>';
+            wrap.innerHTML = '<table class="board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>';
+
     }
 
 
