@@ -152,8 +152,20 @@
     .opt-chip { display: inline-flex; align-items: center; gap: 5px; background: #fff; padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e0; cursor: pointer; }
     .res-item { background: #fff; border: 1px solid #cbd5e0; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 12px; font-weight: bold; }
     .res-item:hover { border-color: #319795; background: #f0fff4; }
+    .free-matrix { width: 100%; border-collapse: collapse; table-layout: fixed; background: #fff; border-radius: 10px; overflow: hidden; border: 1.5px solid #cbd5e0; }
+    .free-matrix th, .free-matrix td { border: 1px solid #cbd5e0; text-align: center; padding: 6px 2px; font-size: 12px; }
+    .free-matrix th { background: #edf2f7; font-weight: 900; color: #2d3748; cursor: pointer; user-select: none; }
+    .free-matrix th:hover { background: #e2e8f0; }
+    .free-matrix th.sat-col { background: #ebf8ff; color: #2b6cb0; }
+    .free-matrix tr.pm-late-row td { border-top: 1.5px dashed #a0aec0; }
+    .fm-label { background: #f7fafc; font-weight: bold; font-size: 11px; color: #4a5568; cursor: pointer; user-select: none; }
+    .fm-label:hover { background: #edf2f7; }
+    .fm-cell { cursor: pointer; font-weight: bold; color: #a0aec0; transition: all 0.1s; height: 38px; user-select: none; }
+    .fm-cell:hover { background: #fffaf0; }
+    .fm-cell.active { background: #dd6b20 !important; color: #fff !important; font-weight: 900; }
   </style>
 </head>
+
 
 <!-- ここから a-8 -->
 <body>
@@ -378,7 +390,7 @@
   </div>
 
   <div class="modal" id="free-modal">
-    <div class="modal-body" style="max-width:440px;">
+    <div class="modal-body" style="max-width:520px;">
       <h3 style="margin:0 0 10px; text-align:center; color:#c05621;">⚡ 最も近い空き枠検索</h3>
       <div class="sec-box">
         <label class="sec-lbl">① 希望の担当枠</label>
@@ -386,14 +398,47 @@
           <button type="button" class="dur-btn active" id="free-type-dr" onclick="setFreeType('DR')">👨‍⚕️ Dr枠</button>
           <button type="button" class="dur-btn" id="free-type-dh" onclick="setFreeType('DH')">🦷 DH枠</button>
         </div>
-        <label class="sec-lbl">② 希望の時間帯</label>
-        <select id="free-band">
-          <option value="ANY">いつでも（全診療時間）</option>
-          <option value="AM">午前中（9:00〜12:30）</option>
-          <option value="PM">昼から・午後（14:00〜）</option>
-          <option value="EVENING">夕方以降（17:00〜）</option>
-          <option value="NIGHT">18時以降（18:00〜）</option>
-        </select>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label class="sec-lbl" style="margin:0;">② 希望の曜日・時間帯（複数選択可・未選択なら全枠）</label>
+          <button type="button" class="btn btn-sm" style="padding:2px 7px; font-size:10px;" onclick="clearFreeMatrix()">選択クリア</button>
+        </div>
+        <table class="free-matrix">
+          <thead>
+            <tr>
+              <th style="width:78px;" onclick="toggleFreeAll()">全選択</th>
+              <th onclick="toggleFreeDow(1)">月</th>
+              <th onclick="toggleFreeDow(2)">火</th>
+              <th onclick="toggleFreeDow(4)">木</th>
+              <th onclick="toggleFreeDow(5)">金</th>
+              <th class="sat-col" onclick="toggleFreeDow(6)">土</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="fm-label" onclick="toggleFreeBand('AM')">AM<br><span style="font-size:9px; font-weight:normal;">9:00〜12:30</span></td>
+              <td class="fm-cell" data-key="1_AM" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="2_AM" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="4_AM" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="5_AM" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="6_AM" onclick="toggleFreeCell(this)">―</td>
+            </tr>
+            <tr>
+              <td class="fm-label" onclick="toggleFreeBand('PM1')">午後〜17時<br><span style="font-size:9px; font-weight:normal;">15:00〜17:00</span></td>
+              <td class="fm-cell" data-key="1_PM1" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="2_PM1" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="4_PM1" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="5_PM1" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" rowspan="2" data-key="6_PM" onclick="toggleFreeCell(this)">土曜PM<br><span style="font-size:10px;">14:30〜17:30</span></td>
+            </tr>
+            <tr class="pm-late-row">
+              <td class="fm-label" onclick="toggleFreeBand('PM2')">17時〜<br><span style="font-size:9px; font-weight:normal;">17:00〜19:00</span></td>
+              <td class="fm-cell" data-key="1_PM2" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="2_PM2" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="4_PM2" onclick="toggleFreeCell(this)">―</td>
+              <td class="fm-cell" data-key="5_PM2" onclick="toggleFreeCell(this)">―</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
       <div id="free-result-box" style="margin-bottom:10px;"></div>
       <div class="modal-footer">
@@ -402,6 +447,7 @@
       </div>
     </div>
   </div>
+
 
     <!-- ここから a-14 -->
   <div class="modal" id="role-modal">
@@ -1251,6 +1297,7 @@
           '<span style="color:#319795;">移動 ➡</span></div>';
       }).join("");
     }
+   
     // ここから a-29
     function setFreeType(t) {
       freeTargetType = t;
@@ -1258,8 +1305,59 @@
       document.getElementById("free-type-dh").classList.toggle("active", t === "DH");
     }
 
+    function updateFreeCellLabel(cell) {
+      var isAct = cell.classList.contains("active");
+      if (cell.getAttribute("data-key") === "6_PM") {
+        cell.innerHTML = isAct ? "✔ 土曜PM<br><span style='font-size:10px;'>14:30〜17:30</span>" : "土曜PM<br><span style='font-size:10px;'>14:30〜17:30</span>";
+      } else {
+        cell.innerText = isAct ? "✔ 希望" : "―";
+      }
+    }
+
+    function toggleFreeCell(cell) {
+      cell.classList.toggle("active");
+      updateFreeCellLabel(cell);
+    }
+
+    function toggleFreeDow(dowNum) {
+      var cells = Array.from(document.querySelectorAll(".fm-cell[data-key^='" + dowNum + "_']"));
+      var allActive = cells.every(function(c){ return c.classList.contains("active"); });
+      cells.forEach(function(c) {
+        c.classList.toggle("active", !allActive);
+        updateFreeCellLabel(c);
+      });
+    }
+
+    function toggleFreeBand(bandKey) {
+      var keys = (bandKey === "AM")
+        ? ["1_AM","2_AM","4_AM","5_AM","6_AM"]
+        : (bandKey === "PM1" ? ["1_PM1","2_PM1","4_PM1","5_PM1","6_PM"] : ["1_PM2","2_PM2","4_PM2","5_PM2"]);
+      var cells = keys.map(function(k){ return document.querySelector(".fm-cell[data-key='" + k + "']"); }).filter(Boolean);
+      var allActive = cells.every(function(c){ return c.classList.contains("active"); });
+      cells.forEach(function(c) {
+        c.classList.toggle("active", !allActive);
+        updateFreeCellLabel(c);
+      });
+    }
+
+    function toggleFreeAll() {
+      var cells = Array.from(document.querySelectorAll(".fm-cell"));
+      var allActive = cells.every(function(c){ return c.classList.contains("active"); });
+      cells.forEach(function(c) {
+        c.classList.toggle("active", !allActive);
+        updateFreeCellLabel(c);
+      });
+    }
+
+    function clearFreeMatrix() {
+      document.querySelectorAll(".fm-cell").forEach(function(c) {
+        c.classList.remove("active");
+        updateFreeCellLabel(c);
+      });
+    }
+
     async function findNearestFreeSlot() {
-      var band = document.getElementById("free-band").value;
+      var selectedKeys = Array.from(document.querySelectorAll(".fm-cell.active")).map(function(c){ return c.getAttribute("data-key"); });
       var box = document.getElementById("free-result-box");
       box.innerHTML = '<div style="text-align:center; font-size:12px; font-weight:bold;">空き枠を検索中...</div>';
       var today = getTodayStr();
@@ -1274,6 +1372,8 @@
       var dStr = today;
       for (var i = 0; i < 45; i++) {
         if (!isClosed(dStr)) {
+          var dow = getDow(dStr);
+          var isSat = (dow === 6);
           var slots = buildTimeSlots(dStr).filter(function(s){ return s.zone === "am" || s.zone === "pm"; });
           var dAppts = allAppts.filter(function(a){ return a.date === dStr; });
           var cfg = allCfgs.find(function(c){ return c.date === dStr; });
@@ -1283,19 +1383,28 @@
             if (sl1.zone !== sl2.zone) continue;
             var m1 = timeToMin(sl1.time);
             if (m1 + 15 !== timeToMin(sl2.time)) continue;
-            if (band === "AM" && sl1.zone !== "am") continue;
-            if (band === "PM" && sl1.zone !== "pm") continue;
-            if (band === "EVENING" && m1 < 17 * 60) continue;
-            if (band === "NIGHT" && m1 < 18 * 60) continue;
+
+            if (selectedKeys.length > 0) {
+              var slotKey = "";
+              if (sl1.zone === "am") {
+                slotKey = dow + "_AM";
+              } else if (isSat) {
+                slotKey = "6_PM";
+              } else {
+                slotKey = dow + (m1 < 17 * 60 ? "_PM1" : "_PM2");
+              }
+              if (selectedKeys.indexOf(slotKey) === -1) continue;
+            }
+
+    
     // ここから a-30
             var maxCount = 3;
-           if (cfg) {
-  var isPm = (sl1.zone === "pm");
-  maxCount = (freeTargetType === "DR")
-    ? Number(isPm ? (cfg.dr_slots_pm || cfg.dr_slots) : cfg.dr_slots)
-    : Number(isPm ? (cfg.dh_slots_pm || cfg.dh_slots) : cfg.dh_slots);
-} else {
-
+            if (cfg && (cfg.dr_slots || cfg.dh_slots)) {
+              var isPm = (sl1.zone === "pm");
+              maxCount = (freeTargetType === "DR")
+                ? Number(isPm ? (cfg.dr_slots_pm || cfg.dr_slots) : cfg.dr_slots)
+                : Number(isPm ? (cfg.dh_slots_pm || cfg.dh_slots) : cfg.dh_slots);
+            } else {
               var dhB = 3, daB = 2;
               allLeaves.filter(function(l){ return l.date === dStr; }).forEach(function(lv) {
                 var st = staffs.find(function(s){ return s.name === lv.name; });
@@ -1329,6 +1438,7 @@
       }
       box.innerHTML = '<div style="background:#fed7d7; color:#c53030; padding:10px; border-radius:10px; font-size:12px; font-weight:bold; text-align:center;">45日以内に条件に合う空き枠が見つかりませんでした</div>';
     }
+
 
         // ここから a-31
     function renderRoleList() {
@@ -1616,7 +1726,7 @@
     document.getElementById("new-appt-btn").onclick = function() { openNewModal("09:00", "DR1"); };
     document.getElementById("close-modal-btn").onclick = function() { document.getElementById("appt-modal").style.display = "none"; };
     document.getElementById("open-search-btn").onclick = function() { document.getElementById("pt-search-input").value = ""; document.getElementById("search-modal").style.display = "flex"; document.getElementById("pt-search-input").focus(); };
-    document.getElementById("open-free-btn").onclick = function() { document.getElementById("free-result-box").innerHTML = ""; document.getElementById("free-modal").style.display = "flex"; };
+    document.getElementById("open-free-btn").onclick = function() { clearFreeMatrix(); document.getElementById("free-result-box").innerHTML = ""; document.getElementById("free-modal").style.display = "flex"; };
     document.getElementById("open-role-btn").onclick = function() { renderRoleList(); document.getElementById("role-modal").style.display = "flex"; };
     document.getElementById("open-import-btn").onclick = function() {
       importRows = [];
@@ -1626,6 +1736,7 @@
       document.getElementById("exec-import-btn").disabled = true;
       document.getElementById("import-modal").style.display = "flex";
     };
+
 
 
            // ここから a-36
