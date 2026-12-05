@@ -643,6 +643,7 @@
     }
     setToday();
 
+
     // ここから a-17
     function addDaysStr(ds, days) {
       var p = ds.split("-").map(Number);
@@ -1076,16 +1077,21 @@
     async function isCautionPatient(chartNo, ptName) {
       var c = String(chartNo || "").trim();
       var n = String(ptName || "").trim();
-      if (!c && !n) return false;
-      var conds = [];
-      if (c && c !== "業者") conds.push("chart_no.eq." + encodeURIComponent(c));
-      if (n) conds.push("patient_name.eq." + encodeURIComponent(n));
-      if (!conds.length) return false;
-      var q = conds.length > 1 ? ("or=(" + conds.join(",") + ")") : conds[0];
-      var res = await api("/appointments?" + q + "&select=id,note&order=date.desc,id.desc&limit=1");
-      if (!res.ok) return false;
-      var rows = await res.json();
-      return rows.length > 0 && String(rows[0].note || "").indexOf("【要注意】") !== -1;
+      if (c && c !== "業者" && c.indexOf("NEW") !== 0 && c.indexOf("NW") !== 0) {
+        var r1 = await api("/appointments?chart_no=eq." + encodeURIComponent(c) + "&select=id,note&order=date.desc,id.desc&limit=1");
+        if (r1.ok) {
+          var rows1 = await r1.json();
+          if (rows1.length > 0 && String(rows1[0].note || "").indexOf("【要注意】") !== -1) return true;
+        }
+      }
+      if (n) {
+        var r2 = await api("/appointments?patient_name=eq." + encodeURIComponent(n) + "&select=id,note&order=date.desc,id.desc&limit=1");
+        if (r2.ok) {
+          var rows2 = await r2.json();
+          if (rows2.length > 0 && String(rows2[0].note || "").indexOf("【要注意】") !== -1) return true;
+        }
+      }
+      return false;
     }
 
     async function toggleCautionFlag(id) {
@@ -1096,25 +1102,25 @@
       if (hasCaution) {
         var c = String(a.chart_no || "").trim();
         var n = String(a.patient_name || "").trim();
-        var conds = [];
-        if (c && c !== "業者") conds.push("chart_no.eq." + encodeURIComponent(c));
-        if (n) conds.push("patient_name.eq." + encodeURIComponent(n));
-        if (conds.length) {
-          var q = conds.length > 1 ? ("or=(" + conds.join(",") + ")") : conds[0];
-          var rHist = await api("/appointments?" + q + "&note=ilike.*%E3%80%90%E8%A6%81%E6%B3%A8%E6%84%8F%E3%80%91*&select=id,note");
-          if (rHist.ok) {
-            var hRows = await rHist.json();
-            for (var i = 0; i < hRows.length; i++) {
-              var cleaned = String(hRows[i].note || "").replace(/【要注意】\n?/g, "").trim();
-              await api("/appointments?id=eq." + hRows[i].id, {
-                method: "PATCH",
-                body: JSON.stringify({ note: cleaned })
-              });
-            }
+        var targetIds = [id];
+        if (c && c !== "業者" && c.indexOf("NEW") !== 0 && c.indexOf("NW") !== 0) {
+          var r1 = await api("/appointments?chart_no=eq." + encodeURIComponent(c) + "&select=id,note&limit=100");
+          if (r1.ok) {
+            (await r1.json()).forEach(function(r){ if (String(r.note || "").indexOf("【要注意】") !== -1 && targetIds.indexOf(r.id) === -1) targetIds.push(r.id); });
           }
-        } else {
-          var nextNote = curNote.replace(/【要注意】\n?/g, "").trim();
-          await api("/appointments?id=eq." + id, { method: "PATCH", body: JSON.stringify({ note: nextNote }) });
+        }
+        if (n) {
+          var r2 = await api("/appointments?patient_name=eq." + encodeURIComponent(n) + "&select=id,note&limit=100");
+          if (r2.ok) {
+            (await r2.json()).forEach(function(r){ if (String(r.note || "").indexOf("【要注意】") !== -1 && targetIds.indexOf(r.id) === -1) targetIds.push(r.id); });
+          }
+        }
+        for (var i = 0; i < targetIds.length; i++) {
+          var tid = targetIds[i];
+          var row = appts.find(function(x){ return x.id === tid; });
+          var baseNote = row ? String(row.note || "") : curNote;
+          var cleaned = baseNote.replace(/【要注意】\n?/g, "").trim();
+          await api("/appointments?id=eq." + tid, { method: "PATCH", body: JSON.stringify({ note: cleaned }) });
         }
       } else {
         var addNote = "【要注意】" + (curNote ? "\n" + curNote : "");
