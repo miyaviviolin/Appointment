@@ -1418,12 +1418,12 @@
             return '<span class="break-vis-chip" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' + escapeHtml(v.patient_name) + (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') + '</span>';
           }).join("");
           var brStyle = isSat ? ' style="cursor:pointer; height:36px;"' : ' style="cursor:pointer;"';
-          return '<tr class="zone-break"' + brStyle + ' title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')">' +
+          return '<tr data-row-time="' + sl.time + '" class="zone-break"' + brStyle + ' title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')">' +
             '<td colspan="4" style="text-align:left; padding-left:10px; border-right:none;">' + sl.label + visChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td>' +
             '<td colspan="5" style="border-left:none;"></td></tr>';
         }
         if (sl.zone === "break_sub") {
-          return '<tr class="zone-break-sub" style="cursor:pointer;" onclick="openVisitorModal(null,\'14:30\')">' +
+          return '<tr data-row-time="' + sl.time + '" class="zone-break-sub" style="cursor:pointer;" onclick="openVisitorModal(null,\'14:30\')">' +
             '<td colspan="4" style="border-right:none;"></td>' +
             '<td colspan="5" style="border-left:none;"></td></tr>';
         }
@@ -1546,7 +1546,8 @@
           var eIdx = Math.min(slots.length - 1, sIdx + rows - 1);
           var topPx = rowTopMap[slots[sIdx].time];
           var botPx = rowBottomMap[slots[eIdx].time];
-          return { appt: a, sIdx: sIdx, eIdx: eIdx, top: topPx, height: Math.max(24, botPx - topPx) };
+          var calcHeight = (botPx !== undefined) ? (botPx - topPx) : (rows * 32);
+          return { appt: a, sIdx: sIdx, eIdx: eIdx, top: topPx, height: Math.max(24, calcHeight) };
         });
 
         items.sort(function(x, y) {
