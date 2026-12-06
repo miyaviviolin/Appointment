@@ -36,15 +36,34 @@
     .btn-orange { background: #dd6b20 !important; color: #fff !important; }
     .btn-danger { background: #feb2b2 !important; color: #742a2a !important; padding: 4px 8px; font-size: 11px; }
     .btn-sm { padding: 4px 7px; font-size: 11px; }
-    .date-nav-group { display: inline-flex; align-items: center; gap: 6px; background: #ffffff; padding: 5px 8px; border-radius: 14px; border: 2px solid #63b3ed; box-shadow: 0 3px 8px rgba(43, 108, 176, 0.14); }
+    .date-nav-group { position: relative; display: inline-flex; align-items: center; gap: 6px; background: #ffffff; padding: 5px 8px; border-radius: 14px; border: 2px solid #63b3ed; box-shadow: 0 3px 8px rgba(43, 108, 176, 0.14); }
     .btn-nav-day { background: #ebf8ff !important; color: #1a365d !important; border: 1.5px solid #4299e1 !important; padding: 8px 13px !important; font-size: 15px !important; font-weight: 900 !important; border-radius: 10px !important; box-shadow: none !important; }
     .btn-nav-day:hover { background: #bee3f8 !important; }
     .btn-nav-today { background: #319795 !important; color: #ffffff !important; border: 1.5px solid #285e61 !important; padding: 8px 14px !important; font-size: 15px !important; font-weight: 900 !important; border-radius: 10px !important; box-shadow: none !important; }
     .btn-nav-today:hover { background: #2c7a7b !important; }
     .btn-nav-free { background: #dd6b20 !important; color: #ffffff !important; border: 2px solid #c05621 !important; padding: 10px 16px !important; font-size: 16px !important; font-weight: 900 !important; border-radius: 13px !important; box-shadow: 0 3px 8px rgba(221, 107, 32, 0.25) !important; }
     .btn-nav-free:hover { background: #c05621 !important; }
-    .date-main-input { width: auto !important; padding: 6px 10px !important; font-weight: 900 !important; font-size: 20px !important; color: #1a365d !important; background: #f7fafc !important; border: 2px solid #3182ce !important; border-radius: 10px !important; box-shadow: inset 0 1px 2px rgba(0,0,0,0.08) !important; cursor: pointer; }
+    .date-main-input { width: auto !important; padding: 6px 12px !important; font-weight: 900 !important; font-size: 20px !important; color: #1a365d !important; background: #f7fafc !important; border: 2px solid #3182ce !important; border-radius: 10px !important; box-shadow: inset 0 1px 2px rgba(0,0,0,0.08) !important; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; user-select: none; }
+    .date-main-input:hover { background: #ebf8ff !important; }
     .date-dow-pill { font-size: 19px; font-weight: 900; padding: 5px 9px; border-radius: 10px; background: #edf2f7; color: #1a365d; }
+    .big-cal-popup { position: absolute; top: calc(100% + 8px); left: 0; width: 380px; max-width: 94vw; background: #ffffff; border: 2.5px solid #3182ce; border-radius: 18px; padding: 14px; box-shadow: 0 14px 32px rgba(26, 54, 93, 0.28); z-index: 200; display: none; user-select: none; }
+    .big-cal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 6px; }
+    .big-cal-title { font-size: 19px; font-weight: 900; color: #1a365d; }
+    .big-cal-nav { background: #ebf8ff; border: 1.5px solid #63b3ed; color: #1a365d; border-radius: 10px; padding: 7px 14px; font-size: 16px; font-weight: 900; cursor: pointer; }
+    .big-cal-nav:hover { background: #bee3f8; }
+    .big-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; text-align: center; }
+    .big-cal-dow { font-size: 14px; font-weight: 900; padding: 4px 0; color: #4a5568; }
+    .big-cal-dow.sun { color: #e53e3e; }
+    .big-cal-dow.sat { color: #2b6cb0; }
+    .big-cal-day { height: 46px; border-radius: 11px; border: 1.5px solid #e2e8f0; background: #fff; font-size: 18px; font-weight: 900; color: #1a365d; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.08s; }
+    .big-cal-day:hover { background: #ebf8ff; border-color: #3182ce; transform: scale(1.04); }
+    .big-cal-day.other-m { opacity: 0.35; background: #f7fafc; }
+    .big-cal-day.closed-d { background: #fff5f5; color: #e53e3e; border-color: #fed7d7; }
+    .big-cal-day.sat-d { color: #2b6cb0; background: #f0f9ff; }
+    .big-cal-day.today-d { outline: 2.5px solid #319795; }
+    .big-cal-day.selected-d { background: #2b6cb0 !important; color: #ffffff !important; border-color: #1a365d !important; box-shadow: 0 3px 8px rgba(43, 108, 176, 0.35); }
+    .big-cal-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; gap: 8px; }
+
 
 /* ここから a-3 */
     .ctrl-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; flex-shrink: 0; }
@@ -196,12 +215,16 @@
   <div class="box">
     <div class="top-bar">
       <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <div class="date-nav-group">
+        <div class="date-nav-group" id="date-nav-wrap">
           <button type="button" class="btn btn-nav-day" id="prev-day">◀ 前日</button>
-          <input type="date" id="cur-date" class="date-main-input">
-          <span id="cur-dow-badge" class="date-dow-pill">(土)</span>
+          <button type="button" id="cur-date" class="date-main-input" onclick="toggleBigCalendar(event)">
+            <span id="cur-date-text">2026/12/21</span>
+            <span style="font-size:18px;">📅</span>
+          </button>
+          <span id="cur-dow-badge" class="date-dow-pill">(月)</span>
           <button type="button" class="btn btn-nav-day" id="next-day">翌日 ▶</button>
           <button type="button" class="btn btn-nav-today" id="today-btn">今日</button>
+          <div class="big-cal-popup" id="big-cal-popup" onclick="event.stopPropagation()"></div>
         </div>
         <span id="day-badge" style="display:none; font-weight:bold; font-size:13px; padding:5px 9px; border-radius:8px; background:#fff5f5; color:#e53e3e; border:1px solid #feb2b2;"></span>
         <span id="total-pt-badge" style="font-weight:900; font-size:14px; padding:8px 11px; border-radius:11px; background:#ebf8ff; color:#1a365d; border:1.5px solid #90cdf4; white-space:nowrap;">👥 計0名</span>
@@ -2126,6 +2149,103 @@
 
 
     // ここから a-35
+    function syncDateDisplay() {
+      var el = document.getElementById("cur-date-text");
+      if (el && curDate) el.innerText = curDate.replace(/-/g, "/");
+    }
+    syncDateDisplay();
+
+    var calViewYear = Number(curDate.slice(0, 4));
+    var calViewMonth = Number(curDate.slice(5, 7));
+
+    function toggleBigCalendar(ev) {
+      if (ev) ev.stopPropagation();
+      var pop = document.getElementById("big-cal-popup");
+      if (!pop) return;
+      if (pop.style.display === "block") {
+        pop.style.display = "none";
+        return;
+      }
+      calViewYear = Number(curDate.slice(0, 4));
+      calViewMonth = Number(curDate.slice(5, 7));
+      renderBigCalendar();
+      pop.style.display = "block";
+    }
+
+    function shiftCalMonth(diff) {
+      var d = new Date(calViewYear, calViewMonth - 1 + diff, 1);
+      calViewYear = d.getFullYear();
+      calViewMonth = d.getMonth() + 1;
+      renderBigCalendar();
+    }
+
+    function pickCalDate(ds) {
+      document.getElementById("big-cal-popup").style.display = "none";
+      jumpToDate(ds);
+    }
+
+    function renderBigCalendar() {
+      var pop = document.getElementById("big-cal-popup");
+      if (!pop) return;
+      var firstDay = new Date(calViewYear, calViewMonth - 1, 1);
+      var startDow = firstDay.getDay();
+      var startGrid = new Date(calViewYear, calViewMonth - 1, 1 - startDow);
+      var todayStr = getTodayStr();
+      var dows = ["日","月","火","水","木","金","土"];
+
+      var cellsHtml = dows.map(function(w, i) {
+        var cls = (i === 0) ? " sun" : (i === 6 ? " sat" : "");
+        return '<div class="big-cal-dow' + cls + '">' + w + '</div>';
+      }).join("");
+
+      for (var i = 0; i < 42; i++) {
+        var cur = new Date(startGrid.getFullYear(), startGrid.getMonth(), startGrid.getDate() + i);
+        var y = cur.getFullYear(), m = cur.getMonth() + 1, day = cur.getDate();
+        var ds = y + "-" + String(m).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        var isOther = (m !== calViewMonth);
+        var closed = isClosed(ds);
+        var dow = cur.getDay();
+        var cls = "big-cal-day";
+        if (isOther) cls += " other-m";
+        if (closed) cls += " closed-d";
+        else if (dow === 6) cls += " sat-d";
+        if (ds === todayStr) cls += " today-d";
+        if (ds === curDate) cls += " selected-d";
+        cellsHtml += '<div class="' + cls + '" onclick="pickCalDate(\'' + ds + '\')">' + day + '</div>';
+      }
+
+      pop.innerHTML =
+        '<div class="big-cal-head">' +
+          '<button type="button" class="big-cal-nav" onclick="shiftCalMonth(-1)">◀ 前月</button>' +
+          '<div class="big-cal-title">' + calViewYear + '年 ' + calViewMonth + '月</div>' +
+          '<button type="button" class="big-cal-nav" onclick="shiftCalMonth(1)">翌月 ▶</button>' +
+        '</div>' +
+        '<div class="big-cal-grid">' + cellsHtml + '</div>' +
+        '<div class="big-cal-foot">' +
+          '<button type="button" class="btn btn-nav-today" style="flex:1; padding:7px !important; font-size:14px !important;" onclick="document.getElementById(\'big-cal-popup\').style.display=\'none\'; setToday(); loadAll();">今日（次の診療日）</button>' +
+          '<button type="button" class="btn" style="padding:7px 14px; font-size:14px;" onclick="document.getElementById(\'big-cal-popup\').style.display=\'none\'">閉じる</button>' +
+        '</div>';
+    }
+
+    document.addEventListener("click", function(ev) {
+      var pop = document.getElementById("big-cal-popup");
+      var wrap = document.getElementById("date-nav-wrap");
+      if (pop && pop.style.display === "block" && wrap && !wrap.contains(ev.target)) {
+        pop.style.display = "none";
+      }
+    });
+
+    var _origSetToday = setToday;
+    setToday = function() {
+      _origSetToday();
+      syncDateDisplay();
+    };
+    var _origJumpToDate = jumpToDate;
+    jumpToDate = function(ds) {
+      _origJumpToDate(ds);
+      syncDateDisplay();
+    };
+
     async function saveSlotConfig() {
       manualOverride = true;
       await api("/appointment_configs?on_conflict=date", {
@@ -2168,7 +2288,6 @@
     document.getElementById("prev-day").onclick = function() { shiftDate(-1); };
     document.getElementById("next-day").onclick = function() { shiftDate(1); };
     document.getElementById("today-btn").onclick = function() { setToday(); loadAll(); };
-    document.getElementById("cur-date").onchange = function(e) { if (e.target.value) { curDate = e.target.value; loadAll(); } };
     document.getElementById("new-appt-btn").onclick = function() { openNewModal("09:00", "DR1"); };
     document.getElementById("close-modal-btn").onclick = function() { document.getElementById("appt-modal").style.display = "none"; };
     document.getElementById("open-search-btn").onclick = function() { document.getElementById("pt-search-input").value = ""; document.getElementById("search-modal").style.display = "flex"; document.getElementById("pt-search-input").focus(); };
@@ -2182,6 +2301,7 @@
       document.getElementById("exec-import-btn").disabled = true;
       document.getElementById("import-modal").style.display = "flex";
     };
+
 
 
 
