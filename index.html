@@ -88,7 +88,7 @@
     #board-overlay .appt-card { position: absolute; pointer-events: auto; height: auto; box-sizing: border-box; }
     .overlap-multi { outline: 2px dashed #dd6b20; }
     body.is-dragging .appt-card { pointer-events: none !important; }
-    .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 0 0 3px 0; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: space-between; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
     .appt-card:active { cursor: grabbing; opacity: 0.75; }
     .appt-dr { background: #bee3f8; border-left: 4px solid #2b6cb0; color: #1a365d; }
     .appt-dh { background: #b2f5ea; border-left: 4px solid #2c7a7b; color: #1d4044; }
@@ -97,11 +97,14 @@
     .appt-bro { background: #fed7e2; border-left: 4px solid #d53f8c; color: #521b41; }
     .appt-vis { background: #e9d8fd; border-left: 4px solid #6b46c1; color: #44337a; }
     .appt-caution { border: 2px solid #e53e3e !important; border-left: 5px solid #c53030 !important; box-shadow: 0 0 0 1px rgba(229,62,62,0.25), 0 2px 5px rgba(229,62,62,0.25) !important; }
-    .appt-caution .appt-head span:first-child { color: #c53030 !important; font-weight: 900 !important; }
-    .appt-head { font-weight: bold; display: flex; justify-content: space-between; align-items: center; gap: 3px; white-space: nowrap; overflow: hidden; padding: 2px 5px; background: rgba(255, 255, 255, 0.52); border-bottom: 1px solid rgba(0, 0, 0, 0.13); border-radius: 0 5px 0 0; cursor: grab; }
-    .appt-card:hover .appt-head { background: rgba(255, 255, 255, 0.75); }
-    .appt-tx { font-weight: bold; margin-top: 2px; padding: 0 5px; word-break: break-all; line-height: 1.3; }
-    .appt-card > div:last-child:not(.appt-head):not(.appt-tx) { padding: 0 5px; }
+    .appt-caution .appt-head span:first-child { color: #c53030 !important; font-weight:900 !important; }
+    @keyframes pulseHighlight {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(237, 137, 54, 0.9), 0 4px 12px rgba(237, 137, 54, 0.5); transform: scale(1.02); }
+      50% { box-shadow: 0 0 0 7px rgba(246, 173, 85, 0.35), 0 4px 14px rgba(237, 137, 54, 0.7); transform: scale(1); }
+    }
+    .appt-highlight { z-index: 25 !important; border: 2.5px solid #dd6b20 !important; background-color: #fefcbf !important; animation: pulseHighlight 0.85s ease-in-out infinite; }
+    .appt-head { font-weight: bold; display: flex; justify-content: space-between; gap: 3px; white-space: nowrap; overflow: hidden; }
+    .appt-tx { font-weight: bold; margin-top: 1px; word-break: break-all; line-height: 1.3; }
     .dental-sym { font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 0.5px; }
     .break-vis-chip { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #553c9a; border: 1px solid #b794f4; border-radius: 6px; padding: 1px 7px; margin-left: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
     .top-right-stack { display: flex; flex-direction: column; align-items: stretch; gap: 5px; margin-left: auto; flex: 1; min-width: 280px; max-width: 560px; }
@@ -207,7 +210,7 @@
       <div class="top-right-stack">
         <div class="memo-bar" title="本日の申し送り・集荷・休診スタッフメモ">
           <span style="font-size:13px;">📌</span>
-          <input type="text" id="day-memo-input" lang="ja" class="ime-ja" placeholder="本日の申し送り（例：〇ヤマト、中村休）" onchange="saveDayMemo()">
+          <input type="text" id="day-memo-input" lang="ja" class="ime-ja" placeholder="本日の申し送り（例：妊婦検診郵送など）" onchange="saveDayMemo()">
         </div>
         <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
           <button type="button" class="btn btn-blue" id="open-search-btn">🔍 患者検索</button>
@@ -1440,19 +1443,20 @@
             var cCls = (lane === "PRIORITY") ? "appt-pr" : "appt-sq";
             var sqCards = cellAppts.map(function(a) {
               var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
+              var isHl = (highlightApptId && a.id === highlightApptId);
               var cauCls = isCaution ? " appt-caution" : "";
+              var hlCls = isHl ? " appt-highlight" : "";
               var cauTag = isCaution ? "⚠️" : "";
               var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
               var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
               var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
-              return '<div class="appt-card ' + cCls + cauCls + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
+              return '<div data-appt-id="' + a.id + '" class="appt-card ' + cCls + cauCls + hlCls + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
                 '<div class="appt-head"><span>' + cauTag + escapeHtml(a.chart_no) + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
                 '<div class="appt-tx">' + partSpan + txHtml + '</div></div>';
             }).join("");
             var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1) ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
             return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + innerHtml + '</td>';
           }
-
 
 
 
@@ -1484,6 +1488,15 @@
       }).join("");
       wrap.innerHTML = '<table class="board" id="board-table">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div id="board-overlay"></div>';
       renderBoardOverlay();
+      scrollToHighlightedAppt();
+    }
+
+    function scrollToHighlightedAppt() {
+      if (!highlightApptId) return;
+      var el = document.querySelector('[data-appt-id="' + highlightApptId + '"]');
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     }
 
     function renderBoardOverlay() {
@@ -1569,7 +1582,8 @@
           cl.list.forEach(function(it) {
             var a = it.appt;
             var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
-            var cardCls = "appt-card " + (a.is_brothers ? "appt-bro" : (isDr ? "appt-dr" : "appt-dh")) + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "");
+            var isHl = (highlightApptId && a.id === highlightApptId);
+            var cardCls = "appt-card " + (a.is_brothers ? "appt-bro" : (isDr ? "appt-dr" : "appt-dh")) + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "") + (isHl ? " appt-highlight" : "");
             var cauTag = isCaution ? "⚠️" : "";
             var broTag = (!isMulti && a.is_brothers) ? "👦👧👦3きょうだい " : "";
             var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
@@ -1581,7 +1595,7 @@
             var wPx = Math.max(20, subW - 4);
             var tPx = it.top + 2;
             var hPx = Math.max(22, it.height - 4);
-            html += '<div class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
+            html += '<div data-appt-id="' + a.id + '" class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
               '<div class="appt-head"><span>' + cauTag + broTag + escapeHtml(a.chart_no) + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
               '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
               noteHtml + '</div>';
@@ -1672,6 +1686,19 @@
 
 
     // ここから a-28
+    var highlightApptId = null;
+    var highlightTimer = null;
+    function selectSearchAppt(ds, apptId) {
+      document.getElementById("search-modal").style.display = "none";
+      highlightApptId = apptId;
+      clearTimeout(highlightTimer);
+      highlightTimer = setTimeout(function() {
+        highlightApptId = null;
+        document.querySelectorAll(".appt-highlight").forEach(function(el){ el.classList.remove("appt-highlight"); });
+      }, 6000);
+      jumpToDate(ds);
+    }
+
     async function searchPatients() {
       var q = document.getElementById("pt-search-input").value.trim();
       var box = document.getElementById("pt-search-results");
@@ -1688,12 +1715,13 @@
       var dowNames = ["日","月","火","水","木","金","土"];
       box.innerHTML = list.map(function(a) {
         var dow = dowNames[getDow(a.date)];
-        return '<div class="res-item" onclick="document.getElementById(\'search-modal\').style.display=\'none\'; jumpToDate(\'' + a.date + '\')">' +
+        return '<div class="res-item" onclick="selectSearchAppt(\'' + a.date + '\',' + a.id + ')">' +
           '<div><div style="color:#2b6cb0;">' + a.date.replace(/-/g,"/") + ' (' + dow + ') ' + a.start_time + '〜 (' + a.duration + '分)</div>' +
           '<div>' + a.chart_no + ' ' + escapeHtml(a.patient_name) + ' ｜ ' + (a.part ? escapeHtml(a.part) + ' ' : '') + escapeHtml(a.treatment).replace(/\n/g," / ") + '</div></div>' +
           '<span style="color:#319795;">移動 ➡</span></div>';
       }).join("");
     }
+
    
     // ここから a-29
     function setFreeType(t) {
