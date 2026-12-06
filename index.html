@@ -116,13 +116,18 @@
     .appt-bro { background: #fed7e2; border-left: 4px solid #d53f8c; color: #521b41; }
     .appt-vis { background: #e9d8fd; border-left: 4px solid #6b46c1; color: #44337a; }
     .appt-caution { border: 2px solid #e53e3e !important; border-left: 5px solid #c53030 !important; box-shadow: 0 0 0 1px rgba(229,62,62,0.25), 0 2px 5px rgba(229,62,62,0.25) !important; }
-    .appt-caution .appt-head span:first-child { color: #c53030 !important; font-weight:900 !important; }
+    .appt-caution .appt-head > span:first-child, .appt-caution .appt-name { color: #c53030 !important; font-weight: 900 !important; }
     @keyframes pulseHighlight {
       0%, 100% { box-shadow: 0 0 0 4px rgba(237, 137, 54, 0.9), 0 4px 12px rgba(237, 137, 54, 0.5); transform: scale(1.02); }
       50% { box-shadow: 0 0 0 7px rgba(246, 173, 85, 0.35), 0 4px 14px rgba(237, 137, 54, 0.7); transform: scale(1); }
     }
     .appt-highlight { z-index: 25 !important; border: 2.5px solid #dd6b20 !important; background-color: #fefcbf !important; animation: pulseHighlight 0.85s ease-in-out infinite; }
-    .appt-head { font-weight: bold; display: flex; justify-content: space-between; gap: 3px; white-space: nowrap; overflow: hidden; }
+    .appt-head { font-weight: bold; display: flex; justify-content: space-between; align-items: baseline; gap: 3px; white-space: nowrap; overflow: hidden; }
+    .appt-title-wrap { display: inline-flex; align-items: baseline; gap: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .appt-id { font-size: 12px; font-weight: 900; opacity: 0.88; letter-spacing: 0.2px; }
+    .appt-name { font-size: 13.5px; font-weight: 900; letter-spacing: 0.2px; }
+    .overlap-multi .appt-id { font-size: 10.5px; }
+    .overlap-multi .appt-name { font-size: 11.5px; }
     .appt-tx { font-weight: bold; margin-top: 1px; word-break: break-all; line-height: 1.3; }
     .dental-sym { font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 0.5px; }
     .break-vis-chip { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #553c9a; border: 1px solid #b794f4; border-radius: 6px; padding: 1px 7px; margin-left: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
@@ -1474,7 +1479,7 @@
               var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
               var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
               return '<div data-appt-id="' + a.id + '" class="appt-card ' + cCls + cauCls + hlCls + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
-                '<div class="appt-head"><span>' + cauTag + escapeHtml(a.chart_no) + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
+                '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span><span>' + a.duration + '分</span></div>' +
                 '<div class="appt-tx">' + partSpan + txHtml + '</div></div>';
             }).join("");
             var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1) ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
@@ -1620,7 +1625,7 @@
             var tPx = it.top + 2;
             var hPx = Math.max(22, it.height - 4);
             html += '<div data-appt-id="' + a.id + '" class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
-              '<div class="appt-head"><span>' + cauTag + broTag + escapeHtml(a.chart_no) + ' ' + escapeHtml(a.patient_name) + '</span><span>' + a.duration + '分</span></div>' +
+              '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span><span>' + a.duration + '分</span></div>' +
               '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
               noteHtml + '</div>';
           });
@@ -1889,110 +1894,8 @@
     }
 
 
-        // ここから a-31
-    function renderRoleList() {
-      var box = document.getElementById("role-list");
-      if (!staffs.length) { box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>'; return; }
-      box.innerHTML = staffs.map(function(s) {
-        var r = s.role || "";
-        return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; margin-bottom:6px; background:#fff; border-radius:10px; border:1px solid #cbd5e0;">' +
-          '<strong style="font-size:13px;">' + escapeHtml(s.name) + '</strong>' +
-          '<select style="width:auto; padding:5px 8px; font-size:12px;" onchange="saveStaffRole(\'' + s.name + '\', this.value)">' +
-            '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
-            '<option value="DH"' + (r === "DH" ? " selected" : "") + '>社員DH</option>' +
-            '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>社員DA</option>' +
-            '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パDH</option>' +
-            '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パDA</option>' +
-            '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付DA</option>' +
-          '</select></div>';
-      }).join("");
-    }
-    async function saveStaffRole(name, roleVal) {
-      await api("/staff?name=eq." + encodeURIComponent(name), { method: "PATCH", body: JSON.stringify({ role: roleVal }) });
-      await loadAll();
-    }
-
-    async function previewImportData() {
-      var raw = document.getElementById("import-json-input").value.trim();
-      var area = document.getElementById("import-preview-area");
-      var execBtn = document.getElementById("exec-import-btn");
-      execBtn.disabled = true;
-      if (!raw) { area.innerHTML = '<p style="color:#e53e3e; font-size:14px; font-weight:bold; text-align:center;">データを貼り付けてください</p>'; return; }
-      var cleaned = raw.replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
-      var parsed = [];
-      try { parsed = JSON.parse(cleaned); } catch (e) {
-        area.innerHTML = '<p style="color:#e53e3e; font-size:14px; font-weight:bold; text-align:center;">形式エラー: チャットで出力された [ ... ] 全体をコピーして貼り付けてください</p>';
-        return;
-      }
-      if (!Array.isArray(parsed) || !parsed.length) {
-        area.innerHTML = '<p style="color:#e53e3e; font-size:14px; font-weight:bold; text-align:center;">有効なデータがありません</p>';
-        return;
-      }
-      area.innerHTML = '<p style="text-align:center; font-size:14px; font-weight:bold;">過去のカルテ番号から患者氏名を自動照合中...</p>';
-      var numCharts = parsed.map(function(r){ return String(r.chart || "").trim(); }).filter(function(c){ return /^\d+$/.test(c); });
-      var nameMap = {};
-      if (numCharts.length) {
-        var uniqueCharts = Array.from(new Set(numCharts));
-        var res = await api("/appointments?chart_no=in.(" + uniqueCharts.join(",") + ")&order=id.desc&limit=500");
-        if (res.ok) {
-          var hist = await res.json();
-          hist.forEach(function(h) {
-            if (h.chart_no && h.patient_name && !nameMap[h.chart_no]) nameMap[h.chart_no] = h.patient_name;
-          });
-        }
-      }
-      importRows = parsed.map(function(r) {
-        var c = String(r.chart || "").trim();
-        var matched = (c && nameMap[c]) ? nameMap[c] : "";
-        return {
-          checked: true,
-          time: String(r.time || "09:00").trim(),
-          lane: String(r.lane || "DR1").trim(),
-          chart: c || "NEW1",
-          name: matched || String(r.name || "").trim(),
-          autoFixed: Boolean(matched && matched !== String(r.name || "").trim()),
-          part: String(r.part || "").trim(),
-          tx: String(r.tx || "").trim(),
-          min: Number(r.min || 30),
-          is_brothers: Boolean(r.is_brothers)
-        };
-      });
-      renderImportTable();
-      execBtn.disabled = false;
-    }
-
-    function renderImportTable() {
-      var area = document.getElementById("import-preview-area");
-      var activeCnt = importRows.filter(function(r){ return r.checked; }).length;
-      document.getElementById("exec-import-btn").innerText = "選択中の " + activeCnt + "件 を一括登録する";
-      document.getElementById("exec-import-btn").disabled = (activeCnt === 0);
-      area.innerHTML = '<div style="font-size:13px; font-weight:bold; color:#285e61; margin-bottom:6px;">' +
-        '▼ プレビュー確認（緑背景はDBから漢字を自動補正済・直接書き換えやチェック解除も可）</div>' +
-        '<div style="overflow-x:auto; background:#fff; border-radius:10px; border:1.5px solid #cbd5e0;">' +
-        '<table style="width:100%; border-collapse:collapse; font-size:14px;">' +
-        '<thead><tr style="background:#edf2f7; font-size:14px; color:#1a365d;">' +
-          '<th style="padding:8px 4px;">登録</th><th style="padding:8px 4px;">時間</th><th style="padding:8px 4px;">枠</th><th style="padding:8px 4px;">ID</th><th style="padding:8px 4px;">患者氏名</th><th style="padding:8px 4px;">部位</th><th style="padding:8px 4px;">処置内容</th><th style="padding:8px 4px;">分</th>' +
-        '</tr></thead><tbody>' +
-        importRows.map(function(r, idx) {
-          var baseInp = 'padding:6px 5px; font-size:14.5px; font-weight:bold; color:#1a365d; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc;';
-          var nameStyle = r.autoFixed
-            ? ' style="' + baseInp + ' width:130px; color:#22543d; background:#c6f6d5; border-color:#68d391;"'
-            : ' style="' + baseInp + ' width:130px;"';
-          return '<tr style="border-top:1.5px solid #cbd5e0;">' +
-            '<td style="text-align:center; padding:6px 4px;"><input type="checkbox" style="width:18px; height:18px; cursor:pointer;"' + (r.checked ? ' checked' : '') + ' onchange="importRows[' + idx + '].checked=this.checked; renderImportTable();"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.time) + '" style="' + baseInp + ' width:62px; text-align:center;" onchange="importRows[' + idx + '].time=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.lane) + '" style="' + baseInp + ' width:78px; text-align:center;" onchange="importRows[' + idx + '].lane=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.chart) + '" style="' + baseInp + ' width:60px; text-align:center;" onchange="importRows[' + idx + '].chart=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.name) + '"' + nameStyle + ' onchange="importRows[' + idx + '].name=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.part) + '" style="' + baseInp + ' width:76px; font-family:\'MS Gothic\',sans-serif;" onchange="importRows[' + idx + '].part=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.tx) + '" style="' + baseInp + ' width:180px;" onchange="importRows[' + idx + '].tx=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + r.min + '" style="' + baseInp + ' width:46px; text-align:center;" onchange="importRows[' + idx + '].min=Number(this.value)||30"></td>' +
-          '</tr>';
-        }).join("") + '</tbody></table></div>';
-    }
-
     async function executeBatchImport() {
-      var targets = importRows.filter(function(r){ return r.checked && r.name && r.tx; });
+      var targets = importRows.filter(function(r){ return r.checked && r.name; });
       if (!targets.length) return;
       var btn = document.getElementById("exec-import-btn");
       btn.disabled = true; btn.innerText = "登録中...";
@@ -2005,7 +1908,7 @@
           chart_no: r.chart,
           patient_name: r.name,
           part: r.part,
-          treatment: r.tx,
+          treatment: r.tx || "",
           is_brothers: r.is_brothers,
           note: ""
         };
@@ -2019,6 +1922,7 @@
       await loadAll();
       alert(payloads.length + "件の予約を一括登録しました！");
     }
+
 
 
         // ここから a-32
