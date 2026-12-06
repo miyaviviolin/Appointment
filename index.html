@@ -1776,6 +1776,15 @@
       jumpToDate(ds);
     }
 
+    async function deleteSearchAppt(ev, id, label) {
+      ev.stopPropagation();
+      if (!confirm("「" + label + "」の予約データを完全に削除しますか？")) return;
+      var res = await api("/appointments?id=eq." + id, { method: "DELETE" });
+      if (!res.ok) return alert("削除エラー: " + await res.text());
+      await searchPatients();
+      await loadAll();
+    }
+
     async function searchPatients() {
       var q = document.getElementById("pt-search-input").value.trim();
       var box = document.getElementById("pt-search-results");
@@ -1792,10 +1801,13 @@
       var dowNames = ["日","月","火","水","木","金","土"];
       box.innerHTML = list.map(function(a) {
         var dow = dowNames[getDow(a.date)];
+        var infoStr = a.date.replace(/-/g,"/") + " " + a.start_time + " " + a.chart_no + " " + a.patient_name;
         return '<div class="res-item" onclick="selectSearchAppt(\'' + a.date + '\',' + a.id + ')">' +
-          '<div><div style="color:#2b6cb0;">' + a.date.replace(/-/g,"/") + ' (' + dow + ') ' + a.start_time + '〜 (' + a.duration + '分)</div>' +
+          '<div style="flex:1; min-width:0;"><div style="color:#2b6cb0;">' + a.date.replace(/-/g,"/") + ' (' + dow + ') ' + a.start_time + '〜 (' + a.duration + '分) <span style="font-size:10px; color:#718096;">[' + escapeHtml(a.lane) + ']</span></div>' +
           '<div>' + a.chart_no + ' ' + escapeHtml(a.patient_name) + ' ｜ ' + (a.part ? escapeHtml(a.part) + ' ' : '') + escapeHtml(a.treatment).replace(/\n/g," / ") + '</div></div>' +
-          '<span style="color:#319795;">移動 ➡</span></div>';
+          '<div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">' +
+          '<button type="button" class="btn btn-danger" onclick="deleteSearchAppt(event,' + a.id + ',\'' + escapeHtml(infoStr) + '\')">削除</button>' +
+          '<span style="color:#319795;">移動 ➡</span></div></div>';
       }).join("");
     }
 
