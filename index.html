@@ -1586,7 +1586,9 @@
       ov.style.width = tbl.offsetWidth + "px";
       ov.style.height = tbl.offsetHeight + "px";
 
-          var mainLanes = ["DR1","DR2","DR3","DH1","DH2","DH3"];
+ // ここから a-26-1
+      
+            var mainLanes = ["DR1","DR2","DR3","DH1","DH2","DH3"];
       var colBox = {};
       var ths = tbl.querySelectorAll("thead th");
       mainLanes.forEach(function(ln, idx) {
@@ -1669,15 +1671,15 @@
             var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
             var cleanNote = rawNote.replace(/【要注意】\n?/g, "").replace(/【担当DH:[^】]+】\n?/g, "").trim();
             var noteHtml = (!isMulti && cleanNote) ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(cleanNote) + '</div>' : '';
-            var dhBadgeHtml = dhName ? '<span style="color:#e53e3e; font-weight:900; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; border-radius:4px; padding:0 4px; flex-shrink:0;">' + escapeHtml(dhName) + '</span>' : '';
+            var dhBadgeHtml = dhName ? '<span style="color:#e53e3e; font-weight:900; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; border-radius:4px; padding:0 4px; flex-shrink:0; margin-left:auto;">' + escapeHtml(dhName) + '</span>' : '';
             var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
             var lPx = baseLeft + it.col * subW + 2;
             var wPx = Math.max(20, subW - 4);
             var tPx = it.top + 2;
             var hPx = Math.max(22, it.height - 4);
             html += '<div data-appt-id="' + a.id + '" class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
-              '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span>' + dhBadgeHtml + '</div>' +
-              '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
+              '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span></div>' +
+              '<div class="appt-tx" style="display:flex; justify-content:space-between; align-items:flex-end; gap:4px; width:100%;"><span>' + partSpan + txHtml + '</span>' + dhBadgeHtml + '</div>' +
               noteHtml + '</div>';
           });
         });
