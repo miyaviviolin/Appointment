@@ -1089,6 +1089,7 @@
       setTreatmentWithStep(txt);
       renderUrgentMatrix();
     }
+
     // ここから a-22-2
     function switchCat(cat, btnEl) {
       currentCat = cat;
@@ -1146,9 +1147,11 @@
       if (optBox) {
         if (cat === "surg" && p.isExt) {
           optBox.style.display = "block";
-          optBox.innerHTML = '<div style="margin-top:7px; padding:6px 8px; background:#fffaf0; border:1px solid #fbd38d; border-radius:8px; display:flex; align-items:center; gap:8px;">' +
+          optBox.innerHTML = '<div style="margin-top:7px; padding:6px 8px; background:#fffaf0; border:1px solid #fbd38d; border-radius:8px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
             '<span style="font-size:11px; font-weight:bold; color:#c05621;">▼ Ext追加オプション：</span>' +
-            '<button type="button" class="p-chip sub" style="font-size:12px; padding:5px 10px;" onclick="appendSubToTx(\'+切開剥離\')">＋ 切開剥離</button></div>';
+            '<button type="button" class="p-chip sub" style="font-size:12px; padding:5px 10px;" onclick="appendSubToTx(\'+切開\')">＋ 切開</button>' +
+            '<button type="button" class="p-chip sub" style="font-size:12px; padding:5px 10px;" onclick="appendSubToTx(\'+剥離\')">＋ 剥離</button>' +
+            '<button type="button" class="p-chip sub" style="font-size:12px; padding:5px 10px;" onclick="appendSubToTx(\'+全部\')">＋ 全部</button></div>';
         } else if (cat === "de" && p.needTaigo) {
           optBox.style.display = "block";
           optBox.innerHTML = '<div style="margin-top:7px; padding:6px 8px; background:#fffaf0; border:1px solid #fbd38d; border-radius:8px; display:flex; align-items:center; gap:8px;">' +
