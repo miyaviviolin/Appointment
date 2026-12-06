@@ -1076,7 +1076,7 @@
       renderUrgentMatrix();
     }
 
-        // ここから a-22-2
+    // ここから a-22-2
     function renderDhStaffPicker(show) {
       var box = document.getElementById("dh-staff-picker");
       if (!box) return;
@@ -1085,7 +1085,15 @@
         box.innerHTML = "";
         return;
       }
+      var dhOrder = ["菊永", "姫子松", "山下", "大西", "寺田", "矢形", "中村"];
       var dhList = staffs.filter(function(s){ return s.role === "DH" || s.role === "PART_DH"; });
+      dhList.sort(function(a, b) {
+        var ia = dhOrder.findIndex(function(k){ return a.name.indexOf(k) === 0; });
+        var ib = dhOrder.findIndex(function(k){ return b.name.indexOf(k) === 0; });
+        if (ia === -1) ia = 999;
+        if (ib === -1) ib = 999;
+        return ia - ib;
+      });
       if (!dhList.length) {
         box.style.display = "block";
         box.innerHTML = '<div style="margin-top:8px; padding:6px 8px; background:#fff5f5; border:1px solid #feb2b2; border-radius:8px; font-size:11px; color:#c53030; font-weight:bold;">※「⚙️ 職種設定」で社員DH・パDHを設定するとここに名前が表示されます</div>';
@@ -1134,6 +1142,7 @@
           }).join("") +
           '<button type="button" class="p-chip sub" onclick="setDeArch(\'\')">指定なし</button></div>';
       }
+
 
           if (cat === "dec") {
         var row1 = list.filter(function(p){ return p.row === 1; });
