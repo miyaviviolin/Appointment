@@ -81,7 +81,7 @@
     table.board th.th-sq { background: #fffaf0; color: #c05621; }
     table.board th.th-pr { background: #fff5f5; color: #c53030; }
 
-        /* ここから a-4 */
+    /* ここから a-4 */
     .board-wrap { flex: 1; width: 100%; overflow: auto; border-radius: 14px; background: #fff; box-shadow: inset 2px 2px 6px #cbd5e0; min-height: 0; position: relative; }
     table.board td { border: 1px solid #e2e8f0; padding: 2px; vertical-align: top; height: 32px; font-size: 12px; }
     td.time-col { width: 54px; text-align: center; background: #f7fafc; vertical-align: middle; }
@@ -107,9 +107,10 @@
     #board-overlay .appt-card { position: absolute; pointer-events: auto; height: auto; box-sizing: border-box; }
     .overlap-multi { outline: 2px dashed #dd6b20; }
     body.is-dragging .appt-card { pointer-events: none !important; }
-    .touch-drag-ghost { position: fixed; z-index: 9999; pointer-events: none; opacity: 0.88; transform: scale(1.04); box-shadow: 0 10px 24px rgba(0,0,0,0.28) !important; outline: 2.5px solid #319795; }
-    .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
-    .appt-card:active { cursor: grabbing; opacity: 0.75; }
+    body.is-dragging .board-wrap { overflow: hidden !important; touch-action: none !important; }
+    .touch-drag-ghost { position: fixed; z-index: 9999; pointer-events: none; opacity: 0.92; transform: scale(1.06); box-shadow: 0 12px 28px rgba(0,0,0,0.32) !important; outline: 3px solid #319795; }
+    .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .appt-card:active { cursor: grabbing; opacity: 0.8; }
     .appt-dr { background: #bee3f8; border-left: 4px solid #2b6cb0; color: #1a365d; }
     .appt-dh { background: #b2f5ea; border-left: 4px solid #2c7a7b; color: #1d4044; }
     .appt-sq { background: #feebc8; border-left: 4px solid #dd6b20; color: #652b19; margin-bottom: 2px; height: auto; }
@@ -260,10 +261,8 @@
         <button type="button" class="btn btn-sm" id="reset-auto-btn" style="display:none; background:#edf2f7;" onclick="resetAutoSlots()">自動に戻す</button>
         <span id="leave-info-badge"></span>
       </div>
-      <div style="font-size:11px; font-weight:bold; color:#4a5568;">
-        ※空枠タップで即予約可能 ／ カード長押しで⚠️予約要注意切り替え
-      </div>
     </div>
+
 
     <!-- ここから a-9 -->
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
@@ -1338,20 +1337,24 @@
       if (ev.pointerType === "mouse") return;
       clearCardPress(); cleanupTouchDrag();
       var card = ev.currentTarget, rect = card.getBoundingClientRect();
-      touchDrag = { id: id, card: card, sx: ev.clientX, sy: ev.clientY, ox: ev.clientX - rect.left, oy: ev.clientY - rect.top, w: rect.width, h: rect.height, moved: false, ghost: null };
+      touchDrag = { id: id, card: card, sx: ev.clientX, sy: ev.clientY, ox: ev.clientX - rect.left, oy: ev.clientY - rect.top, w: rect.width, h: rect.height, active: false, ghost: null };
       pressTimer = setTimeout(function() {
-        if (touchDrag && !touchDrag.moved) { longPressedId = id; cleanupTouchDrag(); toggleCautionFlag(id); }
-      }, 600);
-    }
-    document.addEventListener("pointermove", function(ev) {
-      if (!touchDrag) return;
-      if (!touchDrag.moved) {
-        if (Math.hypot(ev.clientX - touchDrag.sx, ev.clientY - touchDrag.sy) < 10) return;
-        touchDrag.moved = true; clearCardPress(); document.body.classList.add("is-dragging");
+        if (!touchDrag) return;
+        touchDrag.active = true;
+        document.body.classList.add("is-dragging");
         var g = touchDrag.card.cloneNode(true);
         g.className += " touch-drag-ghost";
         g.style.width = touchDrag.w + "px"; g.style.height = touchDrag.h + "px";
-        document.body.appendChild(g); touchDrag.ghost = g;
+        g.style.left = rect.left + "px"; g.style.top = rect.top + "px";
+        document.body.appendChild(g);
+        touchDrag.ghost = g;
+      }, 350);
+    }
+    document.addEventListener("pointermove", function(ev) {
+      if (!touchDrag) return;
+      if (!touchDrag.active) {
+        if (Math.hypot(ev.clientX - touchDrag.sx, ev.clientY - touchDrag.sy) > 10) { clearCardPress(); cleanupTouchDrag(); }
+        return;
       }
       touchDrag.ghost.style.left = (ev.clientX - touchDrag.ox) + "px";
       touchDrag.ghost.style.top = (ev.clientY - touchDrag.oy) + "px";
@@ -1364,7 +1367,7 @@
       clearCardPress();
       if (!touchDrag) return;
       var st = touchDrag; cleanupTouchDrag();
-      if (!st.moved) return;
+      if (!st.active) return;
       longPressedId = st.id;
       setTimeout(function(){ if (longPressedId === st.id) longPressedId = null; }, 350);
       var el = document.elementFromPoint(ev.clientX, ev.clientY);
@@ -1378,62 +1381,11 @@
       openEditModal(id);
     }
     async function isCautionPatient(chartNo, ptName) {
-      var c = String(chartNo || "").trim();
-      var n = String(ptName || "").trim();
-      if (c && c !== "業者" && c.indexOf("NEW") !== 0 && c.indexOf("NW") !== 0) {
-        var r1 = await api("/appointments?chart_no=eq." + encodeURIComponent(c) + "&select=id,note&order=date.desc,id.desc&limit=1");
-        if (r1.ok) {
-          var rows1 = await r1.json();
-          if (rows1.length > 0 && String(rows1[0].note || "").indexOf("【要注意】") !== -1) return true;
-        }
-      }
-      if (n) {
-        var r2 = await api("/appointments?patient_name=eq." + encodeURIComponent(n) + "&select=id,note&order=date.desc,id.desc&limit=1");
-        if (r2.ok) {
-          var rows2 = await r2.json();
-          if (rows2.length > 0 && String(rows2[0].note || "").indexOf("【要注意】") !== -1) return true;
-        }
-      }
       return false;
     }
 
     async function toggleCautionFlag(id) {
-      var a = appts.find(function(x){ return x.id === id; });
-      if (!a) return;
-      var curNote = String(a.note || "");
-      var hasCaution = curNote.indexOf("【要注意】") !== -1;
-      if (hasCaution) {
-        var c = String(a.chart_no || "").trim();
-        var n = String(a.patient_name || "").trim();
-        var targetIds = [id];
-        if (c && c !== "業者" && c.indexOf("NEW") !== 0 && c.indexOf("NW") !== 0) {
-          var r1 = await api("/appointments?chart_no=eq." + encodeURIComponent(c) + "&select=id,note&limit=100");
-          if (r1.ok) {
-            (await r1.json()).forEach(function(r){ if (String(r.note || "").indexOf("【要注意】") !== -1 && targetIds.indexOf(r.id) === -1) targetIds.push(r.id); });
-          }
-        }
-        if (n) {
-          var r2 = await api("/appointments?patient_name=eq." + encodeURIComponent(n) + "&select=id,note&limit=100");
-          if (r2.ok) {
-            (await r2.json()).forEach(function(r){ if (String(r.note || "").indexOf("【要注意】") !== -1 && targetIds.indexOf(r.id) === -1) targetIds.push(r.id); });
-          }
-        }
-        for (var i = 0; i < targetIds.length; i++) {
-          var tid = targetIds[i];
-          var row = appts.find(function(x){ return x.id === tid; });
-          var baseNote = row ? String(row.note || "") : curNote;
-          var cleaned = baseNote.replace(/【要注意】\n?/g, "").trim();
-          await api("/appointments?id=eq." + tid, { method: "PATCH", body: JSON.stringify({ note: cleaned }) });
-        }
-      } else {
-        var addNote = "【要注意】" + (curNote ? "\n" + curNote : "");
-        var res = await api("/appointments?id=eq." + id, {
-          method: "PATCH",
-          body: JSON.stringify({ note: addNote })
-        });
-        if (!res.ok) return alert("更新エラー: " + await res.text());
-      }
-      await loadAll();
+      return;
     }
 
     function calcAutoSlotsForZone(zone) {
