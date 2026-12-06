@@ -80,7 +80,6 @@
     table.board th.th-dh { background: #e6fffa; color: #285e61; }
     table.board th.th-sq { background: #fffaf0; color: #c05621; }
     table.board th.th-pr { background: #fff5f5; color: #c53030; }
-
     /* ここから a-4 */
     .board-wrap { flex: 1; width: 100%; overflow: auto; border-radius: 14px; background: #fff; box-shadow: inset 2px 2px 6px #cbd5e0; min-height: 0; position: relative; }
     table.board td { border: 1px solid #e2e8f0; padding: 2px; vertical-align: top; height: 32px; font-size: 12px; }
@@ -130,8 +129,7 @@
     .top-right-stack { display: flex; flex-direction: column; align-items: stretch; gap: 5px; margin-left: auto; flex: 1; min-width: 280px; max-width: 560px; }
     .memo-bar { display: flex; align-items: center; gap: 6px; background: #fffbeb; border: 1.5px solid #f6ad55; border-radius: 10px; padding: 4px 10px; box-shadow: 0 1px 3px rgba(237, 137, 54, 0.12); width: 100%; }
     .memo-bar input { background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-size: 13.5px !important; font-weight: 900; color: #744210; width: 100%; }
-
-
+    
 /* ここから a-5 */
     .week-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e0; }
     .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; min-height: 0; }
@@ -150,6 +148,7 @@
     .hm-break { height: 4px; background: #cbd5e0; margin: 1px 0; }
     .closed-banner { text-align: center; padding: 40px 20px; font-size: 18px; font-weight: bold; color: #718096; }
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 5px; flex-shrink: 0; }
+    
 /* ここから a-6 */
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100; }
     .modal-body { width: 100%; max-width: 640px; max-height: 92vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 20px; padding: 16px; box-shadow: 8px 8px 16px #9fb8b3; }
@@ -165,7 +164,7 @@
     .tooth-btn { padding: 5px 0; font-size: 11px; font-weight: bold; border: 1px solid #cbd5e0; background: #fff; border-radius: 5px; cursor: pointer; text-align: center; }
     .tooth-btn.active { background: #319795; color: #fff; border-color: #285e61; }
     .tooth-mid { border-right: 2px solid #2d3748 !important; }
-
+    
 /* ここから a-7 */
     .zone-major { background: #edf2f7; border: 1px solid #cbd5e0; border-radius: 10px; padding: 7px; margin-bottom: 8px; }
     .zone-minor { background: #ffffff; border: 1px solid #bee3f8; border-radius: 10px; padding: 8px; margin-bottom: 8px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.03); }
@@ -209,9 +208,7 @@
   </style>
 </head>
 
-
-
-<!-- ここから a-8 -->
+  <!-- ここから a-8 -->
 <body>
   <div class="box">
     <div class="top-bar">
@@ -266,9 +263,7 @@
       </div>
     </div>
 
-
-
-<!-- ここから a-9 -->
+    <!-- ここから a-9 -->
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
     <div class="main-split">
       <div class="left-pane">
@@ -332,7 +327,7 @@
           </div>
         </div>
 
-<!-- ここから a-11 -->
+        <!-- ここから a-11 -->
         <div class="sec-box">
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:4px;">
             <span class="sec-lbl" style="margin:0;">① 部位選択（歯式ワンタップ・複数可）</span>
@@ -383,8 +378,7 @@
           </div>
         </div>
 
-
-<!-- ここから a-12 -->
+        <!-- ここから a-12 -->
         <div class="sec-box">
           <span class="sec-lbl">③ 所要時間・特別オプション</span>
           <div class="dur-row">
@@ -424,7 +418,7 @@
     </div>
   </div>
 
-<!-- ここから a-13 -->
+  <!-- ここから a-13 -->
   <div class="modal" id="search-modal">
     <div class="modal-body" style="max-width:480px;">
       <h3 style="margin:0 0 10px; text-align:center; color:#2b6cb0;">🔍 患者予約検索</h3>
@@ -500,8 +494,7 @@
     </div>
   </div>
 
-
-     <!-- ここから a-14 -->
+       <!-- ここから a-14 -->
   <div class="modal" id="role-modal">
     <div class="modal-body" style="max-width:440px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 職員の職種設定（年休連動用）</h3>
@@ -559,6 +552,7 @@
   </div>
 
 
+  <script>
     // ここから a-14 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
@@ -571,8 +565,7 @@
     var importRows = [];
     var selectedDhStaff = "";
 
-
-    // ここから a-15
+        // ここから a-15
     var PRESETS = {
       dh: [
         { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
@@ -637,8 +630,7 @@
       }
     };
 
-
-    // ここから a-16
+        // ここから a-16
     var autoSkipClosedOnBoot = true;
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){
       holidays = d;
@@ -727,9 +719,7 @@
     }
     setToday();
 
-
-
-    // ここから a-17
+        // ここから a-17
     function addDaysStr(ds, days) {
       var p = ds.split("-").map(Number);
       var d = new Date(p[0], p[1]-1, p[2] + days);
@@ -773,9 +763,7 @@
       return slots;
     }
 
-
-
-    // ここから a-18
+        // ここから a-18
     function timeToMin(t) {
       var p = t.split(":").map(Number);
       return p[0] * 60 + p[1];
@@ -849,8 +837,7 @@
       }
     }
 
-
-    // ここから a-19
+        // ここから a-19
     function toggleTooth(code) {
       wholeArchLabel = "";
       var idx = selectedTeeth.indexOf(code);
@@ -908,8 +895,7 @@
       document.getElementById("part-preview").innerText = formatTeethLabel() || "なし";
     }
 
-
-    // ここから a-20
+        // ここから a-20
     function setTreatmentWithStep(txt) {
       var txEl = document.getElementById("f-treatment");
       if (txStep === 2 && firstTxLine) {
@@ -982,8 +968,7 @@
       renderProMatrix();
     }
 
-
-    // ここから a-22-1
+        // ここから a-22-1
     function setDeArch(val) {
       deArch = (deArch === val) ? "" : val;
       var cur = document.getElementById("f-treatment").value.trim();
@@ -1091,7 +1076,7 @@
       renderUrgentMatrix();
     }
 
-    // ここから a-22-2
+        // ここから a-22-2
     function renderDhStaffPicker(show) {
       var box = document.getElementById("dh-staff-picker");
       if (!box) return;
@@ -1150,7 +1135,7 @@
           '<button type="button" class="p-chip sub" onclick="setDeArch(\'\')">指定なし</button></div>';
       }
 
-      if (cat === "dec") {
+          if (cat === "dec") {
         var row1 = list.filter(function(p){ return p.row === 1; });
         var row2 = list.filter(function(p){ return p.row === 2; });
         function makeDecBtns(arr) {
@@ -1238,8 +1223,7 @@
       }
     }
 
-
-    // ここから a-23
+        // ここから a-23
     function setDuration(min) {
       selectedDuration = min;
       document.querySelectorAll(".dur-btn").forEach(function(b) {
@@ -1327,8 +1311,7 @@
       await loadAll();
     }
 
-
-    var pressTimer = null, longPressedId = null;
+        var pressTimer = null, longPressedId = null;
     function startCardPress(ev, id) {
       if (ev.button && ev.button !== 0) return;
       clearCardPress();
@@ -1407,7 +1390,7 @@
       await loadAll();
     }
 
-    function calcAutoSlotsForZone(zone) {
+        function calcAutoSlotsForZone(zone) {
       var dhBase = 3, daAssistBase = 2;
       dayLeaves.forEach(function(lv) {
         var st = staffs.find(function(s){ return s.name === lv.name; });
@@ -1472,8 +1455,7 @@
       var wrap = document.getElementById("board-wrap");
       if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + formatDateWithDow(curDate) + '）</div>'; return; }
 
-
-     // ここから a-25
+         // ここから a-25
       var lanes = ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"];
       var colgroupHtml = '<colgroup>' +
         '<col style="width:52px;">' +
@@ -1530,9 +1512,7 @@
             return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + innerHtml + '</td>';
           }
 
-
-
-    // ここから a-26
+                                  // ここから a-26
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
@@ -1597,7 +1577,7 @@
       ov.style.width = tbl.offsetWidth + "px";
       ov.style.height = tbl.offsetHeight + "px";
 
-      var mainLanes = ["DR1","DR2","DR3","DH1","DH2","DH3"];
+          var mainLanes = ["DR1","DR2","DR3","DH1","DH2","DH3"];
       var colBox = {};
       var ths = tbl.querySelectorAll("thead th");
       mainLanes.forEach(function(ln, idx) {
@@ -1698,10 +1678,7 @@
     }
     window.addEventListener("resize", renderBoardOverlay);
 
-
-
-
-    // ここから a-27
+        // ここから a-27
     function getOpenDaysList(startDs, count) {
       var list = [], dStr = startDs, guard = 0;
       while (list.length < count && guard < 60) {
@@ -1776,8 +1753,7 @@
     function shiftWeek(diff) { weekOffset = Math.max(0, weekOffset + diff); renderWeekHeatmap(); }
     function jumpToDate(ds) { curDate = ds; document.getElementById("cur-date").value = curDate; loadAll(); }
 
-
-    // ここから a-28
+        // ここから a-28
     var highlightApptId = null;
     var highlightTimer = null;
     function selectSearchAppt(ds, apptId) {
@@ -1845,7 +1821,7 @@
       });
     }
 
-    function toggleFreeBand(bandKey) {
+        function toggleFreeBand(bandKey) {
       var keys = (bandKey === "AM")
         ? ["1_AM","2_AM","4_AM","5_AM","6_AM"]
         : (bandKey === "PM1" ? ["1_PM1","2_PM1","4_PM1","5_PM1","6_PM"] : ["1_PM2","2_PM2","4_PM2","5_PM2"]);
@@ -1956,7 +1932,7 @@
       box.innerHTML = '<div style="background:#fed7d7; color:#c53030; padding:10px; border-radius:10px; font-size:12px; font-weight:bold; text-align:center;">45日以内に条件に合う空き枠が見つかりませんでした</div>';
     }
 
-    // ここから a-31
+        // ここから a-31
     function renderRoleList() {
       var box = document.getElementById("role-list");
       if (!staffs.length) { box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>'; return; }
@@ -2028,7 +2004,7 @@
       execBtn.disabled = false;
     }
 
-    function renderImportTable() {
+        function renderImportTable() {
       var area = document.getElementById("import-preview-area");
       var activeCnt = importRows.filter(function(r){ return r.checked; }).length;
       document.getElementById("exec-import-btn").innerText = "選択中の " + activeCnt + "件 を一括登録する";
@@ -2087,8 +2063,7 @@
       alert(payloads.length + "件の予約を一括登録しました！");
     }
 
-
-    // ここから a-32
+        // ここから a-32
     function escapeHtml(s) {
       return String(s || "").replace(/[&<>"']/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]; });
     }
@@ -2164,8 +2139,7 @@
       document.getElementById("appt-modal").style.display = "flex";
     }
 
-
-        // ここから a-34
+            // ここから a-34
         async function loadAll() {
       try {
         var r3 = await api("/closed_days?select=*");
@@ -2220,8 +2194,7 @@
     loadAll();
     setInterval(loadAll, 8000);
 
-
-    // ここから a-35
+        // ここから a-35
     function syncDateDisplay() {
       var el = document.getElementById("cur-date-text");
       if (el && curDate) el.innerText = curDate.replace(/-/g, "/");
@@ -2287,7 +2260,7 @@
         cellsHtml += '<div class="' + cls + '" onclick="pickCalDate(\'' + ds + '\')">' + day + '</div>';
       }
 
-      pop.innerHTML =
+          pop.innerHTML =
         '<div class="big-cal-head">' +
           '<button type="button" class="big-cal-nav" onclick="shiftCalMonth(-1)">◀ 前月</button>' +
           '<div class="big-cal-title">' + calViewYear + '年 ' + calViewMonth + '月</div>' +
@@ -2375,8 +2348,7 @@
       document.getElementById("import-modal").style.display = "flex";
     };
 
-
-           // ここから a-36
+               // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
@@ -2438,7 +2410,7 @@
       await loadAll();
     };
 
-    document.getElementById("del-appt-btn").onclick = async function() {
+        document.getElementById("del-appt-btn").onclick = async function() {
       if (!editingId || !confirm("この予約を削除しますか？")) return;
       await api("/appointments?id=eq." + editingId, { method: "DELETE" });
       document.getElementById("appt-modal").style.display = "none";
