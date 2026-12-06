@@ -559,7 +559,6 @@
   </div>
 
 
-  <script>
     // ここから a-14 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
@@ -570,6 +569,7 @@
     var urgentSel = { mid: "", sub: "", detail: "" };
     var txStep = 1, firstTxLine = "", isImplantMode = false, isDeciduousMode = false, deArch = "", currentCat = "dh";
     var importRows = [];
+    var selectedDhStaff = "";
 
 
     // ここから a-15
@@ -577,6 +577,7 @@
       dh: [
         { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
         { name: "DH（初回）", min: 60, dh: true }, { name: "F（フッ素）", min: 30, dh: true }, { name: "P検+SRP", min: 30, dh: true },
+        { name: "SRP", min: 30, dh: true },
         { name: "+Sp", sub: true }, { name: "+F", sub: true }, { name: "+シーラント", sub: true },
         { name: "+X-p(D)", sub: true }, { name: "+X-p(P)", sub: true }, { name: "+PDadj", sub: true }, { name: "+FDadj", sub: true }
       ],
@@ -1091,6 +1092,42 @@
     }
 
     // ここから a-22-2
+    function renderDhStaffPicker(show) {
+      var box = document.getElementById("dh-staff-picker");
+      if (!box) return;
+      if (!show) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+      var dhList = staffs.filter(function(s){ return s.role === "DH" || s.role === "PART_DH"; });
+      if (!dhList.length) {
+        box.style.display = "block";
+        box.innerHTML = '<div style="margin-top:8px; padding:6px 8px; background:#fff5f5; border:1px solid #feb2b2; border-radius:8px; font-size:11px; color:#c53030; font-weight:bold;">※「⚙️ 職種設定」で社員DH・パDHを設定するとここに名前が表示されます</div>';
+        return;
+      }
+      box.style.display = "block";
+      box.innerHTML =
+        '<div style="margin-top:8px; padding:7px 9px; background:#f0fff4; border:1.5px solid #68d391; border-radius:9px;">' +
+          '<div style="font-size:11px; font-weight:bold; color:#22543d; margin-bottom:5px;">👩‍⚕️ 担当DHを選択（予約枠の右側に赤字表示）</div>' +
+          '<div class="preset-grid">' +
+            dhList.map(function(s) {
+              var isAct = (selectedDhStaff === s.name);
+              var st = isAct
+                ? 'background:#e53e3e; color:#fff; border-color:#9b2c2c;'
+                : 'background:#fff; color:#2d3748; border-color:#cbd5e0;';
+              return '<button type="button" class="p-chip" style="' + st + '" onclick="pickDhStaff(\'' + escapeHtml(s.name) + '\')">' + escapeHtml(s.name) + '</button>';
+            }).join("") +
+            '<button type="button" class="p-chip sub" onclick="pickDhStaff(\'\')">指定なし</button>' +
+          '</div>' +
+        '</div>';
+    }
+
+    function pickDhStaff(name) {
+      selectedDhStaff = (selectedDhStaff === name) ? "" : name;
+      renderDhStaffPicker(true);
+    }
+
     function switchCat(cat, btnEl) {
       currentCat = cat;
       if (btnEl) {
@@ -1130,11 +1167,16 @@
       }
 
       var optHolder = (cat === "surg" || cat === "de") ? '<div id="cat-opt-area" style="display:none;"></div>' : '';
+      var dhPickerHolder = (cat === "dh") ? '<div id="dh-staff-picker" style="display:none;"></div>' : '';
       document.getElementById("preset-area").innerHTML = topHtml + '<div class="preset-grid">' + list.map(function(p, idx) {
         var cls = "p-chip" + (p.dh ? " dh" : "") + (p.sub ? " sub" : "");
         var lbl = p.sub ? p.name : (p.name + (p.min ? " (" + p.min + "分)" : ""));
         return '<button type="button" class="' + cls + '" onclick="applyPresetObj(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
-      }).join("") + '</div>' + optHolder;
+      }).join("") + '</div>' + optHolder + dhPickerHolder;
+
+      if (cat === "dh" && selectedDhStaff) {
+        renderDhStaffPicker(true);
+      }
     }
     switchCat("dh", document.querySelector(".tab-btn"));
 
@@ -1160,6 +1202,15 @@
         } else {
           optBox.style.display = "none";
           optBox.innerHTML = "";
+        }
+      }
+
+      if (cat === "dh") {
+        if (p.dh && p.name !== "DH（初回）") {
+          renderDhStaffPicker(true);
+        } else if (p.dh && p.name === "DH（初回）") {
+          selectedDhStaff = "";
+          renderDhStaffPicker(false);
         }
       }
 
@@ -1617,22 +1668,26 @@
 
           cl.list.forEach(function(it) {
             var a = it.appt;
-            var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
+            var rawNote = String(a.note || "");
+            var isCaution = rawNote.indexOf("【要注意】") !== -1;
+            var dhMatch = rawNote.match(/【担当DH:([^】]+)】/);
+            var dhName = dhMatch ? dhMatch[1] : "";
             var isHl = (highlightApptId && a.id === highlightApptId);
             var cardCls = "appt-card " + (a.is_brothers ? "appt-bro" : (isDr ? "appt-dr" : "appt-dh")) + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "") + (isHl ? " appt-highlight" : "");
             var cauTag = isCaution ? "⚠️" : "";
             var broTag = (!isMulti && a.is_brothers) ? "👦👧👦3きょうだい " : "";
             var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
             var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
-            var cleanNote = String(a.note || "").replace(/【要注意】\n?/g, "").trim();
+            var cleanNote = rawNote.replace(/【要注意】\n?/g, "").replace(/【担当DH:[^】]+】\n?/g, "").trim();
             var noteHtml = (!isMulti && cleanNote) ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(cleanNote) + '</div>' : '';
+            var dhBadgeHtml = dhName ? '<span style="color:#e53e3e; font-weight:900; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; border-radius:4px; padding:0 4px;">' + escapeHtml(dhName) + '</span>' : '';
             var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
             var lPx = baseLeft + it.col * subW + 2;
             var wPx = Math.max(20, subW - 4);
             var tPx = it.top + 2;
             var hPx = Math.max(22, it.height - 4);
             html += '<div data-appt-id="' + a.id + '" class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
-              '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span><span>' + a.duration + '分</span></div>' +
+              '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span><span style="display:inline-flex; align-items:center; gap:3px; flex-shrink:0;">' + dhBadgeHtml + '<span>' + a.duration + '分</span></span></div>' +
               '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
               noteHtml + '</div>';
           });
@@ -2043,6 +2098,7 @@
     }
     function openNewModal(timeStr, laneStr) {
       editingId = null; proSel = { pre: "", item: "", act: "", opt: "" };
+      selectedDhStaff = "";
       txStep = 1; firstTxLine = "";
       isImplantMode = false; isDeciduousMode = false;
       updateModeButtons();
@@ -2076,6 +2132,7 @@
       var a = appts.find(function(x){ return x.id === id; });
       if (!a) return;
       editingId = id; proSel = { pre: "", item: "", act: "", opt: "" };
+      selectedDhStaff = "";
       txStep = 1; firstTxLine = "";
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
@@ -2091,8 +2148,10 @@
       (a.note || "").split("\n").forEach(function(ln) {
         if (ln.indexOf("② ") === 0) { var p2 = ln.slice(2).split(" "); document.getElementById("f-chart2").value = p2[0] || ""; document.getElementById("f-name2").value = p2.slice(1).join(" ") || ""; }
         else if (ln.indexOf("③ ") === 0) { var p3 = ln.slice(2).split(" "); document.getElementById("f-chart3").value = p3[0] || ""; document.getElementById("f-name3").value = p3.slice(1).join(" ") || ""; }
+        else if (ln.indexOf("【担当DH:") === 0) { selectedDhStaff = ln.replace("【担当DH:", "").replace("】", "").trim(); }
         else restLines.push(ln);
       });
+      if (currentCat === "dh") renderDhStaffPicker(Boolean(selectedDhStaff));
       document.getElementById("f-note").value = restLines.join("\n");
       var isBro = Boolean(a.is_brothers);
       document.getElementById("f-brothers").checked = isBro;
@@ -2104,6 +2163,7 @@
       if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       document.getElementById("appt-modal").style.display = "flex";
     }
+
 
         // ここから a-34
         async function loadAll() {
@@ -2316,8 +2376,6 @@
     };
 
 
-
-
            // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
@@ -2334,6 +2392,10 @@
         if (await isCautionPatient(chartVal, nameVal)) {
           noteLines.push("【要注意】");
         }
+      }
+
+      if (selectedDhStaff) {
+        noteLines.push("【担当DH:" + selectedDhStaff + "】");
       }
 
       if (isBro) {
