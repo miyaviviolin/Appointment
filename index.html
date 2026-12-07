@@ -2130,6 +2130,21 @@
       var slots = buildTimeSlots(ds).filter(function(s){ return s.zone !== "break"; });
       document.getElementById("f-time").innerHTML = slots.map(function(s){ return '<option value="' + s.time + '">' + s.time + '</option>'; }).join("");
     }
+    function setModalDateHighlight(isRed) {
+      var dEl = document.getElementById("f-date");
+      if (!dEl) return;
+      if (isRed) {
+        dEl.style.color = "#e53e3e";
+        dEl.style.fontWeight = "900";
+        dEl.style.background = "#fff5f5";
+        dEl.style.border = "1.5px solid #feb2b2";
+      } else {
+        dEl.style.color = "";
+        dEl.style.fontWeight = "";
+        dEl.style.background = "";
+        dEl.style.border = "";
+      }
+    }
     function onModalDateChange() {
       var prevTime = document.getElementById("f-time").value;
       var ds = document.getElementById("f-date").value || curDate;
@@ -2143,6 +2158,7 @@
       selectedDhStaffs = [];
       modalCautionFlag = false;
       updateModalCautionBtn();
+      setModalDateHighlight(false);
       txStep = 1; firstTxLine = "";
       isImplantMode = false; isDeciduousMode = false;
       updateModeButtons();
@@ -2170,7 +2186,6 @@
       document.getElementById("appt-modal").style.display = "flex";
       setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
     }
-
 
 
 
@@ -2209,6 +2224,7 @@
       if (typeof syncDateDisplay === "function") syncDateDisplay();
       await loadAll();
       document.getElementById("f-date").value = ds;
+      setModalDateHighlight(true);
       populateTimeOptions(ds);
       document.getElementById("appt-modal").style.display = "flex";
       document.getElementById("status").innerText = "📅 変更先候補日（" + formatDateWithDow(ds) + "）へ移動しました。空き時間・枠を選んで「保存する」を押してください";
@@ -2221,6 +2237,7 @@
       selectedDhStaffs = [];
       modalCautionFlag = (String(a.note || "").indexOf("【要注意】") !== -1);
       updateModalCautionBtn();
+      setModalDateHighlight(false);
       txStep = 1; firstTxLine = "";
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
@@ -2258,7 +2275,6 @@
       if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       document.getElementById("appt-modal").style.display = "flex";
     }
-
 
 
             // ここから a-34
