@@ -2439,12 +2439,23 @@
         is_brothers: isBro,
         note: noteLines.join("\n")
       };
+      var reqOpt = {
+        method: editingId ? "PATCH" : "POST",
+        headers: { "Prefer": "return=representation" },
+        body: JSON.stringify(payload)
+      };
       var res = editingId
-        ? await api("/appointments?id=eq." + editingId, { method: "PATCH", body: JSON.stringify(payload) })
-        : await api("/appointments", { method: "POST", body: JSON.stringify(payload) });
+        ? await api("/appointments?id=eq." + editingId, reqOpt)
+        : await api("/appointments", reqOpt);
       if (!res.ok) return alert("保存エラー: " + await res.text());
-      var savedRows = await res.json();
-      var savedId = (savedRows && savedRows[0]) ? savedRows[0].id : editingId;
+      var savedId = editingId;
+      try {
+        var resTxt = await res.text();
+        if (resTxt) {
+          var savedRows = JSON.parse(resTxt);
+          if (savedRows && savedRows[0] && savedRows[0].id) savedId = savedRows[0].id;
+        }
+      } catch (e) {}
       document.getElementById("appt-modal").style.display = "none";
       if (targetDate !== curDate) {
         selectSearchAppt(targetDate, savedId);
@@ -2452,8 +2463,7 @@
         await loadAll();
       }
     };
-
-          document.getElementById("del-appt-btn").onclick = async function() {
+        document.getElementById("del-appt-btn").onclick = async function() {
       if (!editingId || !confirm("この予約を削除しますか？")) return;
       await api("/appointments?id=eq." + editingId, { method: "DELETE" });
       document.getElementById("appt-modal").style.display = "none";
@@ -2507,7 +2517,7 @@
       }).join("");
     }
 
-    function openVisitorModal(id, defaultTime) {
+      function openVisitorModal(id, defaultTime) {
       editingVisitorId = id || null;
       var slots = buildTimeSlots(curDate);
       document.getElementById("v-time").innerHTML = slots.map(function(s) {
@@ -2576,4 +2586,5 @@
   </script>
 </body>
 </html>
+
 
