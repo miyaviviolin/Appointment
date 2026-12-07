@@ -292,7 +292,10 @@
 <!-- ここから a-10 -->
   <div class="modal" id="appt-modal">
     <div class="modal-body">
-      <h3 id="modal-title" style="margin:0 0 10px; text-align:center; color:#285e61;">予約の登録</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+        <h3 id="modal-title" style="margin:0; color:#285e61; font-size:17px;">予約の登録</h3>
+        <button type="button" id="f-caution-btn" class="btn btn-sm" style="background:#fff; border:1.5px solid #cbd5e0; color:#4a5568; padding:5px 10px;" onclick="toggleModalCaution()">⚠️ 要注意：OFF</button>
+      </div>
       <div class="modal-scroll">
         <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
           <div style="flex:1.2; min-width:135px;">
@@ -327,6 +330,7 @@
             <select id="f-time"></select>
           </div>
         </div>
+
 
         <!-- ここから a-11 -->
         <div class="sec-box">
@@ -564,6 +568,27 @@
     var txStep = 1, firstTxLine = "", isImplantMode = false, isDeciduousMode = false, deArch = "", currentCat = "dh";
     var importRows = [];
     var selectedDhStaffs = [];
+    var modalCautionFlag = false;
+
+    function updateModalCautionBtn() {
+      var btn = document.getElementById("f-caution-btn");
+      if (!btn) return;
+      if (modalCautionFlag) {
+        btn.innerText = "⚠️ 要注意患者：ON";
+        btn.style.background = "#fed7d7";
+        btn.style.borderColor = "#e53e3e";
+        btn.style.color = "#c53030";
+      } else {
+        btn.innerText = "⚠️ 要注意：OFF";
+        btn.style.background = "#fff";
+        btn.style.borderColor = "#cbd5e0";
+        btn.style.color = "#4a5568";
+      }
+    }
+    function toggleModalCaution() {
+      modalCautionFlag = !modalCautionFlag;
+      updateModalCautionBtn();
+    }
 
         // ここから a-15
     var PRESETS = {
@@ -2089,6 +2114,8 @@
     function openNewModal(timeStr, laneStr) {
       editingId = null; proSel = { pre: "", item: "", act: "", opt: "" };
       selectedDhStaffs = [];
+      modalCautionFlag = false;
+      updateModalCautionBtn();
       txStep = 1; firstTxLine = "";
       isImplantMode = false; isDeciduousMode = false;
       updateModeButtons();
@@ -2123,6 +2150,8 @@
       if (!a) return;
       editingId = id; proSel = { pre: "", item: "", act: "", opt: "" };
       selectedDhStaffs = [];
+      modalCautionFlag = (String(a.note || "").indexOf("【要注意】") !== -1);
+      updateModalCautionBtn();
       txStep = 1; firstTxLine = "";
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
@@ -2136,6 +2165,7 @@
       document.getElementById("f-chart3").value = ""; document.getElementById("f-name3").value = "";
       var restLines = [];
       (a.note || "").split("\n").forEach(function(ln) {
+        if (ln.indexOf("【要注意】") === 0) return;
         if (ln.indexOf("② ") === 0) { var p2 = ln.slice(2).split(" "); document.getElementById("f-chart2").value = p2[0] || ""; document.getElementById("f-name2").value = p2.slice(1).join(" ") || ""; }
         else if (ln.indexOf("③ ") === 0) { var p3 = ln.slice(2).split(" "); document.getElementById("f-chart3").value = p3[0] || ""; document.getElementById("f-name3").value = p3.slice(1).join(" ") || ""; }
         else if (ln.indexOf("【担当DH:") === 0) {
@@ -2367,22 +2397,17 @@
       document.getElementById("import-modal").style.display = "flex";
     };
 
-               // ここから a-36
+
+
+                 // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
       var chartVal = document.getElementById("f-chart").value.trim();
       var nameVal = document.getElementById("f-name").value.trim();
 
-      if (editingId) {
-        var oldAppt = appts.find(function(x){ return x.id === editingId; });
-        if (oldAppt && String(oldAppt.note || "").indexOf("【要注意】") !== -1) {
-          noteLines.push("【要注意】");
-        }
-      } else {
-        if (await isCautionPatient(chartVal, nameVal)) {
-          noteLines.push("【要注意】");
-        }
+      if (modalCautionFlag) {
+        noteLines.push("【要注意】");
       }
 
       if (selectedDhStaffs.length > 0) {
@@ -2428,7 +2453,6 @@
       document.getElementById("appt-modal").style.display = "none";
       await loadAll();
     };
-
         document.getElementById("del-appt-btn").onclick = async function() {
       if (!editingId || !confirm("この予約を削除しますか？")) return;
       await api("/appointments?id=eq." + editingId, { method: "DELETE" });
@@ -2455,7 +2479,7 @@
       });
     }
 
-            async function loadFrequentVisitors() {
+    async function loadFrequentVisitors() {
       var area = document.getElementById("vis-frequent-area");
       if (!area) return;
       area.style.display = "none";
@@ -2482,7 +2506,6 @@
         return '<button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset(decodeURIComponent(\'' + encNm + '\'),decodeURIComponent(\'' + encNt + '\'))">📦 ' + safeNm + '</button>';
       }).join("");
     }
-
     function openVisitorModal(id, defaultTime) {
       editingVisitorId = id || null;
       var slots = buildTimeSlots(curDate);
