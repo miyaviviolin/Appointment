@@ -36,11 +36,14 @@
     .btn-orange { background: #dd6b20 !important; color: #fff !important; }
     .btn-danger { background: #feb2b2 !important; color: #742a2a !important; padding: 4px 8px; font-size: 11px; }
     .btn-sm { padding: 4px 7px; font-size: 11px; }
+    .btn-top-action { padding: 10px 14px !important; font-size: 14px !important; border-radius: 11px !important; font-weight: 900 !important; }
     .date-nav-group { position: relative; display: inline-flex; align-items: center; gap: 6px; background: #ffffff; padding: 5px 8px; border-radius: 14px; border: 2px solid #63b3ed; box-shadow: 0 3px 8px rgba(43, 108, 176, 0.14); }
     .btn-nav-day { background: #ebf8ff !important; color: #1a365d !important; border: 1.5px solid #4299e1 !important; padding: 8px 13px !important; font-size: 15px !important; font-weight: 900 !important; border-radius: 10px !important; box-shadow: none !important; }
     .btn-nav-day:hover { background: #bee3f8 !important; }
-    .btn-nav-today { background: #319795 !important; color: #ffffff !important; border: 1.5px solid #285e61 !important; padding: 8px 14px !important; font-size: 15px !important; font-weight: 900 !important; border-radius: 10px !important; box-shadow: none !important; }
-    .btn-nav-today:hover { background: #2c7a7b !important; }
+    .btn-nav-today { background: #ebf8ff !important; color: #e53e3e !important; border: 2px solid #e53e3e !important; padding: 7px 14px !important; font-size: 15px !important; font-weight: 900 !important; border-radius: 10px !important; box-shadow: none !important; }
+    .btn-nav-today:hover { background: #fff5f5 !important; }
+    .btn-week-this { background: #ebf8ff !important; color: #e53e3e !important; border: 1.5px solid #e53e3e !important; padding: 2px 7px !important; font-size: 11px !important; font-weight: 900 !important; border-radius: 7px !important; box-shadow: none !important; }
+    .btn-week-this:hover { background: #fff5f5 !important; }
     .btn-nav-free { background: #dd6b20 !important; color: #ffffff !important; border: 2px solid #c05621 !important; padding: 10px 16px !important; font-size: 16px !important; font-weight: 900 !important; border-radius: 13px !important; box-shadow: 0 3px 8px rgba(221, 107, 32, 0.25) !important; }
     .btn-nav-free:hover { background: #c05621 !important; }
     .date-main-input { width: auto !important; padding: 6px 12px !important; font-weight: 900 !important; font-size: 20px !important; color: #1a365d !important; background: #f7fafc !important; border: 2px solid #3182ce !important; border-radius: 10px !important; box-shadow: inset 0 1px 2px rgba(0,0,0,0.08) !important; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; user-select: none; }
@@ -130,30 +133,31 @@
     .appt-tx { font-weight: bold; margin-top: auto; word-break: break-all; line-height: 1.25; overflow: hidden; }
     .dental-sym { font-family: "MS Gothic", "Hiragino Kaku Gothic ProN", sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 0.5px; }
     .break-vis-chip { display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #553c9a; border: 1px solid #b794f4; border-radius: 6px; padding: 1px 7px; margin-left: 6px; font-size: 11px; font-weight: bold; cursor: pointer; }
-    .top-right-stack { display: flex; flex-direction: column; align-items: stretch; gap: 5px; margin-left: auto; flex: 1; min-width: 280px; max-width: 560px; }
-    .memo-bar { display: flex; align-items: center; gap: 6px; background: #fffbeb; border: 1.5px solid #f6ad55; border-radius: 10px; padding: 4px 10px; box-shadow: 0 1px 3px rgba(237, 137, 54, 0.12); width: 100%; }
-    .memo-bar input { background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-size: 13.5px !important; font-weight: 900; color: #744210; width: 100%; }
+    .memo-bar { display: flex; align-items: center; gap: 6px; background: #fffbeb; border: 1.5px solid #f6ad55; border-radius: 10px; padding: 3px 10px; box-shadow: 0 1px 3px rgba(237, 137, 54, 0.12); flex: 1; min-width: 240px; max-width: 520px; }
+    .memo-bar input { background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-size: 13px !important; font-weight: 900; color: #744210; width: 100%; }
+    .memo-bar input::placeholder { color: #a0aec0 !important; font-weight: normal !important; opacity: 0.85; }
 
     
 /* ここから a-5 */
-    .week-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e0; }
-    .week-dual { display: flex; flex-direction: column; gap: 5px; flex: 1; min-height: 0; }
-    .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; min-height: 0; }
-    .mini-day { background: #fff; border-radius: 8px; border: 1px solid #cbd5e0; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; transition: transform 0.1s; }
+    .week-nav { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e0; }
+    .week-dual { display: flex; flex-direction: column; gap: 4px; flex: 1; min-height: 0; }
+    .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; flex: 1; min-height: 0; }
+    .mini-day { background: #fff; border-radius: 7px; border: 1px solid #cbd5e0; display: flex; flex-direction: column; overflow: hidden; cursor: pointer; transition: transform 0.1s; }
     .mini-day:hover { border-color: #319795; transform: translateY(-1px); }
     .mini-day.active-day { border: 2px solid #2b6cb0; }
-    .mini-head { text-align: center; font-size: 10px; font-weight: bold; padding: 2px 1px; background: #edf2f7; border-bottom: 1px solid #cbd5e0; line-height: 1.15; }
+    .mini-head { text-align: center; font-size: 9.5px; font-weight: bold; padding: 1.5px 1px; background: #edf2f7; border-bottom: 1px solid #cbd5e0; line-height: 1.1; }
     .mini-head.sat { background: #ebf8ff; color: #2b6cb0; }
-    .mini-body { flex: 1; display: flex; flex-direction: column; padding: 2px; gap: 1px; }
+    .mini-body { flex: 1; display: flex; flex-direction: column; padding: 1.5px; gap: 1px; }
     .hm-cell { flex: 1; border-radius: 2px; }
     .hm-0 { background: #f7fafc; }
     .hm-1 { background: #bee3f8; }
     .hm-2 { background: #63b3ed; }
     .hm-3 { background: #2b6cb0; }
     .hm-4 { background: #1a365d; }
-    .hm-break { height: 3px; background: #cbd5e0; margin: 1px 0; }
+    .hm-break { height: 2px; background: #cbd5e0; margin: 1px 0; }
     .closed-banner { text-align: center; padding: 40px 20px; font-size: 18px; font-weight: bold; color: #718096; }
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 5px; flex-shrink: 0; }
+
 
     
 /* ここから a-6 */
@@ -238,17 +242,11 @@
         <span id="total-pt-badge" style="font-weight:900; font-size:14px; padding:8px 11px; border-radius:11px; background:#ebf8ff; color:#1a365d; border:1.5px solid #90cdf4; white-space:nowrap;">👥 計0名</span>
         <button type="button" class="btn btn-nav-free" id="open-free-btn" style="min-width:136px; white-space:nowrap;">⚡ 空き枠検索</button>
       </div>
-      <div class="top-right-stack">
-        <div class="memo-bar" title="本日の申し送り・集荷・休診スタッフメモ">
-          <span style="font-size:13px;">📌</span>
-          <input type="text" id="day-memo-input" lang="ja" class="ime-ja" placeholder="本日の申し送り（例：妊婦検診郵送など）" onchange="saveDayMemo()">
-        </div>
-        <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap; justify-content:flex-end;">
-          <button type="button" class="btn btn-blue" id="open-search-btn">🔍 患者検索</button>
-          <button type="button" class="btn btn-sm" style="background:#e9d8fd; color:#44337a;" id="open-import-btn">📥 一括取込</button>
-          <button type="button" class="btn btn-sm" id="open-role-btn">⚙️ 職種設定</button>
-          <button type="button" class="btn btn-primary" id="new-appt-btn">＋ 新規予約</button>
-        </div>
+      <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-left:auto;">
+        <button type="button" class="btn btn-blue btn-top-action" id="open-search-btn">🔍 患者検索</button>
+        <button type="button" class="btn btn-primary btn-top-action" id="new-appt-btn">＋ 新規予約</button>
+        <button type="button" class="btn btn-top-action" style="background:#e9d8fd; color:#44337a;" id="open-import-btn">📥 一括取込</button>
+        <button type="button" class="btn btn-top-action" id="open-role-btn">⚙️ 職種設定</button>
       </div>
     </div>
 
@@ -268,6 +266,10 @@
         <button type="button" class="btn btn-sm" id="reset-auto-btn" style="display:none; background:#edf2f7;" onclick="resetAutoSlots()">自動に戻す</button>
         <span id="leave-info-badge"></span>
       </div>
+      <div class="memo-bar" title="本日の申し送り・集荷・休診スタッフメモ">
+        <span style="font-size:13px;">📌</span>
+        <input type="text" id="day-memo-input" lang="ja" class="ime-ja" placeholder="本日の申し送り（例：妊婦検診郵送など）" onchange="saveDayMemo()">
+      </div>
     </div>
 
 
@@ -284,7 +286,10 @@
       <div class="right-pane">
         <div class="week-nav">
           <button type="button" class="btn btn-sm" id="week-prev-btn" onclick="shiftWeek(-1)">◀</button>
-          <strong id="week-title" style="font-size:12px; color:#285e61;">予約密度（2週間分）</strong>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <strong id="week-title" style="font-size:12px; color:#285e61;">週間表示</strong>
+            <button type="button" class="btn btn-week-this" onclick="resetWeekToThis()">今週</button>
+          </div>
           <button type="button" class="btn btn-sm" id="week-next-btn" onclick="shiftWeek(1)">▶</button>
         </div>
         <div class="week-dual" id="week-grid"></div>
@@ -299,6 +304,7 @@
     </div>
     <div class="ver-foot">Ver.2.3.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
+
 
 
 <!-- ここから a-10 -->
@@ -1711,7 +1717,7 @@
          // ここから a-27
     function getOpenDaysList(startDs, count) {
       var list = [], dStr = startDs, guard = 0;
-      while (list.length < count && guard < 90) {
+      while (list.length < count && guard < 120) {
         if (!isClosed(dStr)) list.push(dStr);
         dStr = addDaysStr(dStr, 1);
         guard++;
@@ -1719,12 +1725,13 @@
       return list;
     }
 
-    async function buildDualWeekHeatmapHtml(offsetWeeks, clickFnName) {
+    async function buildDualWeekHeatmapHtml(offsetWeeks, clickFnName, numWeeks) {
+      var weeks = numWeeks || 2;
       var today = getTodayStr();
       var baseStart = addDaysStr(today, offsetWeeks * 7);
       if (baseStart < today) baseStart = today;
 
-      var days = getOpenDaysList(baseStart, 10);
+      var days = getOpenDaysList(baseStart, weeks * 5);
       if (!days.length) return "";
       var dMin = days[0], dMax = days[days.length - 1];
       var r1 = await api("/appointments?date=gte." + dMin + "&date=lte." + dMax);
@@ -1780,16 +1787,22 @@
         }).join("") + '</div>';
       }
 
-      return makeRowHtml(days.slice(0, 5)) + makeRowHtml(days.slice(5, 10));
+      var rowsOut = "";
+      for (var w = 0; w < weeks; w++) {
+        var sliceDays = days.slice(w * 5, (w + 1) * 5);
+        if (sliceDays.length) rowsOut += makeRowHtml(sliceDays);
+      }
+      return rowsOut;
     }
 
     async function renderWeekHeatmap() {
       if (weekOffset < 0) weekOffset = 0;
       document.getElementById("week-prev-btn").disabled = (weekOffset <= 0);
-      document.getElementById("week-title").innerText = (weekOffset === 0 ? "今週〜（2週間分）" : (weekOffset + "週先〜（2週間分）"));
-      document.getElementById("week-grid").innerHTML = await buildDualWeekHeatmapHtml(weekOffset, "jumpToDate");
+      document.getElementById("week-title").innerText = "週間表示";
+      document.getElementById("week-grid").innerHTML = await buildDualWeekHeatmapHtml(weekOffset, "jumpToDate", 3);
     }
     function shiftWeek(diff) { weekOffset = Math.max(0, weekOffset + diff); renderWeekHeatmap(); }
+    function resetWeekToThis() { weekOffset = 0; renderWeekHeatmap(); }
     function jumpToDate(ds) {
       curDate = ds;
       var cEl = document.getElementById("cur-date");
@@ -1797,6 +1810,7 @@
       if (typeof syncDateDisplay === "function") syncDateDisplay();
       loadAll();
     }
+
 
 
         // ここから a-28
