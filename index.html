@@ -94,14 +94,13 @@
     tr.line-00 td { border-top: 2px solid #94a3b8 !important; }
     tr.line-30 td { border-top: 1px solid #cbd5e0 !important; }
     tr.line-15 td { border-top: 1px dashed #e2e8f0 !important; }
-    tr.line-zone-sep td { border-top: 2.5px solid #64748b !important; }
-    table.board th:nth-child(4), table.board td.dr-dh-sep { border-right: 2.5px solid #64748b !important; }
+    tr.line-zone-sep td { border-top: 2px solid #718096 !important; }
     td.slot-cell { cursor: pointer; transition: background 0.1s; }
     td.slot-cell:hover, td.slot-cell.drag-over { background: #c6f6d5 !important; outline: 2px dashed #319795; }
     td.slot-off { background: #edf2f7 !important; color: #a0aec0; text-align: center; vertical-align: middle; cursor: not-allowed; font-size: 10px; }
     tr.zone-early td { background-color: #fffaf0; }
     tr.zone-lunch td { background-color: #f0fff4; }
-    tr.zone-break td { background: #e2e8f0 !important; height: 26px; font-weight: bold; color: #4a5568; font-size: 11px; vertical-align: middle; border-top: 2.5px solid #64748b !important; }
+    tr.zone-break td { background: #e2e8f0 !important; height: 26px; font-weight: bold; color: #4a5568; font-size: 11px; vertical-align: middle; border-top: 2px solid #718096 !important; }
     tr.zone-break-sub td { background: #e2e8f0 !important; height: 22px; color: #718096; font-size: 10px; vertical-align: middle; border-top: 1px dashed #cbd5e0 !important; }
     .sq-row { display: flex; gap: 2px; align-items: stretch; }
     .sq-row .appt-sq { flex: 1; min-width: 0; margin-bottom: 0; }
@@ -135,6 +134,7 @@
     .memo-bar { display: flex; align-items: center; gap: 6px; background: #fffbeb; border: 1.5px solid #f6ad55; border-radius: 10px; padding: 4px 10px; box-shadow: 0 1px 3px rgba(237, 137, 54, 0.12); width: 100%; }
     .memo-bar input { background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-size: 13.5px !important; font-weight: 900; color: #744210; width: 100%; }
 
+    
 /* ここから a-5 */
     .week-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e0; }
     .week-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; flex: 1; min-height: 0; }
@@ -1497,7 +1497,6 @@
 
 
           // ここから a-26
-          var sepCls = (lane === "DR3") ? " dr-dh-sep" : "";
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
@@ -1505,7 +1504,7 @@
                 var pmVisChips = pmBreakVis.map(function(v) {
                   return '<span class="break-vis-chip" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' + escapeHtml(v.patient_name) + (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') + '</span>';
                 }).join("");
-                return '<td colspan="3" rowspan="2" class="dr-dh-sep" style="background:#e2e8f0; color:#4a5568; font-size:11px; font-weight:bold; text-align:left; padding-left:10px; vertical-align:middle; cursor:pointer; border-top:2px solid #94a3b8;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'14:30\')">昼休憩（14:30〜15:00）' + pmVisChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td>';
+                return '<td colspan="3" rowspan="2" style="background:#e2e8f0; color:#4a5568; font-size:11px; font-weight:bold; text-align:left; padding-left:10px; vertical-align:middle; cursor:pointer; border-top:2px solid #94a3b8;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'14:30\')">昼休憩（14:30〜15:00）' + pmVisChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td>';
               }
               return "";
             }
@@ -1524,9 +1523,9 @@
               }
               return '<td class="slot-off" style="cursor:pointer;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')">昼パート帯（＋訪問客）</td>';
             }
-            return '<td class="slot-off' + sepCls + '" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + '>' + (sl.zone === "early" ? "診療前" : (sl.zone === "lunch" && isDr ? "昼パート帯" : "休止枠")) + '</td>';
+            return '<td class="slot-off" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + '>' + (sl.zone === "early" ? "診療前" : (sl.zone === "lunch" && isDr ? "昼パート帯" : "休止枠")) + '</td>';
           }
-          return '<td class="slot-cell' + sepCls + '" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')"></td>';
+          return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')"></td>';
         }).join("");
         var hrNum = Number(sl.time.slice(0, 2));
         var mmStr = sl.time.slice(3, 5);
@@ -1561,6 +1560,7 @@
       var scrLeft = wrap.scrollLeft;
       ov.style.width = tbl.offsetWidth + "px";
       ov.style.height = tbl.offsetHeight + "px";
+
 
  // ここから a-26-1
       
