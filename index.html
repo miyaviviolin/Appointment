@@ -312,7 +312,11 @@
         </div>
 
         <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-          <div style="flex:1; min-width:120px;">
+          <div style="flex:1.2; min-width:135px;">
+            <label class="sec-lbl">予約日</label>
+            <input type="date" id="f-date" onchange="onModalDateChange()">
+          </div>
+          <div style="flex:1; min-width:115px;">
             <label class="sec-lbl">担当枠（レーン）</label>
             <select id="f-lane">
               <option value="DR1">Dr 1</option>
@@ -325,11 +329,12 @@
               <option value="PRIORITY">🚨 最優先枠</option>
             </select>
           </div>
-          <div style="flex:1; min-width:110px;">
+          <div style="flex:0.9; min-width:100px;">
             <label class="sec-lbl">開始時間</label>
             <select id="f-time"></select>
           </div>
         </div>
+
 
 
         <!-- ここから a-11 -->
@@ -1311,7 +1316,7 @@
     }
 
     // ここから a-24
-    var draggingApptId = null, touchDrag = null, pressTimer = null, longPressedId = null;
+    var draggingApptId = null;
 
     function onDragStartAppt(ev, id) {
       draggingApptId = id;
@@ -1349,63 +1354,15 @@
       if (id) await moveApptToSlot(id, baseTime, newLane);
     }
 
-    function clearCardPress() {
-      if (pressTimer) { clearTimeout(pressTimer); pressTimer = null; }
-    }
-    function cleanupTouchDrag() {
-      if (touchDrag && touchDrag.ghost && touchDrag.ghost.parentNode) touchDrag.ghost.parentNode.removeChild(touchDrag.ghost);
-      document.body.classList.remove("is-dragging");
-      document.querySelectorAll(".drag-over").forEach(function(el){ el.classList.remove("drag-over"); });
-      touchDrag = null;
-    }
-    function startCardPress(ev, id) {
-      if (ev.pointerType === "mouse") return;
-      clearCardPress(); cleanupTouchDrag();
-      var card = ev.currentTarget, rect = card.getBoundingClientRect();
-      touchDrag = { id: id, card: card, sx: ev.clientX, sy: ev.clientY, ox: ev.clientX - rect.left, oy: ev.clientY - rect.top, w: rect.width, h: rect.height, active: false, ghost: null };
-      pressTimer = setTimeout(function() {
-        if (!touchDrag) return;
-        touchDrag.active = true;
-        document.body.classList.add("is-dragging");
-        var g = touchDrag.card.cloneNode(true);
-        g.className += " touch-drag-ghost";
-        g.style.width = touchDrag.w + "px"; g.style.height = touchDrag.h + "px";
-        g.style.left = rect.left + "px"; g.style.top = rect.top + "px";
-        document.body.appendChild(g);
-        touchDrag.ghost = g;
-      }, 350);
-    }
-    document.addEventListener("pointermove", function(ev) {
-      if (!touchDrag) return;
-      if (!touchDrag.active) {
-        if (Math.hypot(ev.clientX - touchDrag.sx, ev.clientY - touchDrag.sy) > 10) { clearCardPress(); cleanupTouchDrag(); }
-        return;
-      }
-      touchDrag.ghost.style.left = (ev.clientX - touchDrag.ox) + "px";
-      touchDrag.ghost.style.top = (ev.clientY - touchDrag.oy) + "px";
-      document.querySelectorAll(".drag-over").forEach(function(el){ el.classList.remove("drag-over"); });
-      var el = document.elementFromPoint(ev.clientX, ev.clientY);
-      var td = el ? el.closest("td.slot-cell") : null;
-      if (td) td.classList.add("drag-over");
-    }, { passive: true });
-    document.addEventListener("pointerup", async function(ev) {
-      clearCardPress();
-      if (!touchDrag) return;
-      var st = touchDrag; cleanupTouchDrag();
-      if (!st.active) return;
-      longPressedId = st.id;
-      setTimeout(function(){ if (longPressedId === st.id) longPressedId = null; }, 350);
-      var el = document.elementFromPoint(ev.clientX, ev.clientY);
-      var td = el ? el.closest("td.slot-cell") : null;
-      if (td) await moveApptToSlot(st.id, td.getAttribute("data-time"), td.getAttribute("data-lane"));
-    });
-    document.addEventListener("pointercancel", function() { clearCardPress(); cleanupTouchDrag(); });
+    function startCardPress(ev, id) {}
+    function clearCardPress() {}
     function handleCardClick(ev, id) {
       ev.stopPropagation();
-      if (longPressedId === id) { longPressedId = null; return; }
       openEditModal(id);
     }
-    async function isCautionPatient(chartNo, ptName) {
+
+
+      async function isCautionPatient(chartNo, ptName) {
       return false;
     }
 
@@ -2107,9 +2064,18 @@
     function escapeHtml(s) {
       return String(s || "").replace(/[&<>"']/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]; });
     }
-    function populateTimeOptions() {
-      var slots = buildTimeSlots(curDate).filter(function(s){ return s.zone !== "break"; });
+    function populateTimeOptions(targetDs) {
+      var ds = targetDs || document.getElementById("f-date").value || curDate;
+      var slots = buildTimeSlots(ds).filter(function(s){ return s.zone !== "break"; });
       document.getElementById("f-time").innerHTML = slots.map(function(s){ return '<option value="' + s.time + '">' + s.time + '</option>'; }).join("");
+    }
+    function onModalDateChange() {
+      var prevTime = document.getElementById("f-time").value;
+      var ds = document.getElementById("f-date").value || curDate;
+      populateTimeOptions(ds);
+      if (prevTime && Array.from(document.getElementById("f-time").options).some(function(o){ return o.value === prevTime; })) {
+        document.getElementById("f-time").value = prevTime;
+      }
     }
     function openNewModal(timeStr, laneStr) {
       editingId = null; proSel = { pre: "", item: "", act: "", opt: "" };
@@ -2125,7 +2091,8 @@
       document.getElementById("add-second-tx-btn").style.display = "none";
       document.getElementById("modal-title").innerText = "新規予約の登録（" + formatDateWithDow(curDate) + "）";
       document.getElementById("del-appt-btn").style.display = "none";
-      populateTimeOptions();
+      document.getElementById("f-date").value = curDate;
+      populateTimeOptions(curDate);
       document.getElementById("f-chart").value = ""; document.getElementById("f-name").value = "";
       document.getElementById("f-chart2").value = ""; document.getElementById("f-name2").value = "";
       document.getElementById("f-chart3").value = ""; document.getElementById("f-name3").value = "";
@@ -2156,7 +2123,9 @@
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
       document.getElementById("del-appt-btn").style.display = "inline-block";
-      populateTimeOptions();
+      var targetDs = a.date || curDate;
+      document.getElementById("f-date").value = targetDs;
+      populateTimeOptions(targetDs);
       document.getElementById("f-chart").value = a.chart_no || ""; document.getElementById("f-name").value = a.patient_name || "";
       document.getElementById("f-lane").value = a.lane || "DR1"; document.getElementById("f-time").value = a.start_time || "09:00";
       document.getElementById("f-treatment").value = a.treatment || "";
@@ -2399,12 +2368,14 @@
 
 
 
-                 // ここから a-36
+               // ここから a-36
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
       var chartVal = document.getElementById("f-chart").value.trim();
       var nameVal = document.getElementById("f-name").value.trim();
+      var targetDate = document.getElementById("f-date").value || curDate;
+      var targetTime = document.getElementById("f-time").value;
 
       if (modalCautionFlag) {
         noteLines.push("【要注意】");
@@ -2425,18 +2396,40 @@
 
       var txText = document.getElementById("f-treatment").value.trim();
       var saveLane = document.getElementById("f-lane").value;
+
+      var checkList = appts;
+      if (targetDate !== curDate) {
+        var rChk = await api("/appointments?date=eq." + targetDate);
+        checkList = rChk.ok ? await rChk.json() : [];
+      }
+
       if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
-        var st = document.getElementById("f-time").value;
         var freeDh = ["DH1", "DH2", "DH3"].find(function(ln) {
-          return !appts.some(function(x){ return x.id !== editingId && x.lane === ln && x.start_time === st; });
+          return !checkList.some(function(x){ return x.id !== editingId && x.lane === ln && x.start_time === targetTime; });
         });
         saveLane = freeDh || "DH1";
       }
 
+      if (saveLane !== "SQUEEZE" && saveLane !== "PRIORITY" && saveLane !== "VISITOR") {
+        var newStart = timeToMin(targetTime);
+        var newEnd = newStart + Number(selectedDuration || 30);
+        var overlaps = checkList.filter(function(x) {
+          if (x.id === editingId || x.lane !== saveLane) return false;
+          var xStart = timeToMin(x.start_time);
+          var xEnd = xStart + Number(x.duration || 30);
+          return (newStart < xEnd) && (newEnd > xStart);
+        });
+        if (overlaps.length > 0) {
+          var ovInfo = overlaps.map(function(o){ return "・" + o.start_time + "〜 " + o.patient_name + "（" + o.treatment + "）"; }).join("\n");
+          var ok = confirm("⚠️ 同じ時間帯・枠（" + saveLane + "）にすでに他の予約が入っています。\n\n" + ovInfo + "\n\n強制入力しますか？\n（「OK」＝はい・強制登録してその日に移動 ／ 「キャンセル」＝戻る）");
+          if (!ok) return;
+        }
+      }
+
       var finalPart = (txStep === 2) ? "" : formatTeethLabel();
       var payload = {
-        date: curDate,
-        start_time: document.getElementById("f-time").value,
+        date: targetDate,
+        start_time: targetTime,
         duration: selectedDuration,
         lane: saveLane,
         chart_no: chartVal,
@@ -2450,10 +2443,17 @@
         ? await api("/appointments?id=eq." + editingId, { method: "PATCH", body: JSON.stringify(payload) })
         : await api("/appointments", { method: "POST", body: JSON.stringify(payload) });
       if (!res.ok) return alert("保存エラー: " + await res.text());
+      var savedRows = await res.json();
+      var savedId = (savedRows && savedRows[0]) ? savedRows[0].id : editingId;
       document.getElementById("appt-modal").style.display = "none";
-      await loadAll();
+      if (targetDate !== curDate) {
+        selectSearchAppt(targetDate, savedId);
+      } else {
+        await loadAll();
+      }
     };
-        document.getElementById("del-appt-btn").onclick = async function() {
+
+          document.getElementById("del-appt-btn").onclick = async function() {
       if (!editingId || !confirm("この予約を削除しますか？")) return;
       await api("/appointments?id=eq." + editingId, { method: "DELETE" });
       document.getElementById("appt-modal").style.display = "none";
@@ -2506,6 +2506,7 @@
         return '<button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset(decodeURIComponent(\'' + encNm + '\'),decodeURIComponent(\'' + encNt + '\'))">📦 ' + safeNm + '</button>';
       }).join("");
     }
+
     function openVisitorModal(id, defaultTime) {
       editingVisitorId = id || null;
       var slots = buildTimeSlots(curDate);
@@ -2575,3 +2576,4 @@
   </script>
 </body>
 </html>
+
