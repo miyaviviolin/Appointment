@@ -272,6 +272,10 @@
 
 
     <!-- ここから a-9 -->
+    <div id="next-appt-banner" style="display:none; align-items:center; justify-content:center; gap:10px; background:#fffaf0; border:2px solid #dd6b20; color:#7b341e; padding:5px 12px; border-radius:10px; font-size:13px; font-weight:bold; margin-bottom:5px; flex-shrink:0;">
+      <span id="next-appt-banner-text"></span>
+      <button type="button" class="btn btn-sm" style="background:#fed7d7; color:#742a2a; padding:2px 8px;" onclick="clearNextApptDraft()">✕ 解除</button>
+    </div>
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
     <div class="main-split">
       <div class="left-pane">
@@ -300,10 +304,11 @@
 <!-- ここから a-10 -->
   <div class="modal" id="appt-modal">
     <div class="modal-body">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <h3 id="modal-title" style="margin:0; color:#285e61; font-size:17px;">予約の登録</h3>
-          <button type="button" id="f-reschedule-btn" class="btn btn-orange btn-sm" style="display:none; padding:5px 11px; font-size:12px; font-weight:900; box-shadow:0 2px 6px rgba(221,107,32,0.35);" onclick="openRescheduleDensityModal()">📅 日時変更（空き枠検索）</button>
+          <button type="button" id="f-next-appt-btn" class="btn btn-primary btn-sm" style="display:none; padding:5px 10px; font-size:12px; font-weight:900; box-shadow:0 2px 6px rgba(49,151,149,0.35);" onclick="startNextApptFromCurrent()">➕ 次回予約へ</button>
+          <button type="button" id="f-reschedule-btn" class="btn btn-orange btn-sm" style="display:none; padding:5px 10px; font-size:12px; font-weight:900; box-shadow:0 2px 6px rgba(221,107,32,0.35);" onclick="openRescheduleDensityModal()">📅 日時変更（空き枠検索）</button>
         </div>
         <button type="button" id="f-caution-btn" class="btn btn-sm" style="background:#fff; border:1.5px solid #cbd5e0; color:#4a5568; padding:5px 10px;" onclick="toggleModalCaution()">⚠️ 要注意：OFF</button>
       </div>
@@ -345,7 +350,6 @@
             <select id="f-time"></select>
           </div>
         </div>
-
 
 
 
@@ -2123,6 +2127,25 @@
     }
 
         // ここから a-32
+    var nextApptDraft = null;
+
+    function updateNextApptBanner() {
+      var bar = document.getElementById("next-appt-banner");
+      var txt = document.getElementById("next-appt-banner-text");
+      if (!bar || !txt) return;
+      if (nextApptDraft) {
+        txt.innerText = "📋 次回予約待機中：" + nextApptDraft.chart_no + " " + nextApptDraft.patient_name + " 様（希望の空き枠をクリックするとID・氏名が自動入力されます）";
+        bar.style.display = "flex";
+      } else {
+        bar.style.display = "none";
+      }
+    }
+
+    function clearNextApptDraft() {
+      nextApptDraft = null;
+      updateNextApptBanner();
+    }
+
     function escapeHtml(s) {
       return String(s || "").replace(/[&<>"']/g, function(m){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]; });
     }
@@ -2156,8 +2179,9 @@
     }
     function openNewModal(timeStr, laneStr) {
       editingId = null; proSel = { pre: "", item: "", act: "", opt: "" };
-      selectedDhStaffs = [];
-      modalCautionFlag = false;
+      var draft = nextApptDraft;
+      selectedDhStaffs = draft ? (draft.dh_staffs || []).slice() : [];
+      modalCautionFlag = draft ? Boolean(draft.caution) : false;
       updateModalCautionBtn();
       setModalDateHighlight(false);
       txStep = 1; firstTxLine = "";
@@ -2167,31 +2191,59 @@
       if (currentCat !== "pro") switchCat(currentCat, null);
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("add-second-tx-btn").style.display = "none";
-      document.getElementById("modal-title").innerText = "新規予約の登録（" + formatDateWithDow(curDate) + "）";
+      document.getElementById("modal-title").innerText = (draft ? "次回予約の登録（" : "新規予約の登録（") + formatDateWithDow(curDate) + "）";
+      document.getElementById("f-next-appt-btn").style.display = "none";
       document.getElementById("f-reschedule-btn").style.display = "none";
       document.getElementById("del-appt-btn").style.display = "none";
       document.getElementById("f-date").value = curDate;
       populateTimeOptions(curDate);
-      document.getElementById("f-chart").value = ""; document.getElementById("f-name").value = "";
-      document.getElementById("f-chart2").value = ""; document.getElementById("f-name2").value = "";
-      document.getElementById("f-chart3").value = ""; document.getElementById("f-name3").value = "";
+      document.getElementById("f-chart").value = draft ? (draft.chart_no || "") : "";
+      document.getElementById("f-name").value = draft ? (draft.patient_name || "") : "";
+      document.getElementById("f-chart2").value = draft ? (draft.chart2 || "") : "";
+      document.getElementById("f-name2").value = draft ? (draft.name2 || "") : "";
+      document.getElementById("f-chart3").value = draft ? (draft.chart3 || "") : "";
+      document.getElementById("f-name3").value = draft ? (draft.name3 || "") : "";
       document.getElementById("f-treatment").value = ""; document.getElementById("f-note").value = "";
-      document.getElementById("f-brothers").checked = false;
-      document.getElementById("brothers-box").style.display = "none";
+      var isBro = draft ? Boolean(draft.is_brothers) : false;
+      document.getElementById("f-brothers").checked = isBro;
+      document.getElementById("brothers-box").style.display = isBro ? "block" : "none";
       document.getElementById("f-squeeze-chk").checked = (laneStr === "SQUEEZE");
       document.getElementById("f-lane").value = laneStr || "DR1";
       if (timeStr) document.getElementById("f-time").value = timeStr;
-      clearTeeth(); setDuration(laneStr === "SQUEEZE" ? 15 : 30); checkFormReady();
+      clearTeeth(); setDuration(isBro ? 60 : (laneStr === "SQUEEZE" ? 15 : 30)); checkFormReady();
       var activeTab = document.querySelector(".tab-btn.active");
       if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       document.getElementById("appt-modal").style.display = "flex";
-      setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
+      if (!draft) {
+        setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
+      }
     }
+
+
 
 
 
     // ここから a-33
     var reschedWeekOffset = 0;
+
+    function startNextApptFromCurrent() {
+      var chart = document.getElementById("f-chart").value.trim();
+      var name = document.getElementById("f-name").value.trim();
+      if (!chart && !name) return;
+      nextApptDraft = {
+        chart_no: chart,
+        patient_name: name,
+        caution: modalCautionFlag,
+        dh_staffs: selectedDhStaffs.slice(),
+        is_brothers: document.getElementById("f-brothers").checked,
+        chart2: document.getElementById("f-chart2").value.trim(),
+        name2: document.getElementById("f-name2").value.trim(),
+        chart3: document.getElementById("f-chart3").value.trim(),
+        name3: document.getElementById("f-name3").value.trim()
+      };
+      updateNextApptBanner();
+      document.getElementById("appt-modal").style.display = "none";
+    }
 
     async function renderReschedDensityHeatmap() {
       if (reschedWeekOffset < 0) reschedWeekOffset = 0;
@@ -2242,6 +2294,7 @@
       txStep = 1; firstTxLine = "";
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
+      document.getElementById("f-next-appt-btn").style.display = "inline-block";
       document.getElementById("f-reschedule-btn").style.display = "inline-block";
       document.getElementById("del-appt-btn").style.display = "inline-block";
       var targetDs = a.date || curDate;
@@ -2276,6 +2329,7 @@
       if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       document.getElementById("appt-modal").style.display = "flex";
     }
+
 
 
             // ここから a-34
@@ -2566,6 +2620,9 @@
           if (savedRows && savedRows[0] && savedRows[0].id) savedId = savedRows[0].id;
         }
       } catch (e) {}
+      if (!editingId && nextApptDraft) {
+        clearNextApptDraft();
+      }
       document.getElementById("appt-modal").style.display = "none";
       if (targetDate !== curDate) {
         selectSearchAppt(targetDate, savedId);
