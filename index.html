@@ -304,13 +304,13 @@
 <!-- ここから a-10 -->
   <div class="modal" id="appt-modal">
     <div class="modal-body">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:10px; flex-wrap:wrap;">
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-          <h3 id="modal-title" style="margin:0; color:#285e61; font-size:17px;">予約の登録</h3>
-          <button type="button" id="f-next-appt-btn" class="btn btn-primary btn-sm" style="display:none; padding:5px 10px; font-size:12px; font-weight:900; box-shadow:0 2px 6px rgba(49,151,149,0.35);" onclick="startNextApptFromCurrent()">➕ 次回予約へ</button>
-          <button type="button" id="f-reschedule-btn" class="btn btn-orange btn-sm" style="display:none; padding:5px 10px; font-size:12px; font-weight:900; box-shadow:0 2px 6px rgba(221,107,32,0.35);" onclick="openRescheduleDensityModal()">📅 日時変更（空き枠検索）</button>
-        </div>
-        <button type="button" id="f-caution-btn" class="btn btn-sm" style="background:#fff; border:1.5px solid #cbd5e0; color:#4a5568; padding:5px 10px;" onclick="toggleModalCaution()">⚠️ 要注意：OFF</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:6px;">
+        <h3 id="modal-title" style="margin:0; color:#285e61; font-size:17px;">予約の登録</h3>
+        <button type="button" id="f-caution-btn" class="btn btn-sm" style="background:#fff; border:1.5px solid #cbd5e0; color:#4a5568; padding:4px 9px;" onclick="toggleModalCaution()">⚠️ 要注意：OFF</button>
+      </div>
+      <div id="modal-edit-actions" style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap;">
+        <button type="button" id="f-next-appt-btn" class="btn btn-primary btn-sm" style="display:none; color:#ffffff !important; padding:5px 11px; font-size:12px; font-weight:900; box-shadow:0 2px 6px rgba(49,151,149,0.35);" onclick="startNextApptFromCurrent()">＋ 次回予約へ</button>
+        <button type="button" id="f-reschedule-btn" class="btn btn-orange btn-sm" style="display:none; padding:5px 11px; font-size:12px; font-weight:900; box-shadow:0 2px 6px rgba(221,107,32,0.35);" onclick="openRescheduleDensityModal()">📅 日時変更（空き枠検索）</button>
       </div>
       <div class="modal-scroll">
         <div style="display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
