@@ -304,7 +304,7 @@
         </div>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.4.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.4.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
 
 
@@ -2116,13 +2116,25 @@
           });
         }
       }
+      var isTargetSat = (getDow(curDate) === 6);
       importRows = parsed.map(function(r) {
         var c = String(r.chart || "").trim();
         var matched = (c && nameMap[c]) ? nameMap[c] : "";
+        var rawTime = String(r.time || "09:00").trim();
+        var laneVal = String(r.lane || "DR1").trim();
+        var satFixed = false;
+        if (isTargetSat && laneVal !== "VISITOR" && /^\d{1,2}:\d{2}$/.test(rawTime)) {
+          var tm = timeToMin(rawTime);
+          if (tm >= 12 * 60 + 30 && tm < 14 * 60 + 30) {
+            rawTime = "14:30";
+            satFixed = true;
+          }
+        }
         return {
           checked: true,
-          time: String(r.time || "09:00").trim(),
-          lane: String(r.lane || "DR1").trim(),
+          time: rawTime,
+          satTimeFixed: satFixed,
+          lane: laneVal,
           chart: c || "NEW1",
           name: matched || String(r.name || "").trim(),
           autoFixed: Boolean(matched && matched !== String(r.name || "").trim()),
@@ -2135,13 +2147,16 @@
       renderImportTable();
       execBtn.disabled = false;
     }
-
-        function renderImportTable() {
+    function renderImportTable() {
       var area = document.getElementById("import-preview-area");
       var activeCnt = importRows.filter(function(r){ return r.checked; }).length;
+      var satFixedCnt = importRows.filter(function(r){ return r.satTimeFixed; }).length;
       document.getElementById("exec-import-btn").innerText = "選択中の " + activeCnt + "件 を一括登録する";
       document.getElementById("exec-import-btn").disabled = (activeCnt === 0);
-      area.innerHTML = '<div style="font-size:13px; font-weight:bold; color:#285e61; margin-bottom:6px;">' +
+      var warnHtml = satFixedCnt > 0
+        ? '<div style="background:#fffaf0; border:1.5px solid #dd6b20; color:#9c4221; padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:bold; margin-bottom:6px;">⚠️ 土曜昼休み帯（12:30〜14:29）が指定されていた ' + satFixedCnt + '件 を「14:30」へ自動補正しました（オレンジ色の時間欄・必要に応じて調整してください）</div>'
+        : '';
+      area.innerHTML = warnHtml + '<div style="font-size:13px; font-weight:bold; color:#285e61; margin-bottom:6px;">' +
         '▼ プレビュー確認（緑背景はDBから漢字を自動補正済・直接書き換えやチェック解除も可）</div>' +
         '<div style="overflow-x:auto; background:#fff; border-radius:10px; border:1.5px solid #cbd5e0;">' +
         '<table style="width:100%; border-collapse:collapse; font-size:14px;">' +
@@ -2150,12 +2165,15 @@
         '</tr></thead><tbody>' +
         importRows.map(function(r, idx) {
           var baseInp = 'padding:6px 5px; font-size:14.5px; font-weight:bold; color:#1a365d; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc;';
+          var timeStyle = r.satTimeFixed
+            ? ' style="' + baseInp + ' width:62px; text-align:center; color:#9c4221; background:#feebc8; border-color:#dd6b20;"'
+            : ' style="' + baseInp + ' width:62px; text-align:center;"';
           var nameStyle = r.autoFixed
             ? ' style="' + baseInp + ' width:130px; color:#22543d; background:#c6f6d5; border-color:#68d391;"'
             : ' style="' + baseInp + ' width:130px;"';
           return '<tr style="border-top:1.5px solid #cbd5e0;">' +
             '<td style="text-align:center; padding:6px 4px;"><input type="checkbox" style="width:18px; height:18px; cursor:pointer;"' + (r.checked ? ' checked' : '') + ' onchange="importRows[' + idx + '].checked=this.checked; renderImportTable();"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.time) + '" style="' + baseInp + ' width:62px; text-align:center;" onchange="importRows[' + idx + '].time=this.value"></td>' +
+            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.time) + '"' + timeStyle + ' onchange="importRows[' + idx + '].time=this.value"></td>' +
             '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.lane) + '" style="' + baseInp + ' width:78px; text-align:center;" onchange="importRows[' + idx + '].lane=this.value"></td>' +
             '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.chart) + '" style="' + baseInp + ' width:60px; text-align:center;" onchange="importRows[' + idx + '].chart=this.value"></td>' +
             '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.name) + '"' + nameStyle + ' onchange="importRows[' + idx + '].name=this.value"></td>' +
@@ -2194,6 +2212,7 @@
       await loadAll();
       alert(payloads.length + "件の予約を一括登録しました！");
     }
+
 
         // ここから a-32
     var nextApptDraft = null;
