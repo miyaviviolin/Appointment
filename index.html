@@ -304,9 +304,8 @@
         </div>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.4.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.4.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
-
 
 
 <!-- ここから a-10 -->
@@ -854,8 +853,12 @@
     }
 
     function updateModeButtons() {
+      var isSrpLock = Boolean(!editingId && nextApptDraft && nextApptDraft.srp_chain);
       var decBtn = document.getElementById("dec-mode-btn");
       if (decBtn) {
+        decBtn.disabled = isSrpLock;
+        decBtn.style.opacity = isSrpLock ? "0.35" : "1";
+        decBtn.style.cursor = isSrpLock ? "not-allowed" : "pointer";
         decBtn.style.background = isDeciduousMode ? "#d53f8c" : "#fff";
         decBtn.style.color = isDeciduousMode ? "#fff" : "#2d3748";
       }
@@ -865,11 +868,13 @@
       }
       var impBtn = document.getElementById("imp-mode-btn");
       if (impBtn) {
+        impBtn.disabled = isSrpLock;
+        impBtn.style.opacity = isSrpLock ? "0.35" : "1";
+        impBtn.style.cursor = isSrpLock ? "not-allowed" : "pointer";
         impBtn.style.background = isImplantMode ? "#2b6cb0" : "#fff";
         impBtn.style.color = isImplantMode ? "#fff" : "#2d3748";
       }
     }
-
     function initDentalGrid() {
       var upper = isDeciduousMode
         ? ["URE","URD","URC","URB","URA","ULA","ULB","ULC","ULD","ULE"]
@@ -897,6 +902,7 @@
     initDentalGrid();
 
     function toggleDeciduousMode() {
+      if (!editingId && nextApptDraft && nextApptDraft.srp_chain) return;
       isDeciduousMode = !isDeciduousMode;
       if (isDeciduousMode) isImplantMode = false;
       updateModeButtons();
@@ -909,6 +915,7 @@
     }
 
     function toggleImplantMode() {
+      if (!editingId && nextApptDraft && nextApptDraft.srp_chain) return;
       isImplantMode = !isImplantMode;
       if (isImplantMode) isDeciduousMode = false;
       updateModeButtons();
@@ -1221,8 +1228,33 @@
     }
     var dePdCimpMode = false;
 
+    function isSrpChainActive() {
+      return Boolean(!editingId && nextApptDraft && nextApptDraft.srp_chain);
+    }
+
+    function updateCatTabsLock() {
+      var locked = isSrpChainActive();
+      document.querySelectorAll("#cat-tabs .tab-btn").forEach(function(b) {
+        var isDhTab = (b.id === "tab-dh");
+        if (locked && !isDhTab) {
+          b.disabled = true;
+          b.style.opacity = "0.35";
+          b.style.cursor = "not-allowed";
+        } else {
+          b.disabled = false;
+          b.style.opacity = "";
+          b.style.cursor = "";
+        }
+      });
+    }
+
     function switchCat(cat, btnEl) {
+      if (isSrpChainActive() && cat !== "dh") {
+        cat = "dh";
+        btnEl = document.getElementById("tab-dh");
+      }
       currentCat = cat;
+      updateCatTabsLock();
       if (cat !== "de") dePdCimpMode = false;
       if (btnEl) {
         document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); b.style.background = ""; b.style.color = ""; });
@@ -1262,9 +1294,12 @@
 
       var optHolder = (cat === "surg" || cat === "de") ? '<div id="cat-opt-area" style="display:none;"></div>' : '';
       var dhPickerHolder = (cat === "dh") ? '<div id="dh-staff-picker" style="display:none;"></div>' : '';
+      var srpLock = isSrpChainActive();
       document.getElementById("preset-area").innerHTML = topHtml + '<div class="preset-grid">' + list.map(function(p, idx) {
         var cls = "p-chip" + (p.dh ? " dh" : "") + (p.sub ? " sub" : "");
-        var isGrayOut = (cat === "de" && dePdCimpMode && p.name !== "PD-Cimp" && p.name !== "BT");
+        var isDeGray = (cat === "de" && dePdCimpMode && p.name !== "PD-Cimp" && p.name !== "BT");
+        var isSrpGray = (srpLock && cat === "dh" && p.name !== "SRP" && !p.sub);
+        var isGrayOut = isDeGray || isSrpGray;
         var isPdAct = (cat === "de" && dePdCimpMode && p.name === "PD-Cimp");
         if (isPdAct) cls += " active-chip";
         var st = isGrayOut ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;" disabled' : '';
@@ -1272,7 +1307,7 @@
         return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
       }).join("") + '</div>' + optHolder + dhPickerHolder;
 
-      if (cat === "dh" && selectedDhStaffs.length > 0) {
+      if (cat === "dh" && (selectedDhStaffs.length > 0 || srpLock)) {
         renderDhStaffPicker(true);
       }
     }
@@ -2168,7 +2203,8 @@
       var txt = document.getElementById("next-appt-banner-text");
       if (!bar || !txt) return;
       if (nextApptDraft) {
-        txt.innerText = "📋 次回予約待機中：" + nextApptDraft.chart_no + " " + nextApptDraft.patient_name + " 様（希望の空き枠をクリックするとID・氏名が自動入力されます）";
+        var headLabel = nextApptDraft.srp_chain ? "📋 連続SRP予約待機中：" : "📋 次回予約待機中：";
+        txt.innerText = headLabel + nextApptDraft.chart_no + " " + nextApptDraft.patient_name + " 様（希望の空き枠をクリックするとID・氏名が自動入力されます）";
         bar.style.display = "flex";
       } else {
         bar.style.display = "none";
@@ -2214,6 +2250,7 @@
     function openNewModal(timeStr, laneStr) {
       editingId = null; proSel = { pre: "", item: "", act: "", opt: "" };
       var draft = nextApptDraft;
+      var isSrpChain = Boolean(draft && draft.srp_chain);
       selectedDhStaffs = draft ? (draft.dh_staffs || []).slice() : [];
       modalCautionFlag = draft ? Boolean(draft.caution) : false;
       updateModalCautionBtn();
@@ -2222,10 +2259,16 @@
       isImplantMode = false; isDeciduousMode = false;
       updateModeButtons();
       initDentalGrid();
-      if (currentCat !== "pro") switchCat(currentCat, null);
-      document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
+      if (isSrpChain) {
+        switchCat("dh", document.getElementById("tab-dh"));
+      } else if (currentCat !== "pro") {
+        switchCat(currentCat, null);
+      } else {
+        updateCatTabsLock();
+      }
+      document.getElementById("tx-step-lbl").innerText = isSrpChain ? "② 連続SRP予約（部位を選んで保存）" : "② 処置内容プリセット（タップで入力）";
       document.getElementById("add-second-tx-btn").style.display = "none";
-      document.getElementById("modal-title").innerText = (draft ? "次回予約の登録（" : "新規予約の登録（") + formatDateWithDow(curDate) + "）";
+      document.getElementById("modal-title").innerText = (isSrpChain ? "連続SRP予約の登録（" : (draft ? "次回予約の登録（" : "新規予約の登録（")) + formatDateWithDow(curDate) + "）";
       document.getElementById("f-next-appt-btn").style.display = "none";
       document.getElementById("f-reschedule-btn").style.display = "none";
       document.getElementById("del-appt-btn").style.display = "none";
@@ -2237,16 +2280,17 @@
       document.getElementById("f-name2").value = draft ? (draft.name2 || "") : "";
       document.getElementById("f-chart3").value = draft ? (draft.chart3 || "") : "";
       document.getElementById("f-name3").value = draft ? (draft.name3 || "") : "";
-      document.getElementById("f-treatment").value = ""; document.getElementById("f-note").value = "";
-      var isBro = draft ? Boolean(draft.is_brothers) : false;
+      document.getElementById("f-treatment").value = isSrpChain ? "SRP" : "";
+      document.getElementById("f-note").value = "";
+      var isBro = (!isSrpChain && draft) ? Boolean(draft.is_brothers) : false;
       document.getElementById("f-brothers").checked = isBro;
       document.getElementById("brothers-box").style.display = isBro ? "block" : "none";
       document.getElementById("f-squeeze-chk").checked = (laneStr === "SQUEEZE");
-      document.getElementById("f-lane").value = laneStr || "DR1";
+      document.getElementById("f-lane").value = laneStr || (isSrpChain ? "DH1" : "DR1");
       if (timeStr) document.getElementById("f-time").value = timeStr;
       clearTeeth(); setDuration(isBro ? 60 : (laneStr === "SQUEEZE" ? 15 : 30)); checkFormReady();
       var activeTab = document.querySelector(".tab-btn.active");
-      if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
+      if (!isSrpChain && activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       document.getElementById("appt-modal").style.display = "flex";
       if (!draft) {
         setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
@@ -2654,9 +2698,24 @@
           if (savedRows && savedRows[0] && savedRows[0].id) savedId = savedRows[0].id;
         }
       } catch (e) {}
-      if (!editingId && nextApptDraft) {
+
+      var isReturnPt = /^\d+$/.test(chartVal);
+      var wasNextAppt = Boolean(!editingId && nextApptDraft);
+      var canChainSrp = wasNextAppt && isReturnPt && (txText.indexOf("P検+SRP") !== -1 || nextApptDraft.srp_chain);
+
+      if (canChainSrp && confirm("次のSRPも予約しますか？")) {
+        nextApptDraft = {
+          chart_no: chartVal,
+          patient_name: nameVal,
+          caution: modalCautionFlag,
+          dh_staffs: selectedDhStaffs.slice(),
+          srp_chain: true
+        };
+        updateNextApptBanner();
+      } else if (wasNextAppt) {
         clearNextApptDraft();
       }
+
       document.getElementById("appt-modal").style.display = "none";
       if (targetDate !== curDate) {
         selectSearchAppt(targetDate, savedId);
@@ -2670,7 +2729,6 @@
       document.getElementById("appt-modal").style.display = "none";
       await loadAll();
     };
-
     var editingVisitorId = null;
 
     async function saveDayMemo() {
@@ -2717,7 +2775,6 @@
         return '<button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset(decodeURIComponent(\'' + encNm + '\'),decodeURIComponent(\'' + encNt + '\'))">📦 ' + safeNm + '</button>';
       }).join("");
     }
-
       function openVisitorModal(id, defaultTime) {
       editingVisitorId = id || null;
       var slots = buildTimeSlots(curDate);
