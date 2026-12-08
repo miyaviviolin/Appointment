@@ -37,6 +37,7 @@
     .btn-danger { background: #feb2b2 !important; color: #742a2a !important; padding: 4px 8px; font-size: 11px; }
     .btn-sm { padding: 4px 7px; font-size: 11px; }
     .btn-top-action { padding: 9px 10px !important; font-size: 13.5px !important; border-radius: 10px !important; font-weight: 900 !important; }
+    .btn-top-2line { display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center; padding: 3px 10px !important; font-size: 10.5px !important; line-height: 1.15 !important; height: 34px; }
     .date-nav-group { position: relative; display: inline-flex; align-items: center; gap: 5px; background: #ffffff; padding: 4px 7px; border-radius: 13px; border: 2px solid #63b3ed; box-shadow: 0 3px 8px rgba(43, 108, 176, 0.14); }
     .btn-nav-day { background: #ebf8ff !important; color: #1a365d !important; border: 1.5px solid #4299e1 !important; padding: 1px 9px !important; line-height: 1.15 !important; font-size: 14px !important; font-weight: 900 !important; border-radius: 8px !important; box-shadow: none !important; }
     .btn-nav-day:hover { background: #bee3f8 !important; }
@@ -66,7 +67,6 @@
     .big-cal-day.today-d { outline: 2.5px solid #319795; }
     .big-cal-day.selected-d { background: #2b6cb0 !important; color: #ffffff !important; border-color: #1a365d !important; box-shadow: 0 3px 8px rgba(43, 108, 176, 0.35); }
     .big-cal-foot { display: flex; justify-content: space-between; margin-top: 10px; padding-top: 8px; border-top: 1px solid #e2e8f0; gap: 8px; }
-
 
 
 
@@ -247,7 +247,7 @@
       <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap; margin-left:auto;">
         <button type="button" class="btn btn-blue btn-top-action" id="open-search-btn">🔍 患者検索</button>
         <button type="button" class="btn btn-primary btn-top-action" id="new-appt-btn">＋ 新規予約</button>
-        <button type="button" class="btn btn-top-action" style="background:#e9d8fd; color:#44337a;" id="open-import-btn">一括取込</button>
+        <button type="button" class="btn btn-top-action btn-top-2line" style="background:#e9d8fd; color:#44337a;" id="open-import-btn"><span>JSON</span><span>一括取込</span></button>
         <button type="button" class="btn btn-top-action" id="open-role-btn">職種設定</button>
       </div>
     </div>
@@ -304,7 +304,7 @@
         </div>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.4.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.5.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
 
 
