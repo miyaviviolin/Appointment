@@ -304,7 +304,7 @@
         </div>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.4.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.4.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
 
 
@@ -2361,7 +2361,7 @@
       document.getElementById("status").innerText = "📅 変更先候補日（" + formatDateWithDow(ds) + "）へ移動しました。空き時間・枠を選んで「保存する」を押してください";
     }
 
-    function openEditModal(id) {
+      function openEditModal(id) {
       var a = appts.find(function(x){ return x.id === id; });
       if (!a) return;
       editingId = id; proSel = { pre: "", item: "", act: "", opt: "" };
@@ -2369,6 +2369,14 @@
       modalCautionFlag = (String(a.note || "").indexOf("【要注意】") !== -1);
       updateModalCautionBtn();
       setModalDateHighlight(false);
+      isImplantMode = false; isDeciduousMode = false;
+      updateModeButtons();
+      initDentalGrid();
+      if (currentCat !== "pro") {
+        switchCat(currentCat, null);
+      } else {
+        updateCatTabsLock();
+      }
       txStep = 1; firstTxLine = "";
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
