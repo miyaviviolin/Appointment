@@ -304,7 +304,7 @@
         </div>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.5.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div class="ver-foot">Ver.2.4.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
   </div>
 
 
@@ -652,7 +652,7 @@
         { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
         { name: "DH（初回）", min: 60, dh: true }, { name: "F（フッ素）", min: 30, dh: true }, { name: "P検+SRP", min: 30, dh: true },
         { name: "SRP", min: 30, dh: true },
-        { name: "+Sp", sub: true }, { name: "+F", sub: true }, { name: "+シーラント", sub: true },
+        { name: "+Sp", sub: true }, { name: "+F", sub: true }, { name: "+Hys", sub: true }, { name: "+シーラント", sub: true },
         { name: "+X-p(D)", sub: true }, { name: "+X-p(P)", sub: true }, { name: "+PDadj", sub: true }, { name: "+FDadj", sub: true }
       ],
       rct: [
@@ -1219,9 +1219,11 @@
       }
       renderDhStaffPicker(true);
     }
+    var dePdCimpMode = false;
 
-          function switchCat(cat, btnEl) {
+    function switchCat(cat, btnEl) {
       currentCat = cat;
+      if (cat !== "de") dePdCimpMode = false;
       if (btnEl) {
         document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); b.style.background = ""; b.style.color = ""; });
         btnEl.classList.add("active");
@@ -1262,8 +1264,12 @@
       var dhPickerHolder = (cat === "dh") ? '<div id="dh-staff-picker" style="display:none;"></div>' : '';
       document.getElementById("preset-area").innerHTML = topHtml + '<div class="preset-grid">' + list.map(function(p, idx) {
         var cls = "p-chip" + (p.dh ? " dh" : "") + (p.sub ? " sub" : "");
-        var lbl = p.sub ? p.name : (p.name + (p.min ? " (" + p.min + "分)" : ""));
-        return '<button type="button" class="' + cls + '" onclick="applyPresetObj(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
+        var isGrayOut = (cat === "de" && dePdCimpMode && p.name !== "PD-Cimp" && p.name !== "BT");
+        var isPdAct = (cat === "de" && dePdCimpMode && p.name === "PD-Cimp");
+        if (isPdAct) cls += " active-chip";
+        var st = isGrayOut ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;" disabled' : '';
+        var lbl = (cat === "de" && dePdCimpMode && p.name === "BT") ? "+BT" : (p.sub ? p.name : (p.name + (p.min ? " (" + p.min + "分)" : "")));
+        return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
       }).join("") + '</div>' + optHolder + dhPickerHolder;
 
       if (cat === "dh" && selectedDhStaffs.length > 0) {
@@ -1276,6 +1282,18 @@
       var list = (PRESETS[cat] || []).slice();
       var p = list[idx];
       if (!p) return;
+
+      if (cat === "de") {
+        if (p.name === "PD-Cimp") {
+          dePdCimpMode = true;
+          switchCat("de", null);
+        } else if (dePdCimpMode && p.name === "BT") {
+          appendSubToTx("+BT");
+          return;
+        } else {
+          dePdCimpMode = false;
+        }
+      }
 
       var optBox = document.getElementById("cat-opt-area");
       if (optBox) {
@@ -1329,7 +1347,7 @@
         }
       }
     }
-    
+
 
         // ここから a-23
     function setDuration(min) {
