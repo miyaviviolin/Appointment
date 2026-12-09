@@ -309,10 +309,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 
@@ -596,7 +597,7 @@
     </div>
   </div>
 
-  <div class="modal" id="import-modal">
+    <div class="modal" id="import-modal">
     <div class="modal-body" style="max-width:940px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#44337a; font-size:18px;">📥 アナログ予約表 一括取り込み</h3>
       <div class="modal-scroll">
@@ -619,14 +620,7 @@
     </div>
   </div>
 
-  <div class="auth-overlay" id="clinic-auth-modal">
-    <div class="auth-box">
-      <h3 style="margin:0 0 8px; color:#1a365d;">🔒 クリニック専用認証</h3>
-      <p style="font-size:12px; color:#2d3748; margin:0 0 12px;">初回のみ医院パスコードを入力してください</p>
-      <input type="password" id="clinic-pass-input" placeholder="パスコードを入力" onkeydown="if(event.key==='Enter')saveClinicPass()" style="margin-bottom:12px; text-align:center;">
-      <button type="button" class="btn btn-blue" onclick="saveClinicPass()" style="width:100%; padding:11px;">認証して開く</button>
-    </div>
-  </div>
+  <div class="auth-overlay" id="clinic-auth-modal"></div>
 
   <script>
     // ここから a-14 (JS開始)
@@ -642,24 +636,37 @@
     var selectedDhStaffs = [];
     var modalCautionFlag = false;
 
-    function getClinicPass() {
+        function getClinicPass() {
       return localStorage.getItem("fdc_clinic_pass") || "";
     }
+    function renderClinicAuthBox() {
+      var modal = document.getElementById("clinic-auth-modal");
+      if (!modal) return;
+      modal.innerHTML =
+        '<div class="auth-box">' +
+          '<h3 style="margin:0 0 8px; color:#1a365d;">🔒 クリニック専用認証</h3>' +
+          '<p style="font-size:12px; color:#2d3748; margin:0 0 12px;">初回のみ医院パスコードを入力してください</p>' +
+          '<input type="text" id="clinic-pass-input" autocomplete="off" placeholder="パスコードを入力" onkeydown="if(event.key===\'Enter\')saveClinicPass()" style="margin-bottom:12px; text-align:center; -webkit-text-security:disc;">' +
+          '<button type="button" class="btn btn-blue" onclick="saveClinicPass()" style="width:100%; padding:11px;">認証して開く</button>' +
+        '</div>';
+      modal.style.display = "flex";
+      setTimeout(function(){ var el = document.getElementById("clinic-pass-input"); if (el) el.focus(); }, 50);
+    }
     function saveClinicPass() {
-      var v = document.getElementById("clinic-pass-input").value.trim();
+      var el = document.getElementById("clinic-pass-input");
+      var v = el ? el.value.trim() : "";
       if (!v) return;
       localStorage.setItem("fdc_clinic_pass", v);
-      document.getElementById("clinic-auth-modal").style.display = "none";
+      var modal = document.getElementById("clinic-auth-modal");
+      if (modal) { modal.style.display = "none"; modal.innerHTML = ""; }
       loadAll();
     }
     function openClinicReauth() {
-      document.getElementById("clinic-pass-input").value = "";
-      document.getElementById("clinic-auth-modal").style.display = "flex";
-      setTimeout(function(){ document.getElementById("clinic-pass-input").focus(); }, 50);
+      renderClinicAuthBox();
     }
     function checkClinicAuth() {
       if (!getClinicPass()) {
-        document.getElementById("clinic-auth-modal").style.display = "flex";
+        renderClinicAuthBox();
         return false;
       }
       return true;
@@ -685,6 +692,7 @@
       modalCautionFlag = !modalCautionFlag;
       updateModalCautionBtn();
     }
+
 
 
         // ここから a-15
