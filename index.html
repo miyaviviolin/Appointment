@@ -169,7 +169,7 @@
     .modal-body { width: 100%; max-width: 640px; max-height: 92vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 20px; padding: 16px; box-shadow: 8px 8px 16px #9fb8b3; }
     .modal-scroll { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
     .modal-footer { display: flex; gap: 8px; padding-top: 10px; margin-top: 8px; border-top: 1px solid #cbd5e0; flex-shrink: 0; }
-    input[type="text"], input[type="date"], select, textarea { width: 100%; padding: 8px 10px; border: none; border-radius: 10px; background: #e6f4f1; box-shadow: inset 2px 2px 5px #c4dad5, inset -2px -2px 5px #ffffff; font-size: 14px; color: #2d3748; font-family: inherit; }
+    input[type="text"], input[type="password"], input[type="date"], select, textarea { width: 100%; padding: 8px 10px; border: none; border-radius: 10px; background: #e6f4f1; box-shadow: inset 2px 2px 5px #c4dad5, inset -2px -2px 5px #ffffff; font-size: 14px; color: #2d3748; font-family: inherit; }
     textarea { resize: none; line-height: 1.4; }
     .ime-ja { ime-mode: active; }
     .sec-box { background: #f0f9f7; border-radius: 12px; padding: 10px; margin-bottom: 10px; border: 1px solid #cbd5e0; }
@@ -179,6 +179,9 @@
     .tooth-btn { padding: 5px 0; font-size: 11px; font-weight: bold; border: 1px solid #cbd5e0; background: #fff; border-radius: 5px; cursor: pointer; text-align: center; }
     .tooth-btn.active { background: #319795; color: #fff; border-color: #285e61; }
     .tooth-mid { border-right: 2px solid #2d3748 !important; }
+    .auth-overlay { position: fixed; inset: 0; background: rgba(26, 54, 93, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+    .auth-box { width: 100%; max-width: 380px; background: #e6f4f1; border-radius: 22px; padding: 22px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); text-align: center; }
+
 
 
 /* ここから a-7 */
@@ -304,8 +307,13 @@
         </div>
       </div>
     </div>
-    <div class="ver-foot">Ver.2.5.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
+      <div style="width:76px;"></div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
+    </div>
   </div>
+
 
 
 <!-- ここから a-10 -->
@@ -611,7 +619,16 @@
     </div>
   </div>
 
-<script>
+  <div class="auth-overlay" id="clinic-auth-modal">
+    <div class="auth-box">
+      <h3 style="margin:0 0 8px; color:#1a365d;">🔒 クリニック専用認証</h3>
+      <p style="font-size:12px; color:#2d3748; margin:0 0 12px;">初回のみ医院パスコードを入力してください</p>
+      <input type="password" id="clinic-pass-input" placeholder="パスコードを入力" onkeydown="if(event.key==='Enter')saveClinicPass()" style="margin-bottom:12px; text-align:center;">
+      <button type="button" class="btn btn-blue" onclick="saveClinicPass()" style="width:100%; padding:11px;">認証して開く</button>
+    </div>
+  </div>
+
+  <script>
     // ここから a-14 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
@@ -624,6 +641,30 @@
     var importRows = [];
     var selectedDhStaffs = [];
     var modalCautionFlag = false;
+
+    function getClinicPass() {
+      return localStorage.getItem("fdc_clinic_pass") || "";
+    }
+    function saveClinicPass() {
+      var v = document.getElementById("clinic-pass-input").value.trim();
+      if (!v) return;
+      localStorage.setItem("fdc_clinic_pass", v);
+      document.getElementById("clinic-auth-modal").style.display = "none";
+      loadAll();
+    }
+    function openClinicReauth() {
+      document.getElementById("clinic-pass-input").value = "";
+      document.getElementById("clinic-auth-modal").style.display = "flex";
+      setTimeout(function(){ document.getElementById("clinic-pass-input").focus(); }, 50);
+    }
+    function checkClinicAuth() {
+      if (!getClinicPass()) {
+        document.getElementById("clinic-auth-modal").style.display = "flex";
+        return false;
+      }
+      return true;
+    }
+    checkClinicAuth();
 
     function updateModalCautionBtn() {
       var btn = document.getElementById("f-caution-btn");
@@ -644,6 +685,7 @@
       modalCautionFlag = !modalCautionFlag;
       updateModalCautionBtn();
     }
+
 
         // ここから a-15
     var PRESETS = {
@@ -710,7 +752,8 @@
       }
     };
 
-        // ここから a-16
+
+            // ここから a-16
     var autoSkipClosedOnBoot = true;
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){
       holidays = d;
@@ -725,7 +768,12 @@
 
     function api(path, opt) {
       opt = opt || {};
-      var h = { "apikey": SB_KEY, "Authorization": "Bearer " + SB_KEY, "Content-Type": "application/json" };
+      var h = {
+        "apikey": SB_KEY,
+        "Authorization": "Bearer " + SB_KEY,
+        "Content-Type": "application/json",
+        "x-clinic-pass": getClinicPass()
+      };
       if (opt.headers) { for (var k in opt.headers) h[k] = opt.headers[k]; }
       opt.headers = h;
       return fetch(SB_URL + path, opt);
@@ -798,6 +846,7 @@
       document.getElementById("cur-date").value = curDate;
     }
     setToday();
+
 
         // ここから a-17
     function addDaysStr(ds, days) {
