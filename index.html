@@ -309,7 +309,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
@@ -1520,11 +1520,17 @@
     function clearCardPress() {}
     function handleCardClick(ev, id) {
       ev.stopPropagation();
+      if (nextApptDraft) {
+        var targetAppt = appts.find(function(x){ return x.id === id; });
+        if (targetAppt) {
+          openNewModal(targetAppt.start_time, targetAppt.lane);
+          return;
+        }
+      }
       openEditModal(id);
     }
 
-
-      async function isCautionPatient(chartNo, ptName) {
+          async function isCautionPatient(chartNo, ptName) {
       return false;
     }
 
