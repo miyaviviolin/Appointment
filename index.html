@@ -309,7 +309,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.8　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.10　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
@@ -1050,6 +1050,21 @@
       de: "義歯", tmj: "TMJ", wh: "W", urgent: "急患", short: "短時間", dec: "乳歯処置"
     };
 
+    function detectCatFromTreatment(txStr, laneStr) {
+      var t = String(txStr || "");
+      if (!t) return (String(laneStr || "").indexOf("DH") === 0) ? "dh" : "pro";
+      if (/メンテ|DH（初回）|F（フッ素）|P検|SRP|ブラッシング/.test(t)) return "dh";
+      if (/CAD|ファイバーコア|Tec|TEk|Br|前ソ|\bIn\b|冠|imp|Set|set/i.test(t) && !/個人トレー|PD-Cimp|FD-Cimp|BT|TF|義歯|インプラント|副子|Wトレー/.test(t)) return "pro";
+      if (/抜髄|感根処|RCT|RCF|CR|C処|ムシバ/.test(t)) return "rct";
+      if (/Ext|抜歯|インプラント|10N|オーバーホール|X-p/.test(t)) return "surg";
+      if (/個人トレー|PD-Cimp|FD-Cimp|BT|TF|完成|Adj|De新製|Deハセツ/.test(t)) return "de";
+      if (/顎|副子|マニピュレーション/.test(t)) return "tmj";
+      if (/ホワイトニング|Wトレー|W開始|W確認/.test(t)) return "wh";
+      if (/ハレ|イタイ|みてほしい|検診|相談|折れた|欠けた|割れた|抜けた|外れた/.test(t)) return "urgent";
+      if (/Hys処|Sp|sp|抜糸|ようす|カクニン/.test(t)) return "short";
+      return (String(laneStr || "").indexOf("DH") === 0) ? "dh" : "pro";
+    }
+
     function updateSelectedTxBadge() {
       var box = document.getElementById("selected-tx-summary");
       var txtEl = document.getElementById("selected-tx-summary-text");
@@ -1063,7 +1078,7 @@
         return;
       }
       var catLabel = CAT_NAMES[currentCat] || "";
-      txtEl.innerText = (catLabel ? (catLabel + " ＞ ") : "") + txVal;
+      txtEl.innerText = (catLabel ? (catLabel + "　") : "") + txVal;
       box.style.background = "#ebf8ff";
       box.style.borderColor = "#3182ce";
       box.style.color = "#1a365d";
@@ -1107,6 +1122,7 @@
       updateSelectedTxBadge();
       checkFormReady();
     }
+
 
     
     // ここから a-21
@@ -2365,7 +2381,20 @@
       var isSrpChain = Boolean(draft && draft.srp_chain);
       var prevTx = draft ? String(draft.prev_tx || "") : "";
       var isSpNext = Boolean(draft && !isSrpChain && (prevTx.indexOf("Ext") !== -1 || prevTx.indexOf("抜歯") !== -1 || prevTx.indexOf("インプラント1次") !== -1));
-      selectedDhStaffs = (draft && !isSpNext) ? (draft.dh_staffs || []).slice() : [];
+      var isBatsuzuiNext = Boolean(draft && !isSrpChain && !isSpNext && prevTx.indexOf("抜髄") !== -1);
+      var proSetItem = "";
+      if (draft && !isSrpChain && !isSpNext && !isBatsuzuiNext && /imp/i.test(prevTx)) {
+        var proTargets = ["CAD In", "CAD 冠", "ファイバーコア", "Tec", "Br", "前ソ", "In", "冠"];
+        for (var pi = 0; pi < proTargets.length; pi++) {
+          if (prevTx.indexOf(proTargets[pi]) !== -1) {
+            proSetItem = proTargets[pi];
+            break;
+          }
+        }
+        if (!proSetItem && prevTx.indexOf("CAD冠") !== -1) proSetItem = "CAD 冠";
+      }
+      var isDrDefaultNext = Boolean(isSpNext || isBatsuzuiNext || proSetItem);
+      selectedDhStaffs = (draft && !isDrDefaultNext) ? (draft.dh_staffs || []).slice() : [];
       modalCautionFlag = draft ? Boolean(draft.caution) : false;
       updateModalCautionBtn();
       setModalDateHighlight(false);
@@ -2375,6 +2404,11 @@
       initDentalGrid();
       if (isSpNext) {
         switchCat("short", document.getElementById("tab-short"));
+      } else if (isBatsuzuiNext) {
+        switchCat("rct", document.getElementById("tab-rct"));
+      } else if (proSetItem) {
+        proSel = { pre: "", item: proSetItem, act: "Set", opt: "" };
+        switchCat("pro", document.getElementById("tab-pro"));
       } else if (draft) {
         switchCat("dh", document.getElementById("tab-dh"));
         renderDhStaffPicker(true);
@@ -2397,15 +2431,23 @@
       document.getElementById("f-name2").value = draft ? (draft.name2 || "") : "";
       document.getElementById("f-chart3").value = draft ? (draft.chart3 || "") : "";
       document.getElementById("f-name3").value = draft ? (draft.name3 || "") : "";
-      document.getElementById("f-treatment").value = isSrpChain ? "SRP" : (isSpNext ? "Sp" : (draft ? "メンテ" : ""));
+      var autoNextTx = "";
+      if (isSrpChain) autoNextTx = "SRP";
+      else if (isSpNext) autoNextTx = "Sp";
+      else if (isBatsuzuiNext) autoNextTx = "RCT②";
+      else if (proSetItem) autoNextTx = proSetItem + " Set";
+      else if (draft) autoNextTx = "メンテ";
+      document.getElementById("f-treatment").value = autoNextTx;
       document.getElementById("f-note").value = "";
-      var isBro = (!isSrpChain && !isSpNext && draft) ? Boolean(draft.is_brothers) : false;
+      var isBro = (!isSrpChain && !isDrDefaultNext && draft) ? Boolean(draft.is_brothers) : false;
       document.getElementById("f-brothers").checked = isBro;
       document.getElementById("brothers-box").style.display = isBro ? "block" : "none";
       document.getElementById("f-squeeze-chk").checked = (laneStr === "SQUEEZE");
-      document.getElementById("f-lane").value = laneStr || (isSpNext ? "DR1" : (draft ? "DH1" : "DR1"));
+      document.getElementById("f-lane").value = laneStr || (isDrDefaultNext ? "DR1" : (draft ? "DH1" : "DR1"));
       if (timeStr) document.getElementById("f-time").value = timeStr;
-      clearTeeth(); setDuration(isBro ? 60 : (isSpNext ? 10 : (laneStr === "SQUEEZE" ? 15 : 30)));
+      clearTeeth();
+      var autoMin = isBro ? 60 : ((isSpNext || isBatsuzuiNext) ? 10 : (laneStr === "SQUEEZE" ? 15 : 30));
+      setDuration(autoMin);
       updateSelectedTxBadge();
       checkFormReady();
       var activeTab = document.querySelector(".tab-btn.active");
@@ -2415,8 +2457,6 @@
         setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
       }
     }
-
-
 
 
 
@@ -2484,7 +2524,7 @@
       document.getElementById("status").innerText = "📅 変更先候補日（" + formatDateWithDow(ds) + "）へ移動しました。空き時間・枠を選んで「保存する」を押してください";
     }
 
-          function openEditModal(id) {
+    function openEditModal(id) {
       var a = appts.find(function(x){ return x.id === id; });
       if (!a) return;
       editingId = id; proSel = { pre: "", item: "", act: "", opt: "" };
@@ -2495,11 +2535,9 @@
       isImplantMode = false; isDeciduousMode = false;
       updateModeButtons();
       initDentalGrid();
-      if (currentCat !== "pro") {
-        switchCat(currentCat, null);
-      } else {
-        updateCatTabsLock();
-      }
+      var detectedCat = detectCatFromTreatment(a.treatment, a.lane);
+      var targetTabBtn = document.getElementById("tab-" + detectedCat);
+      switchCat(detectedCat, targetTabBtn);
       txStep = 1; firstTxLine = "";
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
