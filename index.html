@@ -309,11 +309,10 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.10　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.12　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
-
 
 
 
@@ -2380,10 +2379,10 @@
       var draft = nextApptDraft;
       var isSrpChain = Boolean(draft && draft.srp_chain);
       var prevTx = draft ? String(draft.prev_tx || "") : "";
-      var isSpNext = Boolean(draft && !isSrpChain && (prevTx.indexOf("Ext") !== -1 || prevTx.indexOf("抜歯") !== -1 || prevTx.indexOf("インプラント1次") !== -1));
-      var isBatsuzuiNext = Boolean(draft && !isSrpChain && !isSpNext && prevTx.indexOf("抜髄") !== -1);
+      var isMenteNext = Boolean(draft && !isSrpChain && prevTx.indexOf("メンテ") !== -1);
+      var isBatsuzuiNext = Boolean(draft && !isSrpChain && !isMenteNext && prevTx.indexOf("抜髄") !== -1);
       var proSetItem = "";
-      if (draft && !isSrpChain && !isSpNext && !isBatsuzuiNext && /imp/i.test(prevTx)) {
+      if (draft && !isSrpChain && !isMenteNext && !isBatsuzuiNext && /imp/i.test(prevTx)) {
         var proTargets = ["CAD In", "CAD 冠", "ファイバーコア", "Tec", "Br", "前ソ", "In", "冠"];
         for (var pi = 0; pi < proTargets.length; pi++) {
           if (prevTx.indexOf(proTargets[pi]) !== -1) {
@@ -2393,8 +2392,8 @@
         }
         if (!proSetItem && prevTx.indexOf("CAD冠") !== -1) proSetItem = "CAD 冠";
       }
-      var isDrDefaultNext = Boolean(isSpNext || isBatsuzuiNext || proSetItem);
-      selectedDhStaffs = (draft && !isDrDefaultNext) ? (draft.dh_staffs || []).slice() : [];
+      var isDhNext = Boolean(isSrpChain || isMenteNext);
+      selectedDhStaffs = (draft && isDhNext) ? (draft.dh_staffs || []).slice() : [];
       modalCautionFlag = draft ? Boolean(draft.caution) : false;
       updateModalCautionBtn();
       setModalDateHighlight(false);
@@ -2402,14 +2401,12 @@
       isImplantMode = false; isDeciduousMode = false;
       updateModeButtons();
       initDentalGrid();
-      if (isSpNext) {
-        switchCat("short", document.getElementById("tab-short"));
-      } else if (isBatsuzuiNext) {
+      if (isBatsuzuiNext) {
         switchCat("rct", document.getElementById("tab-rct"));
       } else if (proSetItem) {
         proSel = { pre: "", item: proSetItem, act: "Set", opt: "" };
         switchCat("pro", document.getElementById("tab-pro"));
-      } else if (draft) {
+      } else if (isDhNext) {
         switchCat("dh", document.getElementById("tab-dh"));
         renderDhStaffPicker(true);
       } else if (currentCat !== "pro") {
@@ -2433,32 +2430,29 @@
       document.getElementById("f-name3").value = draft ? (draft.name3 || "") : "";
       var autoNextTx = "";
       if (isSrpChain) autoNextTx = "SRP";
-      else if (isSpNext) autoNextTx = "Sp";
+      else if (isMenteNext) autoNextTx = "メンテ";
       else if (isBatsuzuiNext) autoNextTx = "RCT②";
       else if (proSetItem) autoNextTx = proSetItem + " Set";
-      else if (draft) autoNextTx = "メンテ";
       document.getElementById("f-treatment").value = autoNextTx;
       document.getElementById("f-note").value = "";
-      var isBro = (!isSrpChain && !isDrDefaultNext && draft) ? Boolean(draft.is_brothers) : false;
+      var isBro = (isMenteNext && draft) ? Boolean(draft.is_brothers) : false;
       document.getElementById("f-brothers").checked = isBro;
       document.getElementById("brothers-box").style.display = isBro ? "block" : "none";
       document.getElementById("f-squeeze-chk").checked = (laneStr === "SQUEEZE");
-      document.getElementById("f-lane").value = laneStr || (isDrDefaultNext ? "DR1" : (draft ? "DH1" : "DR1"));
+      document.getElementById("f-lane").value = laneStr || (isDhNext ? "DH1" : "DR1");
       if (timeStr) document.getElementById("f-time").value = timeStr;
       clearTeeth();
-      var autoMin = isBro ? 60 : ((isSpNext || isBatsuzuiNext) ? 10 : (laneStr === "SQUEEZE" ? 15 : 30));
+      var autoMin = isBro ? 60 : (isBatsuzuiNext ? 10 : (laneStr === "SQUEEZE" ? 15 : 30));
       setDuration(autoMin);
       updateSelectedTxBadge();
       checkFormReady();
       var activeTab = document.querySelector(".tab-btn.active");
-      if (!draft && activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
+      if (!proSetItem && activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       document.getElementById("appt-modal").style.display = "flex";
       if (!draft) {
         setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
       }
     }
-
-
 
 
 
