@@ -309,7 +309,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.14　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.15　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
@@ -735,7 +735,8 @@
         { name: "Hys処", min: 10 }, { name: "Sp", min: 10 }, { name: "抜糸", min: 10 },
         { name: "RCT②", min: 10 }, { name: "ようす", min: 10 }, { name: "カクニン", min: 10 }
       ],
-      dec: [
+
+            dec: [
         { name: "生切", min: 30, dec: true, row: 1 },
         { name: "RCT②", min: 10, dec: true, row: 1 },
         { name: "根充", min: 30, dec: true, row: 1 },
@@ -758,7 +759,8 @@
           "折れた": ["歯", "義歯", "その他"],
           "欠けた": ["歯", "義歯", "副子", "その他"],
           "割れた": ["歯", "義歯", "副子", "その他"],
-          "抜けた・外れた": ["歯", "人工歯", "補綴物", "ワイヤー", "その他（矯正系）"]
+          "抜けた・外れた": ["歯", "人工歯", "補綴物", "ワイヤー", "その他（矯正系）"],
+          "とれた": ["仮着中", "Tec", "金属", "詰め物", "差し歯", "歯？"]
         }
       }
     };
