@@ -309,10 +309,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.7　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 
@@ -2341,8 +2342,9 @@
       isImplantMode = false; isDeciduousMode = false;
       updateModeButtons();
       initDentalGrid();
-      if (isSrpChain) {
+      if (draft) {
         switchCat("dh", document.getElementById("tab-dh"));
+        renderDhStaffPicker(true);
       } else if (currentCat !== "pro") {
         switchCat(currentCat, null);
       } else {
@@ -2362,22 +2364,26 @@
       document.getElementById("f-name2").value = draft ? (draft.name2 || "") : "";
       document.getElementById("f-chart3").value = draft ? (draft.chart3 || "") : "";
       document.getElementById("f-name3").value = draft ? (draft.name3 || "") : "";
-      document.getElementById("f-treatment").value = isSrpChain ? "SRP" : "";
+      document.getElementById("f-treatment").value = isSrpChain ? "SRP" : (draft ? "メンテ" : "");
       document.getElementById("f-note").value = "";
       var isBro = (!isSrpChain && draft) ? Boolean(draft.is_brothers) : false;
       document.getElementById("f-brothers").checked = isBro;
       document.getElementById("brothers-box").style.display = isBro ? "block" : "none";
       document.getElementById("f-squeeze-chk").checked = (laneStr === "SQUEEZE");
-      document.getElementById("f-lane").value = laneStr || (isSrpChain ? "DH1" : "DR1");
+      document.getElementById("f-lane").value = laneStr || (draft ? "DH1" : "DR1");
       if (timeStr) document.getElementById("f-time").value = timeStr;
       clearTeeth(); setDuration(isBro ? 60 : (laneStr === "SQUEEZE" ? 15 : 30)); checkFormReady();
       var activeTab = document.querySelector(".tab-btn.active");
-      if (!isSrpChain && activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
+      if (!draft && activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       document.getElementById("appt-modal").style.display = "flex";
       if (!draft) {
         setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
       }
     }
+
+
+
+
 
 
 
