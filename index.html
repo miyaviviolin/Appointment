@@ -309,11 +309,10 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.13　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.14　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
-
 
 
 <!-- ここから a-10 -->
@@ -2830,6 +2829,14 @@
         checkList = rChk.ok ? await rChk.json() : [];
       }
 
+      var normChart = chartVal.toUpperCase();
+      var dupSameId = checkList.find(function(x) {
+        if (x.id === editingId || x.lane === "VISITOR") return false;
+        return x.start_time === targetTime && String(x.chart_no || "").trim().toUpperCase() === normChart;
+      });
+      if (dupSameId) {
+        return alert("⚠️ エラー：同じ日時（" + formatDateWithDow(targetDate) + " " + targetTime + "）に、同じID（" + chartVal + "：" + dupSameId.patient_name + " 様）の予約がすでに登録されています。");
+      }
       if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
         var freeDh = ["DH1", "DH2", "DH3"].find(function(ln) {
           return !checkList.some(function(x){ return x.id !== editingId && x.lane === ln && x.start_time === targetTime; });
@@ -2883,7 +2890,6 @@
           if (savedRows && savedRows[0] && savedRows[0].id) savedId = savedRows[0].id;
         }
       } catch (e) {}
-
       var isReturnPt = /^\d+$/.test(chartVal);
       var wasNextAppt = Boolean(!editingId && nextApptDraft);
       var canChainSrp = wasNextAppt && isReturnPt && (txText.indexOf("P検+SRP") !== -1 || nextApptDraft.srp_chain);
@@ -2932,7 +2938,6 @@
         body: JSON.stringify(payload)
       });
     }
-
     async function loadFrequentVisitors() {
       var area = document.getElementById("vis-frequent-area");
       if (!area) return;
@@ -3029,5 +3034,3 @@
   </script>
 </body>
 </html>
-
-
