@@ -251,10 +251,9 @@
         <button type="button" class="btn btn-blue btn-top-action" id="open-search-btn">🔍 患者検索</button>
         <button type="button" class="btn btn-primary btn-top-action" id="new-appt-btn">＋ 新規予約</button>
         <button type="button" class="btn btn-top-action btn-top-2line" style="background:#e9d8fd; color:#44337a;" id="open-import-btn"><span>JSON</span><span>一括取込</span></button>
-        <button type="button" class="btn btn-top-action" id="open-role-btn">職種設定</button>
+        <button type="button" class="btn btn-top-action" id="open-role-btn">管理・設定</button>
       </div>
     </div>
-
     <div class="ctrl-bar">
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <div class="slot-pill">
@@ -276,6 +275,8 @@
         <input type="text" id="day-memo-input" lang="ja" class="ime-ja" placeholder="本日の申し送り（例：妊婦検診郵送など）" onchange="saveDayMemo()">
       </div>
     </div>
+
+
 
 
     <!-- ここから a-9 -->
@@ -309,10 +310,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.16　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.17　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 
@@ -570,7 +572,7 @@
        <!-- ここから a-14 -->
   <div class="modal" id="role-modal">
     <div class="modal-body" style="max-width:440px;">
-      <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 職員の職種設定（年休連動用）</h3>
+      <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 医院設定・データ管理</h3>
       <p style="font-size:11px; color:#4a5568; margin:0 0 10px; text-align:center;">
         ※「社員DH」「社員DA」を設定すると、年休カレンダーの予定と連動して本日のDr・DH枠数が自動調整されます
       </p>
@@ -700,6 +702,8 @@
       modalCautionFlag = !modalCautionFlag;
       updateModalCautionBtn();
     }
+
+
 
 
 
