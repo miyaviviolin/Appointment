@@ -310,11 +310,10 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.17　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.18　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
-
 
 
 
@@ -2756,7 +2755,7 @@
       jumpToDate(ds);
     }
 
-    function renderBigCalendar() {
+        function renderBigCalendar() {
       var pop = document.getElementById("big-cal-popup");
       if (!pop) return;
       var firstDay = new Date(calViewYear, calViewMonth - 1, 1);
@@ -2806,7 +2805,6 @@
         pop.style.display = "none";
       }
     });
-
     async function saveSlotConfig() {
       manualOverride = true;
       await api("/appointment_configs?on_conflict=date", {
@@ -2828,8 +2826,8 @@
       await loadAll();
     }
     function cycleSlot(role, period) {
-      if (role === "dr" && period === "am") drSlotsAm = (drSlotsAm === 3) ? 2 : 3;
-      if (role === "dr" && period === "pm") drSlotsPm = (drSlotsPm === 3) ? 2 : 3;
+      if (role === "dr" && period === "am") drSlotsAm = (drSlotsAm === 3) ? 2 : (drSlotsAm === 2 ? 1 : 3);
+      if (role === "dr" && period === "pm") drSlotsPm = (drSlotsPm === 3) ? 2 : (drSlotsPm === 2 ? 1 : 3);
       if (role === "dh" && period === "am") dhSlotsAm = (dhSlotsAm === 3) ? 2 : (dhSlotsAm === 2 ? 1 : 3);
       if (role === "dh" && period === "lunch") dhSlotsLunch = (dhSlotsLunch === 3) ? 2 : (dhSlotsLunch === 2 ? 1 : (dhSlotsLunch === 1 ? 0 : 3));
       if (role === "dh" && period === "pm") dhSlotsPm = (dhSlotsPm === 3) ? 2 : (dhSlotsPm === 2 ? 1 : 3);
