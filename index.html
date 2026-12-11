@@ -309,10 +309,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.15　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.2.4.16　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 <!-- ここから a-10 -->
@@ -573,7 +574,11 @@
       <p style="font-size:11px; color:#4a5568; margin:0 0 10px; text-align:center;">
         ※「社員DH」「社員DA」を設定すると、年休カレンダーの予定と連動して本日のDr・DH枠数が自動調整されます
       </p>
-      <div class="modal-scroll" id="role-list" style="max-height:300px;"></div>
+      <div class="modal-scroll" id="role-list" style="max-height:260px;"></div>
+      <div style="margin-top:10px; padding:9px; background:#fffaf0; border:1.5px solid #fbd38d; border-radius:11px; text-align:center;">
+        <div style="font-size:11px; font-weight:bold; color:#9c4221; margin-bottom:6px;">▼ データメンテナンス（既存予約の氏名スペース統一）</div>
+        <button type="button" class="btn btn-orange btn-sm" id="clean-space-btn" style="width:100%; padding:7px; font-size:12.5px;" onclick="cleanupAllPatientNameSpaces()">🧹 登録済み患者氏名のスペースを一括除去する</button>
+      </div>
       <div class="modal-footer">
         <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('role-modal').style.display='none'; loadAll();">閉じる</button>
       </div>
@@ -767,6 +772,10 @@
 
 
             // ここから a-16
+    function compactPtName(s) {
+      return String(s || "").replace(/[\s\u3000]+/g, "");
+    }
+
     var autoSkipClosedOnBoot = true;
     fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){
       holidays = d;
@@ -806,13 +815,14 @@
       }
     }
 
-    var chartLookupTimer = null;
+
+        var chartLookupTimer = null;
     async function lookupPatientByChart(chartNo, nameElId) {
       if (!chartNo || !/^\d+$/.test(chartNo)) return;
       var localHit = appts.find(function(a){ return a.chart_no === chartNo && a.patient_name; });
       if (localHit) {
         var el = document.getElementById(nameElId);
-        if (el) { el.value = localHit.patient_name; checkFormReady(); }
+        if (el) { el.value = compactPtName(localHit.patient_name); checkFormReady(); }
         return;
       }
       var res = await api("/appointments?chart_no=eq." + encodeURIComponent(chartNo) + "&order=id.desc&limit=1");
@@ -821,7 +831,7 @@
         if (rows.length && rows[0].patient_name) {
           var el2 = document.getElementById(nameElId);
           if (el2 && document.getElementById(nameElId.replace("name", "chart")).value.trim() === chartNo) {
-            el2.value = rows[0].patient_name;
+            el2.value = compactPtName(rows[0].patient_name);
             checkFormReady();
           }
         }
@@ -859,6 +869,8 @@
       document.getElementById("cur-date").value = curDate;
     }
     setToday();
+
+
 
 
         // ここから a-17
@@ -2021,7 +2033,7 @@
     }
 
     async function searchPatients() {
-      var q = document.getElementById("pt-search-input").value.trim();
+      var q = compactPtName(document.getElementById("pt-search-input").value);
       var box = document.getElementById("pt-search-results");
       if (!q) { box.innerHTML = '<p style="text-align:center; font-size:12px; color:#718096;">検索キーワードを入力してください</p>'; return; }
       box.innerHTML = '<p style="text-align:center; font-size:12px;">検索中...</p>';
@@ -2045,6 +2057,8 @@
           '<span style="color:#319795;">移動 ➡</span></div></div>';
       }).join("");
     }
+
+
 
    
     // ここから a-29
@@ -2216,6 +2230,55 @@
       await loadAll();
     }
 
+    async function cleanupAllPatientNameSpaces() {
+      if (!confirm("これまでに登録されたすべての患者氏名（予約データ・対合歯模型リスト）から苗字と名前の間のスペースを一括除去します。\n実行しますか？")) return;
+      var btn = document.getElementById("clean-space-btn");
+      if (btn) { btn.disabled = true; btn.innerText = "一括変換中..."; }
+      try {
+        var r = await api("/appointments?lane=neq.VISITOR&select=id,patient_name,note&limit=5000");
+        if (!r.ok) throw new Error(await r.text());
+        var list = await r.json();
+        var updatedCnt = 0;
+        for (var i = 0; i < list.length; i++) {
+          var row = list[i];
+          var origName = String(row.patient_name || "");
+          var newName = compactPtName(origName);
+          var origNote = String(row.note || "");
+          var newNote = origNote.replace(/^([②③]\s+\S+\s+)(.+)$/gm, function(_, pre, nm) {
+            return pre + compactPtName(nm);
+          });
+          if (newName !== origName || newNote !== origNote) {
+            await api("/appointments?id=eq." + row.id, {
+              method: "PATCH",
+              body: JSON.stringify({ patient_name: newName, note: newNote })
+            });
+            updatedCnt++;
+          }
+        }
+        var rm = await api("/models?select=id,patient_name&limit=2000");
+        if (rm.ok) {
+          var mList = await rm.json();
+          for (var j = 0; j < mList.length; j++) {
+            var mRow = mList[j];
+            var mNew = compactPtName(mRow.patient_name);
+            if (mNew !== String(mRow.patient_name || "")) {
+              await api("/models?id=eq." + mRow.id, {
+                method: "PATCH",
+                body: JSON.stringify({ patient_name: mNew })
+              });
+              updatedCnt++;
+            }
+          }
+        }
+        await loadAll();
+        alert("完了しました！合計 " + updatedCnt + " 件の氏名をスペース無しに統一しました。");
+      } catch (e) {
+        alert("一括変換エラー: " + e.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = "🧹 登録済み患者氏名のスペースを一括除去する"; }
+      }
+    }
+
     async function previewImportData() {
       var raw = document.getElementById("import-json-input").value.trim();
       var area = document.getElementById("import-preview-area");
@@ -2241,7 +2304,7 @@
         if (res.ok) {
           var hist = await res.json();
           hist.forEach(function(h) {
-            if (h.chart_no && h.patient_name && !nameMap[h.chart_no]) nameMap[h.chart_no] = h.patient_name;
+            if (h.chart_no && h.patient_name && !nameMap[h.chart_no]) nameMap[h.chart_no] = compactPtName(h.patient_name);
           });
         }
       }
@@ -2259,14 +2322,15 @@
             satFixed = true;
           }
         }
+        var rawName = compactPtName(r.name);
         return {
           checked: true,
           time: rawTime,
           satTimeFixed: satFixed,
           lane: laneVal,
           chart: c || "NEW1",
-          name: matched || String(r.name || "").trim(),
-          autoFixed: Boolean(matched && matched !== String(r.name || "").trim()),
+          name: matched || rawName,
+          autoFixed: Boolean(matched && matched !== rawName),
           part: String(r.part || "").trim(),
           tx: String(r.tx || "").trim(),
           min: Number(r.min || 30),
@@ -2305,7 +2369,7 @@
             '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.time) + '"' + timeStyle + ' onchange="importRows[' + idx + '].time=this.value"></td>' +
             '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.lane) + '" style="' + baseInp + ' width:78px; text-align:center;" onchange="importRows[' + idx + '].lane=this.value"></td>' +
             '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.chart) + '" style="' + baseInp + ' width:60px; text-align:center;" onchange="importRows[' + idx + '].chart=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.name) + '"' + nameStyle + ' onchange="importRows[' + idx + '].name=this.value"></td>' +
+            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.name) + '"' + nameStyle + ' onchange="importRows[' + idx + '].name=compactPtName(this.value)"></td>' +
             '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.part) + '" style="' + baseInp + ' width:76px; font-family:\'MS Gothic\',sans-serif;" onchange="importRows[' + idx + '].part=this.value"></td>' +
             '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.tx) + '" style="' + baseInp + ' width:180px;" onchange="importRows[' + idx + '].tx=this.value"></td>' +
             '<td style="padding:5px 3px;"><input type="text" value="' + r.min + '" style="' + baseInp + ' width:46px; text-align:center;" onchange="importRows[' + idx + '].min=Number(this.value)||30"></td>' +
@@ -2314,7 +2378,7 @@
     }
 
     async function executeBatchImport() {
-      var targets = importRows.filter(function(r){ return r.checked && r.name; });
+      var targets = importRows.filter(function(r){ return r.checked && compactPtName(r.name); });
       if (!targets.length) return;
       var btn = document.getElementById("exec-import-btn");
       btn.disabled = true; btn.innerText = "登録中...";
@@ -2325,7 +2389,7 @@
           duration: r.min,
           lane: r.lane,
           chart_no: r.chart,
-          patient_name: r.name,
+          patient_name: compactPtName(r.name),
           part: r.part,
           treatment: r.tx || "",
           is_brothers: r.is_brothers,
@@ -2341,6 +2405,7 @@
       await loadAll();
       alert(payloads.length + "件の予約を一括登録しました！");
     }
+
 
 
         // ここから a-32
@@ -2801,7 +2866,7 @@
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = [];
       var chartVal = document.getElementById("f-chart").value.trim();
-      var nameVal = document.getElementById("f-name").value.trim();
+      var nameVal = compactPtName(document.getElementById("f-name").value);
       var targetDate = document.getElementById("f-date").value || curDate;
       var targetTime = document.getElementById("f-time").value;
 
@@ -2814,8 +2879,8 @@
       }
 
       if (isBro) {
-        var c2 = document.getElementById("f-chart2").value.trim(), n2 = document.getElementById("f-name2").value.trim();
-        var c3 = document.getElementById("f-chart3").value.trim(), n3 = document.getElementById("f-name3").value.trim();
+        var c2 = document.getElementById("f-chart2").value.trim(), n2 = compactPtName(document.getElementById("f-name2").value);
+        var c3 = document.getElementById("f-chart3").value.trim(), n3 = compactPtName(document.getElementById("f-name3").value);
         if (c2 || n2) noteLines.push("② " + c2 + " " + n2);
         if (c3 || n3) noteLines.push("③ " + c3 + " " + n3);
       }
