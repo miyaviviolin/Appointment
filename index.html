@@ -313,10 +313,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.3.4.19　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.3.4.20　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 
@@ -438,10 +439,12 @@
             <button type="button" class="dur-btn" data-min="45" onclick="setDuration(45)">45分</button>
             <button type="button" class="dur-btn" data-min="60" onclick="setDuration(60)">60分</button>
           </div>
-          <div class="opt-row">
-            <label class="opt-chip"><input type="checkbox" id="f-brothers" onchange="onBrothersChange()">👦👧👦 3きょうだいF（縦60分枠）</label>
-            <label class="opt-chip"><input type="checkbox" id="f-squeeze-chk" onchange="onSqueezeChange()">⚡ ねじ込み枠に入れる</label>
-            <button type="button" id="f-side-caution-btn" class="opt-chip" style="font-weight:bold; transition:all 0.1s;" onclick="toggleModalSideCaution()">↔️ 横注意：OFF</button>
+          <div style="display:flex; justify-content:space-between; align-items:stretch; gap:8px; margin-top:6px;">
+            <div style="display:flex; flex-direction:column; gap:6px; flex:1; min-width:0;">
+              <label class="opt-chip" style="margin:0;"><input type="checkbox" id="f-brothers" onchange="onBrothersChange()">👦👧👦 3きょうだいF（縦60分枠）</label>
+              <label class="opt-chip" style="margin:0;"><input type="checkbox" id="f-squeeze-chk" onchange="onSqueezeChange()">⚡ ねじ込み枠に入れる</label>
+            </div>
+            <button type="button" id="f-side-caution-btn" onclick="toggleModalSideCaution()" style="width:68px; min-height:68px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:10px; border:2px solid #2b6cb0; background:#90cdf4; color:#1a365d; font-size:12.5px; font-weight:900; line-height:1.25; cursor:pointer; padding:4px; box-shadow:0 2px 4px rgba(0,0,0,0.08);"><span>横注意</span><span>OFF</span></button>
           </div>
           <div id="brothers-box" style="display:none; margin-top:8px; padding:8px; background:#fff5f7; border:1px solid #fbb6ce; border-radius:10px;">
             <div style="font-size:12px; font-weight:bold; color:#b83280; margin-bottom:6px;">👦👧👦 残り2人分の情報を入力してください</div>
@@ -468,6 +471,7 @@
       </div>
     </div>
   </div>
+
 
 
       <!-- ここから a-13 -->
@@ -711,21 +715,22 @@
       var btn = document.getElementById("f-side-caution-btn");
       if (!btn) return;
       if (modalSideCautionFlag) {
-        btn.innerText = "↔️ 横注意：ON";
+        btn.innerHTML = "<span>横注意</span><span>ON</span>";
+        btn.style.background = "#3182ce";
+        btn.style.borderColor = "#1a365d";
+        btn.style.color = "#ffffff";
+      } else {
+        btn.innerHTML = "<span>横注意</span><span>OFF</span>";
         btn.style.background = "#90cdf4";
         btn.style.borderColor = "#2b6cb0";
         btn.style.color = "#1a365d";
-      } else {
-        btn.innerText = "↔️ 横注意：OFF";
-        btn.style.background = "#fff";
-        btn.style.borderColor = "#cbd5e0";
-        btn.style.color = "#4a5568";
       }
     }
     function toggleModalSideCaution() {
       modalSideCautionFlag = !modalSideCautionFlag;
       updateModalSideCautionBtn();
     }
+
 
 
 
