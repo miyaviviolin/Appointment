@@ -310,7 +310,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.2.4.18　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.3.4.18　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
@@ -570,15 +570,16 @@
 
        <!-- ここから a-14 -->
   <div class="modal" id="role-modal">
-    <div class="modal-body" style="max-width:440px;">
+    <div class="modal-body" style="max-width:460px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 医院設定・データ管理</h3>
       <p style="font-size:11px; color:#4a5568; margin:0 0 10px; text-align:center;">
-        ※「社員DH」「社員DA」を設定すると、年休カレンダーの予定と連動して本日のDr・DH枠数が自動調整されます
+        ※「社員DH」「社員DA」「パDH昼」「パ受付」を設定すると、年休カレンダーの予定と連動してDr・DH枠数が自動調整されます
       </p>
-      <div class="modal-scroll" id="role-list" style="max-height:260px;"></div>
-      <div style="margin-top:10px; padding:9px; background:#fffaf0; border:1.5px solid #fbd38d; border-radius:11px; text-align:center;">
-        <div style="font-size:11px; font-weight:bold; color:#9c4221; margin-bottom:6px;">▼ データメンテナンス（既存予約の氏名スペース統一）</div>
-        <button type="button" class="btn btn-orange btn-sm" id="clean-space-btn" style="width:100%; padding:7px; font-size:12.5px;" onclick="cleanupAllPatientNameSpaces()">🧹 登録済み患者氏名のスペースを一括除去する</button>
+      <div class="modal-scroll" id="role-list" style="max-height:240px;"></div>
+      <div style="margin-top:10px; padding:9px; background:#fffaf0; border:1.5px solid #fbd38d; border-radius:11px; text-align:center; display:flex; flex-direction:column; gap:7px;">
+        <div style="font-size:11px; font-weight:bold; color:#9c4221;">▼ データメンテナンス</div>
+        <button type="button" class="btn btn-blue btn-sm" id="move-dr3-btn" style="width:100%; padding:7px; font-size:12px;" onclick="moveTargetDr3ToSqueeze()">🔄 本日以降の平日午後・土曜のDr3予約をねじ込み枠へ一括移動</button>
+        <button type="button" class="btn btn-orange btn-sm" id="clean-space-btn" style="width:100%; padding:7px; font-size:12px;" onclick="cleanupAllPatientNameSpaces()">🧹 登録済み患者氏名のスペースを一括除去する</button>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('role-modal').style.display='none'; loadAll();">閉じる</button>
@@ -606,7 +607,7 @@
     </div>
   </div>
 
-    <div class="modal" id="import-modal">
+      <div class="modal" id="import-modal">
     <div class="modal-body" style="max-width:940px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#44337a; font-size:18px;">📥 アナログ予約表 一括取り込み</h3>
       <div class="modal-scroll">
@@ -636,7 +637,7 @@
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
     var curDate = "", appts = [], staffs = [], dayLeaves = [], holidays = {}, customClosed = {};
-    var drSlotsAm = 3, drSlotsPm = 3, dhSlotsAm = 3, dhSlotsLunch = 3, dhSlotsPm = 3, manualOverride = false, weekOffset = 1;
+    var drSlotsAm = 3, drSlotsPm = 2, dhSlotsAm = 3, dhSlotsLunch = 3, dhSlotsPm = 2, manualOverride = false, weekOffset = 1;
     var editingId = null, selectedDuration = 30, selectedTeeth = [], wholeArchLabel = "", freeTargetType = "DR";
     var proSel = { pre: "", item: "", act: "", opt: "" };
     var urgentSel = { mid: "", sub: "", detail: "" };
@@ -701,8 +702,6 @@
       modalCautionFlag = !modalCautionFlag;
       updateModalCautionBtn();
     }
-
-
 
 
 
@@ -1323,7 +1322,8 @@
         box.innerHTML = "";
         return;
       }
-      var dhList = staffs.filter(function(s){ return s.role === "DH" || s.role === "PART_DH"; });
+      var dhRoles = ["DH", "PART_DH", "PART_DH_LUNCH", "PART_DH_AM"];
+      var dhList = staffs.filter(function(s){ return dhRoles.indexOf(s.role) !== -1; });
       dhList.sort(function(a, b) {
         var ia = DH_ORDER.findIndex(function(k){ return a.name.indexOf(k) === 0; });
         var ib = DH_ORDER.findIndex(function(k){ return b.name.indexOf(k) === 0; });
@@ -1333,7 +1333,7 @@
       });
       if (!dhList.length) {
         box.style.display = "block";
-        box.innerHTML = '<div style="margin-top:8px; padding:6px 8px; background:#fff5f5; border:1px solid #feb2b2; border-radius:8px; font-size:11px; color:#c53030; font-weight:bold;">※「⚙️ 職種設定」で社員DH・パDHを設定するとここに名前が表示されます</div>';
+        box.innerHTML = '<div style="margin-top:8px; padding:6px 8px; background:#fff5f5; border:1px solid #feb2b2; border-radius:8px; font-size:11px; color:#c53030; font-weight:bold;">※「管理・設定」で社員DH・パDHを設定するとここに名前が表示されます</div>';
         return;
       }
       box.style.display = "block";
@@ -1366,7 +1366,7 @@
     }
     var dePdCimpMode = false;
 
-    function isSrpChainActive() {
+        function isSrpChainActive() {
       return Boolean(!editingId && nextApptDraft && nextApptDraft.srp_chain);
     }
 
@@ -1522,6 +1522,7 @@
     }
 
 
+
         // ここから a-23
     function setDuration(min) {
       selectedDuration = min;
@@ -1611,7 +1612,7 @@
       openEditModal(id);
     }
 
-          async function isCautionPatient(chartNo, ptName) {
+    async function isCautionPatient(chartNo, ptName) {
       return false;
     }
 
@@ -1619,19 +1620,59 @@
       return;
     }
 
-    function calcAutoSlotsForZone(zone) {
-      var dhBase = 3, daAssistBase = 2;
-      dayLeaves.forEach(function(lv) {
+    function isStaffOnLeaveInZone(st, zone, leavesArr) {
+      var lv = (leavesArr || []).find(function(l){ return l.name === st.name; });
+      if (!lv) return false;
+      if (lv.type === "全休") return true;
+      if (zone === "am") return lv.type === "午前休";
+      if (zone === "pm") return lv.type === "午後休";
+      if (zone === "lunch") {
+        var ws = st.work_start ? timeToMin(st.work_start) : (12 * 60 + 30);
+        var we = st.work_end ? timeToMin(st.work_end) : (15 * 60);
+        if (lv.type === "午前休") return we <= 13 * 60 + 30;
+        if (lv.type === "午後休") return ws >= 12 * 60 + 30;
+      }
+      return false;
+    }
+
+    function calcAutoSlotsForZone(zone, targetDs, targetLeaves) {
+      var ds = targetDs || curDate;
+      var lvs = targetLeaves || dayLeaves;
+      var isSat = (getDow(ds) === 6);
+
+      if (zone === "lunch") {
+        if (isSat) return { dr: 0, dh: 0 };
+        var lunchDhStaffs = staffs.filter(function(s){ return s.role === "PART_DH_LUNCH"; });
+        var lunchRecStaffs = staffs.filter(function(s){ return s.role === "PART_RECEPT"; });
+        var dhOff = 0, dhPresent = 0;
+        lunchDhStaffs.forEach(function(s) {
+          if (isStaffOnLeaveInZone(s, "lunch", lvs)) dhOff++;
+          else dhPresent++;
+        });
+        if (dhOff >= 2) return { dr: 0, dh: 0 };
+        var recPresent = 0;
+        lunchRecStaffs.forEach(function(s) {
+          if (!isStaffOnLeaveInZone(s, "lunch", lvs)) recPresent++;
+        });
+        var totalPresent = dhPresent + recPresent;
+        return { dr: 0, dh: Math.max(0, totalPresent - 1) };
+      }
+
+      if (!isSat && zone === "am") {
+        return { dr: 3, dh: 3 };
+      }
+
+      var offCount = 0;
+      lvs.forEach(function(lv) {
         var st = staffs.find(function(s){ return s.name === lv.name; });
-        if (!st || !st.role) return;
+        if (!st) return;
+        if (st.role !== "DH" && st.role !== "DA_ASSIST") return;
         var hit = (lv.type === "全休") || (lv.type === "午前休" && zone === "am") || (lv.type === "午後休" && zone === "pm");
-        if (!hit) return;
-        if (st.role === "DH") dhBase--;
-        if (st.role === "DA_ASSIST") daAssistBase--;
+        if (hit) offCount++;
       });
-      var calcDh = Math.max(1, dhBase);
-      var calcDr = (daAssistBase <= 1) ? 2 : 3;
-      return { dr: calcDr, dh: calcDh };
+      if (offCount === 0) return { dr: 2, dh: 2 };
+      if (offCount === 1) return { dr: 1, dh: 2 };
+      return { dr: 1, dh: 1 };
     }
 
     function getZoneSlots(zone) {
@@ -1640,12 +1681,8 @@
         if (zone === "lunch") return { dr: 0, dh: dhSlotsLunch };
         return { dr: drSlotsAm, dh: dhSlotsAm };
       }
-      if (zone === "lunch") {
-        return { dr: 0, dh: dhSlotsLunch };
-      }
-      return calcAutoSlotsForZone(zone);
+      return calcAutoSlotsForZone(zone, curDate, dayLeaves);
     }
-
     function renderBoard() {
       var dowNames = ["日","月","火","水","木","金","土"];
       var dow = getDow(curDate), isSat = (dow === 6), closed = isClosed(curDate);
@@ -1672,7 +1709,7 @@
       document.getElementById("dr-am-btn").innerText = "午前" + drSlotsAm + "枠" + tag;
       document.getElementById("dr-pm-btn").innerText = "午後" + drSlotsPm + "枠" + tag;
       document.getElementById("dh-am-btn").innerText = "午前" + dhSlotsAm + "枠" + tag;
-      document.getElementById("dh-lunch-btn").innerText = "昼DH" + dhSlotsLunch + "枠";
+      document.getElementById("dh-lunch-btn").innerText = "昼DH" + dhSlotsLunch + "枠" + tag;
       document.getElementById("dh-pm-btn").innerText = "午後" + dhSlotsPm + "枠" + tag;
       document.getElementById("reset-auto-btn").style.display = manualOverride ? "inline-block" : "none";
 
@@ -1683,6 +1720,7 @@
 
       var wrap = document.getElementById("board-wrap");
       if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + formatDateWithDow(curDate) + '）</div>'; return; }
+
 
 
          // ここから a-25
@@ -1952,22 +1990,14 @@
           var cellsHtml = slots.map(function(sl) {
             if (sl.time === "14:30" && isSat) return '<div class="hm-break"></div>';
             if (sl.time === "15:00" && !isSat) return '<div class="hm-break"></div>';
-            var cap = 6;
+            var cap = 4;
             if (cfg && (cfg.dr_slots || cfg.dh_slots)) {
               var drC = (sl.zone === "pm") ? Number(cfg.dr_slots_pm != null ? cfg.dr_slots_pm : cfg.dr_slots) : Number(cfg.dr_slots || 3);
               var dhC = (sl.zone === "pm") ? Number(cfg.dh_slots_pm != null ? cfg.dh_slots_pm : cfg.dh_slots) : Number(cfg.dh_slots || 3);
               cap = Math.max(1, drC + dhC);
             } else {
-              var dhB = 3, daB = 2;
-              dLvs.forEach(function(lv) {
-                var st = staffs.find(function(s){ return s.name === lv.name; });
-                if (!st || !st.role) return;
-                var hit = (lv.type === "全休") || (lv.type === "午前休" && sl.zone === "am") || (lv.type === "午後休" && sl.zone === "pm");
-                if (!hit) return;
-                if (st.role === "DH") dhB--;
-                if (st.role === "DA_ASSIST") daB--;
-              });
-              cap = Math.max(1, (daB <= 1 ? 2 : 3) + Math.max(1, dhB));
+              var autoS = calcAutoSlotsForZone(sl.zone, ds, dLvs);
+              cap = Math.max(1, autoS.dr + autoS.dh);
             }
             var sm = timeToMin(sl.time);
             var busy = dayData.filter(function(a){
@@ -2171,16 +2201,9 @@
                 ? Number(isPm ? (cfg.dr_slots_pm != null ? cfg.dr_slots_pm : cfg.dr_slots) : cfg.dr_slots)
                 : Number(isPm ? (cfg.dh_slots_pm != null ? cfg.dh_slots_pm : cfg.dh_slots) : cfg.dh_slots);
             } else {
-              var dhB = 3, daB = 2;
-              allLeaves.filter(function(l){ return l.date === dStr; }).forEach(function(lv) {
-                var st = staffs.find(function(s){ return s.name === lv.name; });
-                if (!st || !st.role) return;
-                var hit = (lv.type === "全休") || (lv.type === "午前休" && sl1.zone === "am") || (lv.type === "午後休" && sl1.zone === "pm");
-                if (!hit) return;
-                if (st.role === "DH") dhB--;
-                if (st.role === "DA_ASSIST") daB--;
-              });
-              maxCount = (freeTargetType === "DR") ? (daB <= 1 ? 2 : 3) : Math.max(1, dhB);
+              var dLvs = allLeaves.filter(function(l){ return l.date === dStr; });
+              var autoS = calcAutoSlotsForZone(sl1.zone, dStr, dLvs);
+              maxCount = (freeTargetType === "DR") ? autoS.dr : autoS.dh;
             }
 
             for (var laneNum = 1; laneNum <= maxCount; laneNum++) {
@@ -2220,17 +2243,61 @@
           '<strong style="font-size:13px;">' + escapeHtml(s.name) + '</strong>' +
           '<select style="width:auto; padding:5px 8px; font-size:12px;" onchange="saveStaffRole(\'' + s.name + '\', this.value)">' +
             '<option value=""' + (r === "" ? " selected" : "") + '>未設定</option>' +
+            '<option value="DIRECTOR"' + (r === "DIRECTOR" ? " selected" : "") + '>院長</option>' +
             '<option value="DH"' + (r === "DH" ? " selected" : "") + '>社員DH</option>' +
             '<option value="DA_ASSIST"' + (r === "DA_ASSIST" ? " selected" : "") + '>社員DA</option>' +
-            '<option value="PART_DH"' + (r === "PART_DH" ? " selected" : "") + '>パDH</option>' +
+            '<option value="PART_DH_LUNCH"' + (r === "PART_DH_LUNCH" ? " selected" : "") + '>パDH昼</option>' +
+            '<option value="PART_DH_AM"' + (r === "PART_DH_AM" ? " selected" : "") + '>パDH朝</option>' +
             '<option value="PART_DA"' + (r === "PART_DA" ? " selected" : "") + '>パDA</option>' +
-            '<option value="DA_RECEPT"' + (r === "DA_RECEPT" ? " selected" : "") + '>受付DA</option>' +
+            '<option value="PART_RECEPT"' + (r === "PART_RECEPT" ? " selected" : "") + '>パ受付</option>' +
           '</select></div>';
       }).join("");
     }
     async function saveStaffRole(name, roleVal) {
       await api("/staff?name=eq." + encodeURIComponent(name), { method: "PATCH", body: JSON.stringify({ role: roleVal }) });
       await loadAll();
+    }
+
+    async function moveTargetDr3ToSqueeze() {
+      var btn = document.getElementById("move-dr3-btn");
+      if (btn) { btn.disabled = true; btn.innerText = "対象予約を検索中..."; }
+      try {
+        var today = getTodayStr();
+        var r = await api("/appointments?date=gte." + today + "&lane=eq.DR3&order=date.asc,start_time.asc&limit=1000");
+        if (!r.ok) throw new Error(await r.text());
+        var list = await r.json();
+        var targets = list.filter(function(a) {
+          var dow = getDow(a.date);
+          if (dow === 6) return true;
+          var sm = timeToMin(a.start_time || "09:00");
+          return sm >= 15 * 60;
+        });
+        if (!targets.length) {
+          alert("本日以降の平日午後（15:00〜）・土曜日に「Dr 3」へ入っている予約はありませんでした。");
+          return;
+        }
+        var sample = targets.slice(0, 8).map(function(a) {
+          return "・" + formatDateWithDow(a.date) + " " + a.start_time + " " + a.patient_name + " 様（" + (a.treatment || "") + "）";
+        }).join("\n");
+        if (targets.length > 8) sample += "\n・ほか " + (targets.length - 8) + "件";
+
+        if (!confirm("本日以降の平日午後・土曜日の「Dr 3」に " + targets.length + "件 の予約が見つかりました。\n\n" + sample + "\n\nこれらをすべて「⚡ ねじ込み枠」へ一括移動しますか？")) {
+          return;
+        }
+        if (btn) btn.innerText = "一括移動中...";
+        var ids = targets.map(function(t){ return t.id; });
+        var upd = await api("/appointments?id=in.(" + ids.join(",") + ")", {
+          method: "PATCH",
+          body: JSON.stringify({ lane: "SQUEEZE" })
+        });
+        if (!upd.ok) throw new Error(await upd.text());
+        await loadAll();
+        alert("完了しました！合計 " + targets.length + "件 のDr3予約を「⚡ ねじ込み枠」へ移動しました。");
+      } catch (e) {
+        alert("一括移動エラー: " + e.message);
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerText = "🔄 本日以降の平日午後・土曜のDr3予約をねじ込み枠へ一括移動"; }
+      }
     }
 
     async function cleanupAllPatientNameSpaces() {
@@ -2282,7 +2349,7 @@
       }
     }
 
-    async function previewImportData() {
+          async function previewImportData() {
       var raw = document.getElementById("import-json-input").value.trim();
       var area = document.getElementById("import-preview-area");
       var execBtn = document.getElementById("exec-import-btn");
@@ -2703,10 +2770,11 @@
             dhSlotsPm = Number(cfgs[0].dh_slots_pm !== undefined && cfgs[0].dh_slots_pm !== null ? cfgs[0].dh_slots_pm : dhSlotsAm);
           } else {
             manualOverride = false;
-            var autoAm = calcAutoSlotsForZone("am");
-            var autoPm = calcAutoSlotsForZone("pm");
+            var autoAm = calcAutoSlotsForZone("am", curDate, dayLeaves);
+            var autoLunch = calcAutoSlotsForZone("lunch", curDate, dayLeaves);
+            var autoPm = calcAutoSlotsForZone("pm", curDate, dayLeaves);
             drSlotsAm = autoAm.dr; drSlotsPm = autoPm.dr;
-            dhSlotsAm = autoAm.dh; dhSlotsLunch = 3; dhSlotsPm = autoPm.dh;
+            dhSlotsAm = autoAm.dh; dhSlotsLunch = autoLunch.dh; dhSlotsPm = autoPm.dh;
           }
         }
         renderBoard();
@@ -2718,6 +2786,7 @@
     }
     loadAll();
     setInterval(loadAll, 8000);
+
 
          // ここから a-35
     function syncDateDisplay() {
