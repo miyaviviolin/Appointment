@@ -317,10 +317,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.5.23　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.5.24　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 
@@ -812,7 +813,7 @@
 
             // ここから a-16
     function compactPtName(s) {
-      return String(s || "").replace(/[\s\u3000]+/g, "");
+      return String(s || "").replace(/[ \t\r\n\u00A0\u3000]+/g, "");
     }
 
     var autoSkipClosedOnBoot = true;
@@ -854,8 +855,7 @@
       }
     }
 
-
-        var chartLookupTimer = null;
+            var chartLookupTimer = null;
     async function lookupPatientByChart(chartNo, nameElId) {
       if (!chartNo || !/^\d+$/.test(chartNo)) return;
       var localHit = appts.find(function(a){ return a.chart_no === chartNo && a.patient_name; });
