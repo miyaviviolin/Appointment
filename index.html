@@ -317,11 +317,10 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.5.24　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.5.25　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
-
 
 
 
@@ -813,7 +812,7 @@
 
             // ここから a-16
     function compactPtName(s) {
-      return String(s || "").replace(/[ \t\r\n\u00A0\u3000]+/g, "");
+      return String(s || "").replace(/[\s\u0020\u00A0\u2000-\u200B\u3000\uFEFF]+/g, "");
     }
 
     var autoSkipClosedOnBoot = true;
@@ -854,8 +853,7 @@
         }
       }
     }
-
-            var chartLookupTimer = null;
+        var chartLookupTimer = null;
     async function lookupPatientByChart(chartNo, nameElId) {
       if (!chartNo || !/^\d+$/.test(chartNo)) return;
       var localHit = appts.find(function(a){ return a.chart_no === chartNo && a.patient_name; });
@@ -2382,33 +2380,40 @@
         if (btn) { btn.disabled = false; btn.innerText = "🔄 本日以降の平日午後・土曜のDr3予約をねじ込み枠へ一括移動"; }
       }
     }
-
     async function cleanupAllPatientNameSpaces() {
       if (!confirm("これまでに登録されたすべての患者氏名（予約データ・対合歯模型リスト）から苗字と名前の間のスペースを一括除去します。\n実行しますか？")) return;
       var btn = document.getElementById("clean-space-btn");
-      if (btn) { btn.disabled = true; btn.innerText = "一括変換中..."; }
+      if (btn) { btn.disabled = true; btn.innerText = "全データ取得中..."; }
       try {
-        var r = await api("/appointments?lane=neq.VISITOR&select=id,patient_name,note&limit=5000");
-        if (!r.ok) throw new Error(await r.text());
-        var list = await r.json();
+        var allRows = [], offset = 0, step = 1000;
+        while (true) {
+          var r = await api("/appointments?lane=neq.VISITOR&select=id,patient_name,note&order=id.asc&limit=" + step + "&offset=" + offset);
+          if (!r.ok) throw new Error(await r.text());
+          var chunk = await r.json();
+          allRows = allRows.concat(chunk);
+          if (chunk.length < step) break;
+          offset += step;
+        }
         var updatedCnt = 0;
-        for (var i = 0; i < list.length; i++) {
-          var row = list[i];
+        for (var i = 0; i < allRows.length; i++) {
+          var row = allRows[i];
           var origName = String(row.patient_name || "");
           var newName = compactPtName(origName);
           var origNote = String(row.note || "");
-          var newNote = origNote.replace(/^([②③]\s+\S+\s+)(.+)$/gm, function(_, pre, nm) {
+          var newNote = origNote.replace(/^([②③]\s*\S+\s+)(.+)$/gm, function(_, pre, nm) {
             return pre + compactPtName(nm);
           });
           if (newName !== origName || newNote !== origNote) {
-            await api("/appointments?id=eq." + row.id, {
+            if (btn) btn.innerText = "変換中... (" + (updatedCnt + 1) + "件目)";
+            var upRes = await api("/appointments?id=eq." + row.id, {
               method: "PATCH",
               body: JSON.stringify({ patient_name: newName, note: newNote })
             });
+            if (!upRes.ok) throw new Error(await upRes.text());
             updatedCnt++;
           }
         }
-        var rm = await api("/models?select=id,patient_name&limit=2000");
+        var rm = await api("/models?select=id,patient_name&order=id.asc&limit=5000");
         if (rm.ok) {
           var mList = await rm.json();
           for (var j = 0; j < mList.length; j++) {
@@ -2424,14 +2429,13 @@
           }
         }
         await loadAll();
-        alert("完了しました！合計 " + updatedCnt + " 件の氏名をスペース無しに統一しました。");
+        alert("完了しました！全 " + allRows.length + "件を確認し、合計 " + updatedCnt + " 件の氏名をスペース無しに統一しました。");
       } catch (e) {
         alert("一括変換エラー: " + e.message);
       } finally {
         if (btn) { btn.disabled = false; btn.innerText = "🧹 登録済み患者氏名のスペースを一括除去する"; }
       }
     }
-
           async function previewImportData() {
       var raw = document.getElementById("import-json-input").value.trim();
       var area = document.getElementById("import-preview-area");
