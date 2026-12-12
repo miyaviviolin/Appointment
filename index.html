@@ -6,20 +6,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>診療予約管理システム</title>
   <link rel="apple-touch-icon" id="app-icon">
+  <link rel="icon" type="image/png" id="tab-icon">
   <script>
-    setTimeout(function(){
+    (function(){
       var c = document.createElement("canvas"); c.width = c.height = 512;
       var x = c.getContext("2d");
       var g = x.createLinearGradient(0, 0, 512, 512);
       g.addColorStop(0, "#38b2ac"); g.addColorStop(1, "#2b6cb0");
       x.fillStyle = g; x.fillRect(0, 0, 512, 512);
-      x.fillStyle = "#ffffff"; x.font = "900 185px sans-serif";
+      x.fillStyle = "#ffffff"; x.font = "900 210px sans-serif";
       x.textAlign = "center"; x.textBaseline = "middle";
-      x.shadowColor = "rgba(10,40,80,0.35)"; x.shadowBlur = 18; x.shadowOffsetY = 8;
+      x.shadowColor = "rgba(10,40,80,0.4)"; x.shadowBlur = 16; x.shadowOffsetY = 6;
       x.fillText("291", 256, 268);
-      document.getElementById("app-icon").href = c.toDataURL("image/png");
-    }, 500);
+      var url = c.toDataURL("image/png");
+      document.getElementById("app-icon").href = url;
+      document.getElementById("tab-icon").href = url;
+    })();
   </script>
+
+
 
   <!-- ここから a-2 -->
   <style>
