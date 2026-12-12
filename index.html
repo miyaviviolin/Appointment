@@ -286,7 +286,6 @@
 
 
 
-
     <!-- ここから a-9 -->
     <div id="next-appt-banner" style="display:none; align-items:center; justify-content:center; gap:10px; background:#fffaf0; border:2px solid #dd6b20; color:#7b341e; padding:5px 12px; border-radius:10px; font-size:13px; font-weight:bold; margin-bottom:5px; flex-shrink:0;">
       <span id="next-appt-banner-text"></span>
@@ -318,10 +317,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.5.22　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.5.23　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 
@@ -2689,11 +2689,15 @@
       checkFormReady();
       var activeTab = document.querySelector(".tab-btn.active");
       if (!proSetItem && activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
-      document.getElementById("appt-modal").style.display = "flex";
+      var modalEl = document.getElementById("appt-modal");
+      modalEl.style.display = "flex";
+      var scrollEl = modalEl.querySelector(".modal-scroll");
+      if (scrollEl) scrollEl.scrollTop = 0;
       if (!draft) {
         setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
       }
     }
+
 
 
 
@@ -2756,7 +2760,10 @@
       document.getElementById("f-date").value = ds;
       setModalDateHighlight(true);
       populateTimeOptions(ds);
-      document.getElementById("appt-modal").style.display = "flex";
+      var modalEl = document.getElementById("appt-modal");
+      modalEl.style.display = "flex";
+      var scrollEl = modalEl.querySelector(".modal-scroll");
+      if (scrollEl) scrollEl.scrollTop = 0;
       document.getElementById("status").innerText = "📅 変更先候補日（" + formatDateWithDow(ds) + "）へ移動しました。空き時間・枠を選んで「保存する」を押してください";
     }
 
@@ -2815,8 +2822,12 @@
       checkFormReady();
       var activeTab = document.querySelector(".tab-btn.active");
       if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
-      document.getElementById("appt-modal").style.display = "flex";
+      var modalEl = document.getElementById("appt-modal");
+      modalEl.style.display = "flex";
+      var scrollEl = modalEl.querySelector(".modal-scroll");
+      if (scrollEl) scrollEl.scrollTop = 0;
     }
+
 
 
             // ここから a-34
