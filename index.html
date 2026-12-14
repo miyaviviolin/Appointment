@@ -323,7 +323,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.7.25　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.7.26　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
@@ -770,9 +770,11 @@
       de: [
         { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30, needTaigo: true }, { name: "FD-Cimp", min: 30, needTaigo: true },
         { name: "BT", min: 30, needTaigo: true }, { name: "TF", min: 30 }, { name: "TF（TOP）", min: 30 },
-        { name: "完成", min: 30 }, { name: "Adj", min: 30 }, { name: "De新製したい", min: 30 }, { name: "Deハセツ", min: 30 }
+        { name: "完成", min: 30 }, { name: "Adj", min: 30 }, { name: "De新製したい", min: 30 }, { name: "Deハセツ", min: 30 },
+        { name: "pick up", min: 10 }, { name: "De返却", min: 10 }
       ],
-      tmj: [
+
+            tmj: [
         { name: "顎いたい", min: 30 }, { name: "副子トラブル", min: 15 }, { name: "顎ようす", min: 15 },
         { name: "副子印象", min: 30 }, { name: "副子set", min: 15 }, { name: "マニピュレーション", min: 30 }
       ],
@@ -782,7 +784,8 @@
       ],
       short: [
         { name: "Hys処", min: 10 }, { name: "Sp", min: 10 }, { name: "抜糸", min: 10 },
-        { name: "RCT②", min: 10 }, { name: "ようす", min: 10 }, { name: "カクニン", min: 10 }
+        { name: "RCT②", min: 10 }, { name: "ようす", min: 10 }, { name: "カクニン", min: 10 },
+        { name: "pick up", min: 10 }, { name: "De返却", min: 10 }
       ],
 
             dec: [
@@ -813,6 +816,7 @@
         }
       }
     };
+
 
 
             // ここから a-16
