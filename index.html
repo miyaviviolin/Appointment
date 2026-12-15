@@ -338,7 +338,7 @@
 
 
 
-        <!-- ここから a-9 -->
+    <!-- ここから a-9 -->
     <div id="next-appt-banner" style="display:none; align-items:center; justify-content:center; gap:10px; background:#fffaf0; border:2px solid #dd6b20; color:#7b341e; padding:5px 12px; border-radius:10px; font-size:13px; font-weight:bold; margin-bottom:5px; flex-shrink:0;">
       <span id="next-appt-banner-text"></span>
       <button type="button" class="btn btn-sm" style="background:#fed7d7; color:#742a2a; padding:2px 8px;" onclick="clearNextApptDraft()">✕ 解除</button>
@@ -369,11 +369,10 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.7.34　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.7.35　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
-
 
 
 
@@ -2654,12 +2653,16 @@
 
         // ここから a-32
     var nextApptDraft = null;
+    var reschedDraft = null;
 
     function updateNextApptBanner() {
       var bar = document.getElementById("next-appt-banner");
       var txt = document.getElementById("next-appt-banner-text");
       if (!bar || !txt) return;
-      if (nextApptDraft) {
+      if (reschedDraft) {
+        txt.innerText = "📅 日時変更待機中（変更先）：" + reschedDraft.chart_no + " " + reschedDraft.patient_name + " 様（元：" + reschedDraft.orig_label + "）｜希望の空き枠をクリックすると日時変更されます";
+        bar.style.display = "flex";
+      } else if (nextApptDraft) {
         var headLabel = nextApptDraft.srp_chain ? "📋 連続SRP予約待機中：" : "📋 次回予約待機中：";
         txt.innerText = headLabel + nextApptDraft.chart_no + " " + nextApptDraft.patient_name + " 様（希望の空き枠をクリックするとID・氏名が自動入力されます）";
         bar.style.display = "flex";
@@ -2670,6 +2673,7 @@
 
     function clearNextApptDraft() {
       nextApptDraft = null;
+      reschedDraft = null;
       updateNextApptBanner();
     }
 
@@ -2705,7 +2709,12 @@
       }
     }
 
+
     function openNewModal(timeStr, laneStr) {
+      if (reschedDraft) {
+        openReschedTargetModal(timeStr, laneStr);
+        return;
+      }
       editingId = null; proSel = { pre: "", item: "", act: "", opt: "" };
       var draft = nextApptDraft;
       var isSrpChain = Boolean(draft && draft.srp_chain);
@@ -2791,6 +2800,9 @@
       }
     }
 
+
+
+
     // ここから a-33
     var reschedWeekOffset = 0;
 
@@ -2798,6 +2810,7 @@
       var chart = document.getElementById("f-chart").value.trim();
       var name = document.getElementById("f-name").value.trim();
       if (!chart && !name) return;
+      reschedDraft = null;
       nextApptDraft = {
         chart_no: chart,
         patient_name: name,
@@ -2840,20 +2853,91 @@
 
     async function pickReschedDate(ds) {
       document.getElementById("reschedule-density-modal").style.display = "none";
+      var origDate = document.getElementById("f-date").value || curDate;
+      var origTime = document.getElementById("f-time").value || "09:00";
+      nextApptDraft = null;
+      reschedDraft = {
+        id: editingId,
+        orig_label: formatDateWithDow(origDate).replace(/-/g, "/") + " " + origTime,
+        chart_no: document.getElementById("f-chart").value.trim(),
+        patient_name: document.getElementById("f-name").value.trim(),
+        part: (txStep === 2) ? "" : formatTeethLabel(),
+        treatment: document.getElementById("f-treatment").value.trim(),
+        duration: selectedDuration,
+        caution: modalCautionFlag,
+        side_caution: modalSideCautionFlag,
+        dh_staffs: selectedDhStaffs.slice(),
+        is_brothers: document.getElementById("f-brothers").checked,
+        chart2: document.getElementById("f-chart2").value.trim(),
+        name2: document.getElementById("f-name2").value.trim(),
+        chart3: document.getElementById("f-chart3").value.trim(),
+        name3: document.getElementById("f-name3").value.trim(),
+        note: document.getElementById("f-note").value.trim()
+      };
+      updateNextApptBanner();
       curDate = ds;
       var cEl = document.getElementById("cur-date");
       if (cEl) cEl.value = curDate;
       if (typeof syncDateDisplay === "function") syncDateDisplay();
       await loadAll();
-      document.getElementById("f-date").value = ds;
+      var wrap = document.getElementById("board-wrap");
+      if (wrap) wrap.scrollTop = 0;
+    }
+
+    function openReschedTargetModal(timeStr, laneStr) {
+      var rd = reschedDraft;
+      if (!rd) return;
+      editingId = rd.id;
+      proSel = { pre: "", item: "", act: "", opt: "" };
+      selectedDhStaffs = (rd.dh_staffs || []).slice();
+      modalCautionFlag = Boolean(rd.caution);
+      updateModalCautionBtn();
+      modalSideCautionFlag = Boolean(rd.side_caution);
+      updateModalSideCautionBtn();
       setModalDateHighlight(true);
-      populateTimeOptions(ds);
+      isImplantMode = false; isDeciduousMode = false;
+      var isImp1stEdit = (String(rd.treatment || "").indexOf("インプラント1次") !== -1);
+      syncImplant1stOptionUI(isImp1stEdit);
+      updateModeButtons();
+      initDentalGrid();
+      var detectedCat = detectCatFromTreatment(rd.treatment, laneStr);
+      switchCat(detectedCat, document.getElementById("tab-" + detectedCat));
+      txStep = 1; firstTxLine = "";
+      document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
+      document.getElementById("modal-title").innerText = "📅 日時変更の確定（" + formatDateWithDow(curDate) + "）";
+      document.getElementById("f-next-appt-btn").style.display = "none";
+      document.getElementById("f-reschedule-btn").style.display = "inline-block";
+      document.getElementById("del-appt-btn").style.display = "inline-block";
+      document.getElementById("f-date").value = curDate;
+      populateTimeOptions(curDate);
+      document.getElementById("f-chart").value = rd.chart_no || "";
+      document.getElementById("f-name").value = rd.patient_name || "";
+      document.getElementById("f-lane").value = laneStr || "DR1";
+      if (timeStr) document.getElementById("f-time").value = timeStr;
+      document.getElementById("f-treatment").value = rd.treatment || "";
+      document.getElementById("add-second-tx-btn").style.display = (rd.treatment && rd.treatment.indexOf("\n") === -1) ? "inline-block" : "none";
+      document.getElementById("f-chart2").value = rd.chart2 || "";
+      document.getElementById("f-name2").value = rd.name2 || "";
+      document.getElementById("f-chart3").value = rd.chart3 || "";
+      document.getElementById("f-name3").value = rd.name3 || "";
+      if (currentCat === "dh") renderDhStaffPicker(selectedDhStaffs.length > 0);
+      document.getElementById("f-note").value = rd.note || "";
+      var isBro = !isImp1stEdit && Boolean(rd.is_brothers);
+      document.getElementById("f-brothers").checked = isBro;
+      document.getElementById("brothers-box").style.display = isBro ? "block" : "none";
+      document.getElementById("f-squeeze-chk").checked = !isImp1stEdit && (laneStr === "SQUEEZE");
+      selectedTeeth = []; wholeArchLabel = rd.part || "";
+      updatePartPreview(); setDuration(Number(rd.duration || 30));
+      updateSelectedTxBadge();
+      checkFormReady();
+      var activeTab = document.querySelector(".tab-btn.active");
+      if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
       var modalEl = document.getElementById("appt-modal");
       modalEl.style.display = "flex";
       var scrollEl = modalEl.querySelector(".modal-scroll");
       if (scrollEl) scrollEl.scrollTop = 0;
-      document.getElementById("status").innerText = "📅 変更先候補日（" + formatDateWithDow(ds) + "）へ移動しました。空き時間・枠を選んで「保存する」を押してください";
     }
+
 
     function openEditModal(id) {
       var a = appts.find(function(x){ return x.id === id; });
@@ -2917,9 +3001,6 @@
       var scrollEl = modalEl.querySelector(".modal-scroll");
       if (scrollEl) scrollEl.scrollTop = 0;
     }
-
-
-
 
 
 
@@ -3184,7 +3265,6 @@
       }
 
 
-
       if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
         var freeDh = ["DH1", "DH2", "DH3"].find(function(ln) {
           return !checkList.some(function(x){ return x.id !== editingId && x.lane === ln && x.start_time === targetTime; });
@@ -3233,7 +3313,6 @@
       var savedId = editingId;
 
 
-
       try {
         var resTxt = await res.text();
         if (resTxt) {
@@ -3258,6 +3337,11 @@
         clearNextApptDraft();
       }
 
+      if (reschedDraft) {
+        reschedDraft = null;
+        updateNextApptBanner();
+      }
+
       document.getElementById("appt-modal").style.display = "none";
       if (targetDate !== curDate) {
         selectSearchAppt(targetDate, savedId);
@@ -3268,9 +3352,15 @@
     document.getElementById("del-appt-btn").onclick = async function() {
       if (!editingId || !confirm("この予約を削除しますか？")) return;
       await api("/appointments?id=eq." + editingId, { method: "DELETE" });
+      if (reschedDraft) {
+        reschedDraft = null;
+        updateNextApptBanner();
+      }
       document.getElementById("appt-modal").style.display = "none";
       await loadAll();
     };
+
+
 
 
 
@@ -3393,7 +3483,7 @@
 
 
 
-    // ここから a-38
+        // ここから a-38
     function buildPsCardHtml(a, isDr, isMulti) {
       var rawNote = String(a.note || "");
       var isCaution = rawNote.indexOf("【要注意】") !== -1;
@@ -3470,6 +3560,7 @@
         }
       });
 
+
       var colgroupHtml = hasPriority
         ? ('<colgroup>' +
             '<col style="width:4.5%;">' +
@@ -3528,6 +3619,7 @@
             return '<td>' + innerHtml + '</td>';
           }
 
+
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
@@ -3564,13 +3656,12 @@
         '</div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.7.34　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.7.35　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
 
       window.print();
     }
   </script>
 </body>
 </html>
-
 
 
