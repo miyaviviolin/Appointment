@@ -1627,7 +1627,8 @@
       isImplant1stMode = Boolean(isImp1st);
       var row = document.getElementById("dur-btn-row");
       var chkCol = document.getElementById("special-chk-col");
-      var mins = isImplant1stMode ? [60, 90, 120, 150] :;
+            var mins = isImplant1stMode ? [60, 90, 120, 150] : [10, 15, 30, 45, 60];
+
       if (row) {
         row.innerHTML = mins.map(function(m) {
           return '<button type="button" class="dur-btn" data-min="' + m + '" onclick="setDuration(' + m + ')">' + m + '分</button>';
