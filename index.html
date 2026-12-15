@@ -547,7 +547,6 @@
       </div>
     </div>
   </div>
-
   <div class="modal" id="free-modal">
     <div class="modal-body" style="max-width:520px;">
       <h3 style="margin:0 0 10px; text-align:center; color:#c05621;">⚡ 最も近い空き枠検索</h3>
@@ -606,45 +605,45 @@
       </div>
     </div>
   </div>
-
-
-    <!-- ここから a-9 -->
-    <div id="next-appt-banner" style="display:none; align-items:center; justify-content:center; gap:10px; background:#fffaf0; border:2px solid #dd6b20; color:#7b341e; padding:5px 12px; border-radius:10px; font-size:13px; font-weight:bold; margin-bottom:5px; flex-shrink:0;">
-      <span id="next-appt-banner-text"></span>
-      <button type="button" class="btn btn-sm" style="background:#fed7d7; color:#742a2a; padding:2px 8px;" onclick="clearNextApptDraft()">✕ 解除</button>
-    </div>
-    <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
-    <div class="main-split">
-      <div class="left-pane">
-        <div class="board-wrap" id="board-wrap"></div>
+       <!-- ここから a-14 -->
+  <div class="modal" id="role-modal">
+    <div class="modal-body" style="max-width:460px;">
+      <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 医院設定・データ管理</h3>
+      <p style="font-size:11px; color:#4a5568; margin:0 0 10px; text-align:center;">
+        ※「社員DH」「社員DA」「パDH昼」「パ受付」を設定すると、年休カレンダーの予定と連動してDr・DH枠数が自動調整されます
+      </p>
+      <div class="modal-scroll" id="role-list" style="max-height:240px;"></div>
+      <div style="margin-top:10px; padding:9px; background:#fffaf0; border:1.5px solid #fbd38d; border-radius:11px; text-align:center; display:flex; flex-direction:column; gap:7px;">
+        <div style="font-size:11px; font-weight:bold; color:#9c4221;">▼ データメンテナンス</div>
+        <button type="button" class="btn btn-blue btn-sm" id="move-dr3-btn" style="width:100%; padding:7px; font-size:12px;" onclick="moveTargetDr3ToSqueeze()">🔄 本日以降の平日午後・土曜のDr3予約をねじ込み枠へ一括移動</button>
+        <button type="button" class="btn btn-orange btn-sm" id="clean-space-btn" style="width:100%; padding:7px; font-size:12px;" onclick="cleanupAllPatientNameSpaces()">🧹 登録済み患者氏名のスペースを一括除去する</button>
       </div>
-      <div class="right-pane">
-        <div class="week-nav">
-          <button type="button" class="btn btn-sm" id="week-prev-btn" onclick="shiftWeek(-1)">◀</button>
-          <div style="display:flex; align-items:center; gap:5px;">
-            <strong id="week-title" style="font-size:12px; color:#285e61;">週間表示</strong>
-            <button type="button" class="btn btn-week-this" onclick="resetWeekToThis()">今週</button>
-          </div>
-          <button type="button" class="btn btn-sm" id="week-next-btn" onclick="shiftWeek(1)">▶</button>
-        </div>
-        <div class="week-dual" id="week-grid"></div>
-        <div style="display:flex; justify-content:center; gap:6px; font-size:10px; font-weight:bold; color:#4a5568; margin-top:5px;">
-          <span><i style="display:inline-block;width:8px;height:8px;background:#f7fafc;border:1px solid #cbd5e0;"></i>空</span>
-          <span><i style="display:inline-block;width:8px;height:8px;background:#bee3f8;"></i>少</span>
-          <span><i style="display:inline-block;width:8px;height:8px;background:#63b3ed;"></i>中</span>
-          <span><i style="display:inline-block;width:8px;height:8px;background:#2b6cb0;"></i>多</span>
-          <span><i style="display:inline-block;width:8px;height:8px;background:#1a365d;"></i>満</span>
-        </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('role-modal').style.display='none'; loadAll();">閉じる</button>
       </div>
-    </div>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
-      <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.7.27　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
-      <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
 
-      <div class="modal" id="import-modal">
+  <div class="modal" id="visitor-modal">
+    <div class="modal-body" style="max-width:440px;">
+      <h3 id="vis-modal-title" style="margin:0 0 10px; text-align:center; color:#553c9a;">📦 訪問客・業者予定の登録</h3>
+      <div class="sec-box">
+        <label class="sec-lbl">① 訪問時間</label>
+        <select id="v-time" style="margin-bottom:10px;"></select>
+        <label class="sec-lbl">② 訪問先・業者名（必須）</label>
+        <div id="vis-frequent-area" class="preset-grid" style="margin-bottom:8px; display:none;"></div>
+        <input type="text" id="v-name" lang="ja" class="ime-ja" placeholder="業者名・来客名を入力（3回以上の登録で自動ボタン化）" oninput="document.getElementById('save-vis-btn').disabled=!this.value.trim()">
+        <label class="sec-lbl" style="margin-top:8px;">③ 用件・メモ（任意）</label>
+        <input type="text" id="v-note" lang="ja" class="ime-ja" placeholder="例：13:00頃、裏口対応など">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="del-vis-btn" style="display:none;">削除</button>
+        <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('visitor-modal').style.display='none'">閉じる</button>
+        <button type="button" class="btn btn-primary" id="save-vis-btn" style="flex:1.5; background:#6b46c1 !important;" disabled>保存する</button>
+      </div>
+    </div>
+  </div>
+    <div class="modal" id="import-modal">
     <div class="modal-body" style="max-width:940px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#44337a; font-size:18px;">📥 アナログ予約表 一括取り込み</h3>
       <div class="modal-scroll">
@@ -669,99 +668,6 @@
 
   <div class="auth-overlay" id="clinic-auth-modal"></div>
   <div id="print-sheet"></div>
-
-    <script>
-    // ここから a-14 (JS開始)
-    var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
-    var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
-    var curDate = "", appts = [], staffs = [], dayLeaves = [], holidays = {}, customClosed = {};
-    var drSlotsAm = 3, drSlotsPm = 2, dhSlotsAm = 3, dhSlotsLunch = 3, dhSlotsPm = 2, manualOverride = false, weekOffset = 1;
-    var editingId = null, selectedDuration = 30, selectedTeeth = [], wholeArchLabel = "", freeTargetType = "DR";
-    var proSel = { pre: "", item: "", act: "", opt: "" };
-    var urgentSel = { mid: "", sub: "", detail: "" };
-    var txStep = 1, firstTxLine = "", isImplantMode = false, isDeciduousMode = false, deArch = "", currentCat = "dh";
-    var importRows = [];
-    var selectedDhStaffs = [];
-    var modalCautionFlag = false;
-    var modalSideCautionFlag = false;
-
-        function getClinicPass() {
-      return localStorage.getItem("fdc_clinic_pass") || "";
-    }
-    function renderClinicAuthBox() {
-      var modal = document.getElementById("clinic-auth-modal");
-      if (!modal) return;
-      modal.innerHTML =
-        '<div class="auth-box">' +
-          '<h3 style="margin:0 0 8px; color:#1a365d;">🔒 クリニック専用認証</h3>' +
-          '<p style="font-size:12px; color:#2d3748; margin:0 0 12px;">初回のみ医院パスコードを入力してください</p>' +
-          '<input type="text" id="clinic-pass-input" autocomplete="off" placeholder="パスコードを入力" onkeydown="if(event.key===\'Enter\')saveClinicPass()" style="margin-bottom:12px; text-align:center; -webkit-text-security:disc;">' +
-          '<button type="button" class="btn btn-blue" onclick="saveClinicPass()" style="width:100%; padding:11px;">認証して開く</button>' +
-        '</div>';
-      modal.style.display = "flex";
-      setTimeout(function(){ var el = document.getElementById("clinic-pass-input"); if (el) el.focus(); }, 50);
-    }
-    function saveClinicPass() {
-      var el = document.getElementById("clinic-pass-input");
-      var v = el ? el.value.trim() : "";
-      if (!v) return;
-      localStorage.setItem("fdc_clinic_pass", v);
-      var modal = document.getElementById("clinic-auth-modal");
-      if (modal) { modal.style.display = "none"; modal.innerHTML = ""; }
-      loadAll();
-    }
-    function openClinicReauth() {
-      renderClinicAuthBox();
-    }
-    function checkClinicAuth() {
-      if (!getClinicPass()) {
-        renderClinicAuthBox();
-        return false;
-      }
-      return true;
-    }
-    checkClinicAuth();
-
-          function updateModalCautionBtn() {
-      var btn = document.getElementById("f-caution-btn");
-      if (!btn) return;
-      if (modalCautionFlag) {
-        btn.innerText = "⚠️ 要注意患者：ON";
-        btn.style.background = "#fed7d7";
-        btn.style.borderColor = "#e53e3e";
-        btn.style.color = "#c53030";
-      } else {
-        btn.innerText = "⚠️ 要注意：OFF";
-        btn.style.background = "#fff";
-        btn.style.borderColor = "#cbd5e0";
-        btn.style.color = "#4a5568";
-      }
-    }
-    function toggleModalCaution() {
-      modalCautionFlag = !modalCautionFlag;
-      updateModalCautionBtn();
-    }
-
-    function updateModalSideCautionBtn() {
-      var btn = document.getElementById("f-side-caution-btn");
-      if (!btn) return;
-      if (modalSideCautionFlag) {
-        btn.innerHTML = "<span>横注意</span><span>ON</span>";
-        btn.style.background = "#3182ce";
-        btn.style.borderColor = "#1a365d";
-        btn.style.color = "#ffffff";
-      } else {
-        btn.innerHTML = "<span>横注意</span><span>OFF</span>";
-        btn.style.background = "#90cdf4";
-        btn.style.borderColor = "#2b6cb0";
-        btn.style.color = "#1a365d";
-      }
-    }
-    function toggleModalSideCaution() {
-      modalSideCautionFlag = !modalSideCautionFlag;
-      updateModalSideCautionBtn();
-    }
-
 
 
         // ここから a-15
