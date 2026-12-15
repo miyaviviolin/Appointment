@@ -198,7 +198,7 @@
 
 
 
-/* ここから a-7 */
+<!-- ここから a-7 -->
     .zone-major { background: #edf2f7; border: 1px solid #cbd5e0; border-radius: 10px; padding: 7px; margin-bottom: 8px; }
     .zone-minor { background: #ffffff; border: 1px solid #bee3f8; border-radius: 10px; padding: 8px; margin-bottom: 8px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.03); }
     .zone-free { background: #fffbeb; border: 1.5px solid #fbd38d; border-radius: 10px; padding: 8px; }
@@ -238,8 +238,28 @@
     .fm-cell { cursor: pointer; font-weight: bold; color: #a0aec0; transition: all 0.1s; height: 38px; user-select: none; }
     .fm-cell:hover { background: #fffaf0; }
     .fm-cell.active { background: #dd6b20 !important; color: #fff !important; font-weight: 900; }
+    #print-sheet { display: none; }
+    @media print {
+      @page { size: A4 portrait; margin: 10mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; display: block !important; padding: 0 !important; margin: 0 !important; }
+      .box, .modal, .auth-overlay { display: none !important; }
+      #print-sheet { display: block !important; width: 100%; font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; color: #111; }
+      .ps-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #1a365d; padding-bottom: 5px; margin-bottom: 6px; }
+      .ps-title { font-size: 18px; font-weight: 900; color: #1a365d; }
+      .ps-meta { font-size: 11px; text-align: right; line-height: 1.4; }
+      .ps-info-bar { background: #edf2f7 !important; border: 1px solid #a0aec0; border-radius: 5px; padding: 5px 8px; font-size: 11px; margin-bottom: 7px; line-height: 1.45; }
+      .ps-table { width: 100%; border-collapse: collapse; font-size: 11.5px; table-layout: fixed; }
+      .ps-table th, .ps-table td { border: 1px solid #4a5568; padding: 4px 5px; vertical-align: middle; word-break: break-word; }
+      .ps-table th { background: #2b6cb0 !important; color: #fff !important; font-weight: 900; text-align: center; font-size: 11px; }
+      .ps-table tr { break-inside: avoid; page-break-inside: avoid; }
+      .ps-row-pm td { border-top: 2.5px solid #1a365d !important; }
+      .ps-caution { font-weight: 900; color: #c53030; }
+      .ps-footer { margin-top: 6px; text-align: right; font-size: 9.5px; color: #4a5568; }
+    }
   </style>
 </head>
+
 
   <!-- ここから a-8 -->
 <body>
@@ -264,6 +284,7 @@
       <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap; margin-left:auto;">
         <button type="button" class="btn btn-blue btn-top-action" id="open-search-btn">🔍 患者検索</button>
         <button type="button" class="btn btn-primary btn-top-action" id="new-appt-btn">＋ 新規予約</button>
+        <button type="button" class="btn btn-top-action" style="background:#edf2f7; border:1.5px solid #cbd5e0; color:#1a365d;" onclick="printDailyList()">🖨️ 印刷</button>
         <button type="button" class="btn btn-top-action btn-top-2line" style="background:#e9d8fd; color:#44337a;" id="open-import-btn"><span>JSON</span><span>一括取込</span></button>
         <button type="button" class="btn btn-top-action" id="open-role-btn">管理・設定</button>
       </div>
@@ -289,7 +310,6 @@
         <input type="text" id="day-memo-input" lang="ja" class="ime-ja" placeholder="本日の申し送り（例：妊婦検診郵送など）" onchange="saveDayMemo()">
       </div>
     </div>
-
 
 
     <!-- ここから a-9 -->
@@ -323,10 +343,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.7.26　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.7.27　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 
@@ -587,45 +608,43 @@
   </div>
 
 
-       <!-- ここから a-14 -->
-  <div class="modal" id="role-modal">
-    <div class="modal-body" style="max-width:460px;">
-      <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 医院設定・データ管理</h3>
-      <p style="font-size:11px; color:#4a5568; margin:0 0 10px; text-align:center;">
-        ※「社員DH」「社員DA」「パDH昼」「パ受付」を設定すると、年休カレンダーの予定と連動してDr・DH枠数が自動調整されます
-      </p>
-      <div class="modal-scroll" id="role-list" style="max-height:240px;"></div>
-      <div style="margin-top:10px; padding:9px; background:#fffaf0; border:1.5px solid #fbd38d; border-radius:11px; text-align:center; display:flex; flex-direction:column; gap:7px;">
-        <div style="font-size:11px; font-weight:bold; color:#9c4221;">▼ データメンテナンス</div>
-        <button type="button" class="btn btn-blue btn-sm" id="move-dr3-btn" style="width:100%; padding:7px; font-size:12px;" onclick="moveTargetDr3ToSqueeze()">🔄 本日以降の平日午後・土曜のDr3予約をねじ込み枠へ一括移動</button>
-        <button type="button" class="btn btn-orange btn-sm" id="clean-space-btn" style="width:100%; padding:7px; font-size:12px;" onclick="cleanupAllPatientNameSpaces()">🧹 登録済み患者氏名のスペースを一括除去する</button>
+    <!-- ここから a-9 -->
+    <div id="next-appt-banner" style="display:none; align-items:center; justify-content:center; gap:10px; background:#fffaf0; border:2px solid #dd6b20; color:#7b341e; padding:5px 12px; border-radius:10px; font-size:13px; font-weight:bold; margin-bottom:5px; flex-shrink:0;">
+      <span id="next-appt-banner-text"></span>
+      <button type="button" class="btn btn-sm" style="background:#fed7d7; color:#742a2a; padding:2px 8px;" onclick="clearNextApptDraft()">✕ 解除</button>
+    </div>
+    <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
+    <div class="main-split">
+      <div class="left-pane">
+        <div class="board-wrap" id="board-wrap"></div>
       </div>
-      <div class="modal-footer">
-        <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('role-modal').style.display='none'; loadAll();">閉じる</button>
+      <div class="right-pane">
+        <div class="week-nav">
+          <button type="button" class="btn btn-sm" id="week-prev-btn" onclick="shiftWeek(-1)">◀</button>
+          <div style="display:flex; align-items:center; gap:5px;">
+            <strong id="week-title" style="font-size:12px; color:#285e61;">週間表示</strong>
+            <button type="button" class="btn btn-week-this" onclick="resetWeekToThis()">今週</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="week-next-btn" onclick="shiftWeek(1)">▶</button>
+        </div>
+        <div class="week-dual" id="week-grid"></div>
+        <div style="display:flex; justify-content:center; gap:6px; font-size:10px; font-weight:bold; color:#4a5568; margin-top:5px;">
+          <span><i style="display:inline-block;width:8px;height:8px;background:#f7fafc;border:1px solid #cbd5e0;"></i>空</span>
+          <span><i style="display:inline-block;width:8px;height:8px;background:#bee3f8;"></i>少</span>
+          <span><i style="display:inline-block;width:8px;height:8px;background:#63b3ed;"></i>中</span>
+          <span><i style="display:inline-block;width:8px;height:8px;background:#2b6cb0;"></i>多</span>
+          <span><i style="display:inline-block;width:8px;height:8px;background:#1a365d;"></i>満</span>
+        </div>
       </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
+      <div style="width:76px;"></div>
+      <div class="ver-foot" style="margin:0;">Ver.4.7.27　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
 
-  <div class="modal" id="visitor-modal">
-    <div class="modal-body" style="max-width:440px;">
-      <h3 id="vis-modal-title" style="margin:0 0 10px; text-align:center; color:#553c9a;">📦 訪問客・業者予定の登録</h3>
-      <div class="sec-box">
-        <label class="sec-lbl">① 訪問時間</label>
-        <select id="v-time" style="margin-bottom:10px;"></select>
-        <label class="sec-lbl">② 訪問先・業者名（必須）</label>
-        <div id="vis-frequent-area" class="preset-grid" style="margin-bottom:8px; display:none;"></div>
-        <input type="text" id="v-name" lang="ja" class="ime-ja" placeholder="業者名・来客名を入力（3回以上の登録で自動ボタン化）" oninput="document.getElementById('save-vis-btn').disabled=!this.value.trim()">
-        <label class="sec-lbl" style="margin-top:8px;">③ 用件・メモ（任意）</label>
-        <input type="text" id="v-note" lang="ja" class="ime-ja" placeholder="例：13:00頃、裏口対応など">
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="del-vis-btn" style="display:none;">削除</button>
-        <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('visitor-modal').style.display='none'">閉じる</button>
-        <button type="button" class="btn btn-primary" id="save-vis-btn" style="flex:1.5; background:#6b46c1 !important;" disabled>保存する</button>
-      </div>
-    </div>
-  </div>
-    <div class="modal" id="import-modal">
+      <div class="modal" id="import-modal">
     <div class="modal-body" style="max-width:940px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#44337a; font-size:18px;">📥 アナログ予約表 一括取り込み</h3>
       <div class="modal-scroll">
@@ -649,8 +668,9 @@
   </div>
 
   <div class="auth-overlay" id="clinic-auth-modal"></div>
+  <div id="print-sheet"></div>
 
-  <script>
+    <script>
     // ここから a-14 (JS開始)
     var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
     var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
@@ -702,7 +722,7 @@
     }
     checkClinicAuth();
 
-    function updateModalCautionBtn() {
+          function updateModalCautionBtn() {
       var btn = document.getElementById("f-caution-btn");
       if (!btn) return;
       if (modalCautionFlag) {
@@ -741,8 +761,6 @@
       modalSideCautionFlag = !modalSideCautionFlag;
       updateModalSideCautionBtn();
     }
-
-
 
 
 
@@ -3097,7 +3115,8 @@
       if (dupSameId) {
         return alert("⚠️ エラー：同じ日時（" + formatDateWithDow(targetDate) + " " + targetTime + "）に、同じID（" + chartVal + "：" + dupSameId.patient_name + " 様）の予約がすでに登録されています。");
       }
-      if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
+
+            if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
         var freeDh = ["DH1", "DH2", "DH3"].find(function(ln) {
           return !checkList.some(function(x){ return x.id !== editingId && x.lane === ln && x.start_time === targetTime; });
         });
@@ -3180,7 +3199,8 @@
       document.getElementById("appt-modal").style.display = "none";
       await loadAll();
     };
-    var editingVisitorId = null;
+
+          var editingVisitorId = null;
 
     async function saveDayMemo() {
       var memoVal = document.getElementById("day-memo-input").value.trim();
@@ -3291,7 +3311,119 @@
       document.getElementById("visitor-modal").style.display = "none";
       await loadAll();
     };
+
+          function printDailyList() {
+      var sheet = document.getElementById("print-sheet");
+      if (!sheet) return;
+      var laneLabels = {
+        DR1: "Dr 1", DR2: "Dr 2", DR3: "Dr 3",
+        DH1: "DH 1", DH2: "DH 2", DH3: "DH 3",
+        SQUEEZE: "ねじ込み", PRIORITY: "最優先", VISITOR: "訪問客"
+      };
+      var laneOrder = { DR1: 1, DR2: 2, DR3: 3, DH1: 4, DH2: 5, DH3: 6, SQUEEZE: 7, PRIORITY: 8, VISITOR: 9 };
+
+      var sorted = appts.slice().sort(function(a, b) {
+        var ta = timeToMin(a.start_time || "00:00");
+        var tb = timeToMin(b.start_time || "00:00");
+        if (ta !== tb) return ta - tb;
+        var la = laneOrder[a.lane] || 99;
+        var lb = laneOrder[b.lane] || 99;
+        if (la !== lb) return la - lb;
+        return a.id - b.id;
+      });
+
+      var totalPts = appts.reduce(function(sum, a) {
+        if (a.lane === "VISITOR") return sum;
+        return sum + (a.is_brothers ? 3 : 1);
+      }, 0);
+
+      var now = new Date();
+      var printedAt = now.getFullYear() + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getDate()).padStart(2, "0") + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+      var infoItems = [];
+      var memoVal = (document.getElementById("day-memo-input") && document.getElementById("day-memo-input").value.trim()) || "";
+      if (memoVal) infoItems.push("<strong>📌 本日の申し送り：</strong>" + escapeHtml(memoVal));
+      var realLeaves = dayLeaves.filter(function(l) { return l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
+      if (realLeaves.length) {
+        infoItems.push("<strong>🗓️ 年休・シフト：</strong>" + realLeaves.map(function(l) { return escapeHtml(l.name + "(" + l.type + ")"); }).join(" / "));
+      }
+      var halfClosed = getHalfClosedForDate(curDate, dayLeaves);
+      if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
+      if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
+
+      var pmBoundary = (getDow(curDate) === 6) ? (14 * 60 + 30) : (15 * 60);
+      var passedPm = false;
+
+      var rowsHtml = "";
+      if (!sorted.length) {
+        rowsHtml = '<tr><td colspan="7" style="text-align:center; padding:24px; color:#4a5568;">本日の予約はありません</td></tr>';
+      } else {
+        rowsHtml = sorted.map(function(a) {
+          var sm = timeToMin(a.start_time || "00:00");
+          var pmCls = "";
+          if (!passedPm && sm >= pmBoundary) {
+            passedPm = true;
+            pmCls = ' class="ps-row-pm"';
+          }
+          var rawNote = String(a.note || "");
+          var isCaution = rawNote.indexOf("【要注意】") !== -1;
+          var isSideCaution = rawNote.indexOf("【横注意】") !== -1;
+          var dhMatch = rawNote.match(/【担当DH:([^】]+)】/);
+          var dhTag = dhMatch ? ("担当:" + dhMatch[1]) : "";
+          var cleanNote = rawNote
+            .replace(/【要注意】\n?/g, "")
+            .replace(/【横注意】\n?/g, "")
+            .replace(/【担当DH:[^】]+】\n?/g, "")
+            .trim();
+
+          var noteParts = [];
+          if (isSideCaution) noteParts.push("[横注意]");
+          if (dhTag) noteParts.push(dhTag);
+          if (cleanNote) noteParts.push(cleanNote.replace(/\n/g, " / "));
+
+          var nameHtml = (isCaution ? '<span class="ps-caution">⚠️ </span>' : '') +
+            (a.is_brothers ? '[3きょうだい] ' : '') +
+            '<strong' + (isCaution ? ' class="ps-caution"' : '') + '>' + escapeHtml(a.patient_name) + '</strong>';
+          var txHtml = escapeHtml(a.treatment || "").replace(/\n/g, " / ");
+          var laneStr = laneLabels[a.lane] || a.lane;
+
+          return '<tr' + pmCls + '>' +
+            '<td style="text-align:center; font-weight:bold;">' + escapeHtml(a.start_time) + '</td>' +
+            '<td style="text-align:center; font-weight:bold;">' + escapeHtml(laneStr) + '</td>' +
+            '<td style="text-align:center;">' + escapeHtml(a.chart_no) + '</td>' +
+            '<td>' + nameHtml + '</td>' +
+            '<td style="text-align:center; font-family:\'MS Gothic\',sans-serif; font-weight:bold;">' + escapeHtml(a.part || "") + '</td>' +
+            '<td style="font-weight:bold;">' + txHtml + '</td>' +
+            '<td style="font-size:10.5px;">' + (a.lane === "VISITOR" ? "" : (a.duration + "分 ")) + escapeHtml(noteParts.join(" / ")) + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+
+      sheet.innerHTML =
+        '<div class="ps-header">' +
+          '<div class="ps-title">診療予約一覧表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div>' +
+          '<div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>（枠数：' + sorted.length + '件）<br>印刷日時：' + printedAt + '</div>' +
+        '</div>' +
+        (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
+        '<table class="ps-table">' +
+          '<colgroup>' +
+            '<col style="width:7%;">' +
+            '<col style="width:9%;">' +
+            '<col style="width:8%;">' +
+            '<col style="width:17%;">' +
+            '<col style="width:11%;">' +
+            '<col style="width:24%;">' +
+            '<col style="width:24%;">' +
+          '</colgroup>' +
+          '<thead><tr><th>時間</th><th>担当枠</th><th>ID</th><th>患者氏名</th><th>部位</th><th>処置内容</th><th>時間・備考</th></tr></thead>' +
+          '<tbody>' + rowsHtml + '</tbody>' +
+        '</table>' +
+        '<div class="ps-footer">Ver.4.7.27　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+
+      window.print();
+    }
   </script>
 </body>
 </html>
+
 
