@@ -547,7 +547,8 @@
       </div>
     </div>
   </div>
-  <div class="modal" id="free-modal">
+
+    <div class="modal" id="free-modal">
     <div class="modal-body" style="max-width:520px;">
       <h3 style="margin:0 0 10px; text-align:center; color:#c05621;">⚡ 最も近い空き枠検索</h3>
       <div class="sec-box">
@@ -605,7 +606,8 @@
       </div>
     </div>
   </div>
-       <!-- ここから a-14 -->
+
+         <!-- ここから a-14 -->
   <div class="modal" id="role-modal">
     <div class="modal-body" style="max-width:460px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 医院設定・データ管理</h3>
@@ -643,7 +645,8 @@
       </div>
     </div>
   </div>
-    <div class="modal" id="import-modal">
+
+      <div class="modal" id="import-modal">
     <div class="modal-body" style="max-width:940px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#44337a; font-size:18px;">📥 アナログ予約表 一括取り込み</h3>
       <div class="modal-scroll">
@@ -669,8 +672,99 @@
   <div class="auth-overlay" id="clinic-auth-modal"></div>
   <div id="print-sheet"></div>
 
+    <script>
+    // ここから a-14 (JS開始)
+    var SB_URL = "https://" + "krwddlhwqkgggyxdcncn" + ".supabase.co/rest/v1";
+    var SB_KEY = "sb_publishable_nfJsyzjRbQ8jeIHgVHwoqg_-B1glb0G";
+    var curDate = "", appts = [], staffs = [], dayLeaves = [], holidays = {}, customClosed = {};
+    var drSlotsAm = 3, drSlotsPm = 2, dhSlotsAm = 3, dhSlotsLunch = 3, dhSlotsPm = 2, manualOverride = false, weekOffset = 1;
+    var editingId = null, selectedDuration = 30, selectedTeeth = [], wholeArchLabel = "", freeTargetType = "DR";
+    var proSel = { pre: "", item: "", act: "", opt: "" };
+    var urgentSel = { mid: "", sub: "", detail: "" };
+    var txStep = 1, firstTxLine = "", isImplantMode = false, isDeciduousMode = false, deArch = "", currentCat = "dh";
+    var importRows = [];
+    var selectedDhStaffs = [];
+    var modalCautionFlag = false;
+    var modalSideCautionFlag = false;
 
-        // ここから a-15
+        function getClinicPass() {
+      return localStorage.getItem("fdc_clinic_pass") || "";
+    }
+    function renderClinicAuthBox() {
+      var modal = document.getElementById("clinic-auth-modal");
+      if (!modal) return;
+      modal.innerHTML =
+        '<div class="auth-box">' +
+          '<h3 style="margin:0 0 8px; color:#1a365d;">🔒 クリニック専用認証</h3>' +
+          '<p style="font-size:12px; color:#2d3748; margin:0 0 12px;">初回のみ医院パスコードを入力してください</p>' +
+          '<input type="text" id="clinic-pass-input" autocomplete="off" placeholder="パスコードを入力" onkeydown="if(event.key===\'Enter\')saveClinicPass()" style="margin-bottom:12px; text-align:center; -webkit-text-security:disc;">' +
+          '<button type="button" class="btn btn-blue" onclick="saveClinicPass()" style="width:100%; padding:11px;">認証して開く</button>' +
+        '</div>';
+      modal.style.display = "flex";
+      setTimeout(function(){ var el = document.getElementById("clinic-pass-input"); if (el) el.focus(); }, 50);
+    }
+    function saveClinicPass() {
+      var el = document.getElementById("clinic-pass-input");
+      var v = el ? el.value.trim() : "";
+      if (!v) return;
+      localStorage.setItem("fdc_clinic_pass", v);
+      var modal = document.getElementById("clinic-auth-modal");
+      if (modal) { modal.style.display = "none"; modal.innerHTML = ""; }
+      loadAll();
+    }
+    function openClinicReauth() {
+      renderClinicAuthBox();
+    }
+    function checkClinicAuth() {
+      if (!getClinicPass()) {
+        renderClinicAuthBox();
+        return false;
+      }
+      return true;
+    }
+    checkClinicAuth();
+
+          function updateModalCautionBtn() {
+      var btn = document.getElementById("f-caution-btn");
+      if (!btn) return;
+      if (modalCautionFlag) {
+        btn.innerText = "⚠️ 要注意患者：ON";
+        btn.style.background = "#fed7d7";
+        btn.style.borderColor = "#e53e3e";
+        btn.style.color = "#c53030";
+      } else {
+        btn.innerText = "⚠️ 要注意：OFF";
+        btn.style.background = "#fff";
+        btn.style.borderColor = "#cbd5e0";
+        btn.style.color = "#4a5568";
+      }
+    }
+    function toggleModalCaution() {
+      modalCautionFlag = !modalCautionFlag;
+      updateModalCautionBtn();
+    }
+
+    function updateModalSideCautionBtn() {
+      var btn = document.getElementById("f-side-caution-btn");
+      if (!btn) return;
+      if (modalSideCautionFlag) {
+        btn.innerHTML = "<span>横注意</span><span>ON</span>";
+        btn.style.background = "#3182ce";
+        btn.style.borderColor = "#1a365d";
+        btn.style.color = "#ffffff";
+      } else {
+        btn.innerHTML = "<span>横注意</span><span>OFF</span>";
+        btn.style.background = "#90cdf4";
+        btn.style.borderColor = "#2b6cb0";
+        btn.style.color = "#1a365d";
+      }
+    }
+    function toggleModalSideCaution() {
+      modalSideCautionFlag = !modalSideCautionFlag;
+      updateModalSideCautionBtn();
+    }
+
+              // ここから a-15
     var PRESETS = {
       dh: [
         { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
@@ -690,7 +784,8 @@
         { name: "トレー用印象", min: 30 }, { name: "上部構造印象", min: 30 }, { name: "上部構造set", min: 30 },
         { name: "10N確認", min: 30 }, { name: "オーバーホール", min: 30 }, { name: "X-p", min: 30 }, { name: "sp", min: 10 }
       ],
-      de: [
+
+            de: [
         { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30, needTaigo: true }, { name: "FD-Cimp", min: 30, needTaigo: true },
         { name: "BT", min: 30, needTaigo: true }, { name: "TF", min: 30 }, { name: "TF（TOP）", min: 30 },
         { name: "完成", min: 30 }, { name: "Adj", min: 30 }, { name: "De新製したい", min: 30 }, { name: "Deハセツ", min: 30 },
@@ -723,7 +818,7 @@
       ]
     };
 
-    var URGENT_TREE = {
+          var URGENT_TREE = {
       "みてほしい": { min: 30, subs: { "むしば": null, "義歯": null, "咬合": null, "粘膜系": null, "全体": null } },
       "検診": { min: 30, subs: { "のみ": null, "ひっかかった": null } },
       "相談": { min: 30, subs: { "矯正": null, "義歯": null, "治療全般": null } },
@@ -739,7 +834,7 @@
       }
     };
 
-
+      
 
             // ここから a-16
     function compactPtName(s) {
