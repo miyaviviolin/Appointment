@@ -367,10 +367,12 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.7.28　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.7.29　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
+
 
 
 
@@ -3141,7 +3143,7 @@
       }
 
 
-            if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
+      if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
         var freeDh = ["DH1", "DH2", "DH3"].find(function(ln) {
           return !checkList.some(function(x){ return x.id !== editingId && x.lane === ln && x.start_time === targetTime; });
         });
@@ -3189,7 +3191,7 @@
       var savedId = editingId;
 
 
-            try {
+      try {
         var resTxt = await res.text();
         if (resTxt) {
           var savedRows = JSON.parse(resTxt);
@@ -3247,7 +3249,7 @@
     }
 
 
-          async function loadFrequentVisitors() {
+    async function loadFrequentVisitors() {
       var area = document.getElementById("vis-frequent-area");
       if (!area) return;
       area.style.display = "none";
@@ -3304,6 +3306,7 @@
     }
 
 
+
           function pickVisitorPreset(name, note) {
       document.getElementById("v-name").value = name;
       if (note && !document.getElementById("v-note").value.trim()) {
@@ -3356,7 +3359,7 @@
       var printedAt = now.getFullYear() + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getDate()).padStart(2, "0") + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
 
 
-            var infoItems = [];
+      var infoItems = [];
       var memoVal = (document.getElementById("day-memo-input") && document.getElementById("day-memo-input").value.trim()) || "";
       if (memoVal) infoItems.push("<strong>📌 申し送り：</strong>" + escapeHtml(memoVal));
       var realLeaves = dayLeaves.filter(function(l) { return l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
@@ -3442,7 +3445,8 @@
       }).join("");
 
 
-            sheet.innerHTML =
+      sheet.style.cssText = "display:block; position:fixed; left:-9999px; top:0; width:198mm; visibility:hidden;";
+      sheet.innerHTML =
         '<div class="ps-header">' +
           '<div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div>' +
           '<div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div>' +
@@ -3452,7 +3456,7 @@
           '<table class="ps-board" id="ps-board-table">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
           '<div id="ps-overlay"></div>' +
         '</div>' +
-        '<div class="ps-footer">Ver.4.7.28　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.7.29　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
 
       var psWrap = document.getElementById("ps-board-wrap");
       var psTbl = document.getElementById("ps-board-table");
@@ -3535,10 +3539,12 @@
         });
       });
       psOv.innerHTML = ovHtml;
+      sheet.style.cssText = "";
       window.print();
     }
   </script>
 </body>
 </html>
+
 
 
