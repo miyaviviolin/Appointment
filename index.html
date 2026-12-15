@@ -1395,49 +1395,56 @@
     }
 
 
-                <!-- ここから a-12 -->
-        <div class="sec-box">
-          <span class="sec-lbl">③ 所要時間・特別オプション</span>
-          <div class="dur-row" id="dur-btn-row">
-            <button type="button" class="dur-btn" data-min="10" onclick="setDuration(10)">10分</button>
-            <button type="button" class="dur-btn" data-min="15" onclick="setDuration(15)">15分</button>
-            <button type="button" class="dur-btn active" data-min="30" onclick="setDuration(30)">30分</button>
-            <button type="button" class="dur-btn" data-min="45" onclick="setDuration(45)">45分</button>
-            <button type="button" class="dur-btn" data-min="60" onclick="setDuration(60)">60分</button>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; width:100%;">
-            <div id="special-chk-col" style="display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0;">
-              <label class="opt-chip" style="margin:0; padding:5px 10px; font-size:12.5px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" id="f-brothers" style="width:14px; height:14px; margin:0;" onchange="onBrothersChange()">3きょうだいF（縦60分枠）</label>
-              <label class="opt-chip" style="margin:0; padding:5px 10px; font-size:12.5px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" id="f-squeeze-chk" style="width:14px; height:14px; margin:0;" onchange="onSqueezeChange()">⚡ ねじ込み枠に入れる</label>
-            </div>
-            <button type="button" id="f-side-caution-btn" onclick="toggleModalSideCaution()" style="width:62px; height:62px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:10px; border:2px solid #2b6cb0; background:#90cdf4; color:#1a365d; font-size:12px; font-weight:900; line-height:1.2; cursor:pointer; padding:2px; box-shadow:0 2px 4px rgba(0,0,0,0.08); margin-left:auto;"><span>横注意</span><span>OFF</span></button>
-          </div>
-          <div id="brothers-box" style="display:none; margin-top:8px; padding:8px; background:#fff5f7; border:1px solid #fbb6ce; border-radius:10px;">
-            <div style="font-size:12px; font-weight:bold; color:#b83280; margin-bottom:6px;">残り2人分の情報を入力してください</div>
-            <div style="display:flex; gap:6px; margin-bottom:6px;">
-              <input type="text" id="f-chart2" maxlength="4" inputmode="numeric" placeholder="2人目 カルテNo" oninput="onChartInput(this, 'f-name2')" style="flex:1;">
-              <input type="text" id="f-name2" lang="ja" class="ime-ja" placeholder="2人目 患者氏名" style="flex:2;">
-            </div>
-            <div style="display:flex; gap:6px;">
-              <input type="text" id="f-chart3" maxlength="4" inputmode="numeric" placeholder="3人目 カルテNo" oninput="onChartInput(this, 'f-name3')" style="flex:1;">
-              <input type="text" id="f-name3" lang="ja" class="ime-ja" placeholder="3人目 患者氏名" style="flex:2;">
-            </div>
-          </div>
-          <div style="margin-top:8px;">
-            <label class="sec-lbl">備考メモ（注意点など）</label>
-            <input type="text" id="f-note" lang="ja" class="ime-ja" placeholder="例：60分指示など">
-          </div>
-        </div>
-      </div>
+     // ここから a-22-2
+    var DH_ORDER = ["菊永", "姫子松", "山下", "大西", "寺田", "矢形", "中村"];
+    function sortDhNames(arr) {
+      return arr.slice().sort(function(a, b) {
+        var ia = DH_ORDER.findIndex(function(k){ return a.indexOf(k) === 0; });
+        var ib = DH_ORDER.findIndex(function(k){ return b.indexOf(k) === 0; });
+        if (ia === -1) ia = 999;
+        if (ib === -1) ib = 999;
+        return ia - ib;
+      });
+    }
 
-      <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="del-appt-btn" style="display:none;">削除</button>
-        <button type="button" class="btn" id="close-modal-btn" style="flex:1;">閉じる</button>
-        <button type="button" class="btn btn-primary" id="save-appt-btn" disabled style="flex:1.5;">保存する</button>
-      </div>
-    </div>
-  </div>
-
+    function renderDhStaffPicker(show) {
+      var box = document.getElementById("dh-staff-picker");
+      if (!box) return;
+      if (!show) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+      var dhRoles = ["DH", "PART_DH", "PART_DH_LUNCH", "PART_DH_AM"];
+      var dhList = staffs.filter(function(s){ return dhRoles.indexOf(s.role) !== -1; });
+      dhList.sort(function(a, b) {
+        var ia = DH_ORDER.findIndex(function(k){ return a.name.indexOf(k) === 0; });
+        var ib = DH_ORDER.findIndex(function(k){ return b.name.indexOf(k) === 0; });
+        if (ia === -1) ia = 999;
+        if (ib === -1) ib = 999;
+        return ia - ib;
+      });
+      if (!dhList.length) {
+        box.style.display = "block";
+        box.innerHTML = '<div style="margin-top:8px; padding:6px 8px; background:#fff5f5; border:1px solid #feb2b2; border-radius:8px; font-size:11px; color:#c53030; font-weight:bold;">※「管理・設定」で社員DH・パDHを設定するとここに名前が表示されます</div>';
+        return;
+      }
+      box.style.display = "block";
+      box.innerHTML =
+        '<div style="margin-top:8px; padding:7px 9px; background:#f0fff4; border:1.5px solid #68d391; border-radius:9px;">' +
+          '<div style="font-size:11px; font-weight:bold; color:#22543d; margin-bottom:5px;">👩‍⚕️ 担当DHを選択（複数選択可・予約枠の右下に赤字表示）</div>' +
+          '<div class="preset-grid">' +
+            dhList.map(function(s) {
+              var isAct = (selectedDhStaffs.indexOf(s.name) !== -1);
+              var st = isAct
+                ? 'background:#e53e3e; color:#fff; border-color:#9b2c2c;'
+                : 'background:#fff; color:#2d3748; border-color:#cbd5e0;';
+              return '<button type="button" class="p-chip" style="' + st + '" onclick="pickDhStaff(\'' + escapeHtml(s.name) + '\')">' + escapeHtml(s.name) + '</button>';
+            }).join("") +
+            '<button type="button" class="p-chip sub" onclick="pickDhStaff(\'\')">指定なし</button>' +
+          '</div>' +
+        '</div>';
+    }
     function pickDhStaff(name) {
       if (!name) {
         selectedDhStaffs = [];
@@ -1535,7 +1542,6 @@
       }
     }
     switchCat("dh", document.querySelector(".tab-btn"));
-
     function applyPresetObj(cat, idx) {
       var list = (PRESETS[cat] || []).slice();
       var p = list[idx];
@@ -1614,7 +1620,6 @@
 
 
 
-
         // ここから a-23
     var isImplant1stMode = false;
 
@@ -1676,7 +1681,6 @@
       var t = document.getElementById("f-treatment").value.trim();
       document.getElementById("save-appt-btn").disabled = !(c && n && t);
     }
-
 
 
 
@@ -2921,130 +2925,6 @@
 
 
 
-    // ここから a-33
-    var reschedWeekOffset = 0;
-
-    function startNextApptFromCurrent() {
-      var chart = document.getElementById("f-chart").value.trim();
-      var name = document.getElementById("f-name").value.trim();
-      if (!chart && !name) return;
-      nextApptDraft = {
-        chart_no: chart,
-        patient_name: name,
-        prev_tx: document.getElementById("f-treatment").value.trim(),
-        caution: modalCautionFlag,
-        dh_staffs: selectedDhStaffs.slice(),
-        is_brothers: document.getElementById("f-brothers").checked,
-        chart2: document.getElementById("f-chart2").value.trim(),
-        name2: document.getElementById("f-name2").value.trim(),
-        chart3: document.getElementById("f-chart3").value.trim(),
-        name3: document.getElementById("f-name3").value.trim()
-      };
-      updateNextApptBanner();
-      document.getElementById("appt-modal").style.display = "none";
-    }
-
-    async function renderReschedDensityHeatmap() {
-      if (reschedWeekOffset < 0) reschedWeekOffset = 0;
-      document.getElementById("resched-prev-btn").disabled = (reschedWeekOffset <= 0);
-      document.getElementById("resched-week-title").innerText = (reschedWeekOffset === 0 ? "今週〜（2週間分）" : (reschedWeekOffset + "週先〜（2週間分）"));
-      document.getElementById("resched-week-grid").innerHTML = '<div style="text-align:center; padding:40px; font-size:13px; font-weight:bold; color:#4a5568;">予約密度を読み込み中...</div>';
-      document.getElementById("resched-week-grid").innerHTML = await buildDualWeekHeatmapHtml(reschedWeekOffset, "pickReschedDate");
-    }
-
-    function shiftReschedWeek(diff) {
-      reschedWeekOffset = Math.max(0, reschedWeekOffset + diff);
-      renderReschedDensityHeatmap();
-    }
-
-    function openRescheduleDensityModal() {
-      var chart = document.getElementById("f-chart").value.trim();
-      var name = document.getElementById("f-name").value.trim();
-      var tx = document.getElementById("f-treatment").value.trim().replace(/\n/g, " / ");
-      document.getElementById("reschedule-pt-info").innerText = "対象患者：" + chart + " " + name + " ｜ " + tx + "（" + selectedDuration + "分）";
-      reschedWeekOffset = 0;
-      document.getElementById("appt-modal").style.display = "none";
-      document.getElementById("reschedule-density-modal").style.display = "flex";
-      renderReschedDensityHeatmap();
-    }
-
-    async function pickReschedDate(ds) {
-      document.getElementById("reschedule-density-modal").style.display = "none";
-      curDate = ds;
-      var cEl = document.getElementById("cur-date");
-      if (cEl) cEl.value = curDate;
-      if (typeof syncDateDisplay === "function") syncDateDisplay();
-      await loadAll();
-      document.getElementById("f-date").value = ds;
-      setModalDateHighlight(true);
-      populateTimeOptions(ds);
-      var modalEl = document.getElementById("appt-modal");
-      modalEl.style.display = "flex";
-      var scrollEl = modalEl.querySelector(".modal-scroll");
-      if (scrollEl) scrollEl.scrollTop = 0;
-      document.getElementById("status").innerText = "📅 変更先候補日（" + formatDateWithDow(ds) + "）へ移動しました。空き時間・枠を選んで「保存する」を押してください";
-    }
-
-    function openEditModal(id) {
-      var a = appts.find(function(x){ return x.id === id; });
-      if (!a) return;
-      editingId = id; proSel = { pre: "", item: "", act: "", opt: "" };
-      selectedDhStaffs = [];
-      modalCautionFlag = (String(a.note || "").indexOf("【要注意】") !== -1);
-      updateModalCautionBtn();
-      modalSideCautionFlag = (String(a.note || "").indexOf("【横注意】") !== -1);
-      updateModalSideCautionBtn();
-      setModalDateHighlight(false);
-      isImplantMode = false; isDeciduousMode = false;
-      updateModeButtons();
-      initDentalGrid();
-      var detectedCat = detectCatFromTreatment(a.treatment, a.lane);
-      var targetTabBtn = document.getElementById("tab-" + detectedCat);
-      switchCat(detectedCat, targetTabBtn);
-      txStep = 1; firstTxLine = "";
-      document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
-      document.getElementById("modal-title").innerText = "予約内容の変更・削除";
-      document.getElementById("f-next-appt-btn").style.display = "inline-block";
-      document.getElementById("f-reschedule-btn").style.display = "inline-block";
-      document.getElementById("del-appt-btn").style.display = "inline-block";
-      var targetDs = a.date || curDate;
-      document.getElementById("f-date").value = targetDs;
-      populateTimeOptions(targetDs);
-      document.getElementById("f-chart").value = a.chart_no || ""; document.getElementById("f-name").value = a.patient_name || "";
-      document.getElementById("f-lane").value = a.lane || "DR1"; document.getElementById("f-time").value = a.start_time || "09:00";
-      document.getElementById("f-treatment").value = a.treatment || "";
-      document.getElementById("add-second-tx-btn").style.display = (a.treatment && a.treatment.indexOf("\n") === -1) ? "inline-block" : "none";
-      document.getElementById("f-chart2").value = ""; document.getElementById("f-name2").value = "";
-      document.getElementById("f-chart3").value = ""; document.getElementById("f-name3").value = "";
-      var restLines = [];
-      (a.note || "").split("\n").forEach(function(ln) {
-        if (ln.indexOf("【要注意】") === 0) return;
-        if (ln.indexOf("【横注意】") === 0) return;
-        if (ln.indexOf("② ") === 0) { var p2 = ln.slice(2).split(" "); document.getElementById("f-chart2").value = p2[0] || ""; document.getElementById("f-name2").value = p2.slice(1).join(" ") || ""; }
-        else if (ln.indexOf("③ ") === 0) { var p3 = ln.slice(2).split(" "); document.getElementById("f-chart3").value = p3[0] || ""; document.getElementById("f-name3").value = p3.slice(1).join(" ") || ""; }
-        else if (ln.indexOf("【担当DH:") === 0) {
-          var rawDh = ln.replace("【担当DH:", "").replace("】", "").trim();
-          selectedDhStaffs = rawDh ? sortDhNames(rawDh.split("・").map(function(s){ return s.trim(); }).filter(Boolean)) : [];
-        }
-        else restLines.push(ln);
-      });
-      if (currentCat === "dh") renderDhStaffPicker(selectedDhStaffs.length > 0);
-      document.getElementById("f-note").value = restLines.join("\n");
-      var isBro = Boolean(a.is_brothers);
-      document.getElementById("f-brothers").checked = isBro;
-      document.getElementById("brothers-box").style.display = isBro ? "block" : "none";
-      document.getElementById("f-squeeze-chk").checked = (a.lane === "SQUEEZE");
-      selectedTeeth = []; wholeArchLabel = a.part || "";
-      updatePartPreview(); setDuration(Number(a.duration || 30));
-      updateSelectedTxBadge();
-      checkFormReady();
-      var activeTab = document.querySelector(".tab-btn.active");
-      if (activeTab && activeTab.textContent.indexOf("補綴") !== -1) renderProMatrix();
-      var modalEl = document.getElementById("appt-modal");
-      modalEl.style.display = "flex";
-      var scrollEl = modalEl.querySelector(".modal-scroll");
-      if (scrollEl) scrollEl.scrollTop = 0;
-    }
 
 
 
