@@ -161,8 +161,7 @@
 
 
 
-    
-/* ここから a-5 */
+<!-- ここから a-5 -->
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     .week-nav { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 5px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e0; }
@@ -174,6 +173,8 @@
     .mini-head { text-align: center; font-size: 9.5px; font-weight: bold; padding: 1.5px 1px; background: #edf2f7; border-bottom: 1px solid #cbd5e0; line-height: 1.1; }
     .mini-head.sat { background: #ebf8ff; color: #2b6cb0; }
     .mini-body { flex: 1; display: flex; flex-direction: column; padding: 1.5px; gap: 1px; }
+    .hm-row { flex: 1; display: flex; gap: 1px; min-height: 0; }
+    .hm-half { flex: 1; border-radius: 1.5px; }
     .hm-cell { flex: 1; border-radius: 2px; }
     .hm-0 { background: #f7fafc; }
     .hm-1 { background: #bee3f8; }
@@ -376,7 +377,8 @@
           <button type="button" class="btn btn-sm" id="week-next-btn" onclick="shiftWeek(1)">▶</button>
         </div>
         <div class="week-dual" id="week-grid"></div>
-        <div style="display:flex; justify-content:center; gap:6px; font-size:10px; font-weight:bold; color:#4a5568; margin-top:5px;">
+        <div style="display:flex; justify-content:center; align-items:center; gap:5px; font-size:10px; font-weight:bold; color:#4a5568; margin-top:5px; flex-wrap:wrap;">
+          <span style="background:#ebf8ff; color:#2b6cb0; padding:0 4px; border-radius:4px; border:1px solid #90cdf4;">左:Dr｜右:DH</span>
           <span><i style="display:inline-block;width:8px;height:8px;background:#f7fafc;border:1px solid #cbd5e0;"></i>空</span>
           <span><i style="display:inline-block;width:8px;height:8px;background:#bee3f8;"></i>少</span>
           <span><i style="display:inline-block;width:8px;height:8px;background:#63b3ed;"></i>中</span>
@@ -387,7 +389,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.7.35　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.8.35　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
@@ -2181,6 +2183,16 @@
       return list;
     }
 
+    function calcDensityLevel(busy, cap) {
+      if (cap <= 0) return 4;
+      if (busy <= 0) return 0;
+      var ratio = busy / cap;
+      if (ratio >= 1) return 4;
+      if (ratio >= 0.66) return 3;
+      if (ratio >= 0.36) return 2;
+      return 1;
+    }
+
     async function buildDualWeekHeatmapHtml(offsetWeeks, clickFnName, numWeeks) {
       var weeks = numWeeks || 2;
       var today = getTodayStr();
@@ -2211,25 +2223,29 @@
             if (sl.time === "14:30" && isSat) return '<div class="hm-break"></div>';
             if (sl.time === "15:00" && !isSat) return '<div class="hm-break"></div>';
             if ((hClosed === "AM" && sl.zone === "am") || (hClosed === "PM" && sl.zone === "pm")) {
-              return '<div class="hm-cell hm-4"></div>';
+              return '<div class="hm-row"><div class="hm-half hm-4"></div><div class="hm-half hm-4"></div></div>';
             }
-            var cap = 4;
+            var drCap = 2, dhCap = 2;
             if (cfg && (cfg.dr_slots || cfg.dh_slots)) {
-              var drC = (sl.zone === "pm") ? Number(cfg.dr_slots_pm != null ? cfg.dr_slots_pm : cfg.dr_slots) : Number(cfg.dr_slots || 3);
-              var dhC = (sl.zone === "pm") ? Number(cfg.dh_slots_pm != null ? cfg.dh_slots_pm : cfg.dh_slots) : Number(cfg.dh_slots || 3);
-              cap = Math.max(1, drC + dhC);
+              drCap = Number((sl.zone === "pm") ? (cfg.dr_slots_pm != null ? cfg.dr_slots_pm : cfg.dr_slots) : (cfg.dr_slots || 3));
+              dhCap = Number((sl.zone === "pm") ? (cfg.dh_slots_pm != null ? cfg.dh_slots_pm : cfg.dh_slots) : (cfg.dh_slots || 3));
             } else {
               var autoS = calcAutoSlotsForZone(sl.zone, ds, dLvs);
-              cap = Math.max(1, autoS.dr + autoS.dh);
+              drCap = autoS.dr;
+              dhCap = autoS.dh;
             }
             var sm = timeToMin(sl.time);
-            var busy = dayData.filter(function(a){
+            var drBusy = 0, dhBusy = 0;
+            dayData.forEach(function(a) {
               var st = timeToMin(a.start_time);
-              return sm >= st && sm < (st + Number(a.duration || 30));
-            }).length;
-            var ratio = busy / cap;
-            var lvl = busy === 0 ? 0 : (ratio >= 1 ? 4 : (ratio >= 0.66 ? 3 : (ratio >= 0.36 ? 2 : 1)));
-            return '<div class="hm-cell hm-' + lvl + '"></div>';
+              if (sm >= st && sm < (st + Number(a.duration || 30))) {
+                if (String(a.lane || "").indexOf("DR") === 0) drBusy++;
+                else if (String(a.lane || "").indexOf("DH") === 0) dhBusy++;
+              }
+            });
+            var drLvl = calcDensityLevel(drBusy, drCap);
+            var dhLvl = calcDensityLevel(dhBusy, dhCap);
+            return '<div class="hm-row"><div class="hm-half hm-' + drLvl + '"></div><div class="hm-half hm-' + dhLvl + '"></div></div>';
           }).join("");
           var md = Number(ds.slice(5,7)) + "/" + Number(ds.slice(8,10));
           var actCls = (ds === curDate) ? " active-day" : "";
@@ -3607,7 +3623,6 @@
       }
       if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
       if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
-
       var hasPriority = appts.some(function(a) { return a.lane === "PRIORITY"; });
       var lanes = hasPriority
         ? ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"]
@@ -3644,8 +3659,6 @@
           idx = j;
         }
       });
-
-
       var colgroupHtml = hasPriority
         ? ('<colgroup>' +
             '<col style="width:4.5%;">' +
@@ -3704,7 +3717,6 @@
             return '<td>' + innerHtml + '</td>';
           }
 
-
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
@@ -3741,7 +3753,7 @@
         '</div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.7.35　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.8.35　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
 
       window.print();
     }
