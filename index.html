@@ -390,10 +390,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.9.37　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.9.38　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 
@@ -463,13 +464,16 @@
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:4px;">
             <span class="sec-lbl" style="margin:0;">① 部位選択（歯式ワンタップ・複数可）</span>
             <div style="display:flex; gap:4px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" id="dec-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="toggleDeciduousMode()">🍼 乳歯</button>
-              <button type="button" class="btn btn-sm" id="imp-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="toggleImplantMode()">🔩 インプラント</button>
-              <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px; background:#bee3f8;" onclick="setWholeArch('全顎')">全顎</button>
-              <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('上全顎')">上全顎</button>
-              <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('下全顎')">下全顎</button>
-              <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="clearTeeth()">クリア</button>
+              <button type="button" class="btn btn-sm" id="perm-mode-btn" style="padding:2px 6px; font-size:11px; background:#319795; color:#fff; border:1px solid #285e61;" onclick="setToothChartMode('perm')">🦷 永久歯</button>
+              <button type="button" class="btn btn-sm" id="dec-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="setToothChartMode('dec')">🍼 乳歯</button>
+              <button type="button" class="btn btn-sm" id="imp-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="setToothChartMode('imp')">🔩 インプラント</button>
             </div>
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
+            <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px; background:#bee3f8;" onclick="setWholeArch('全顎')">全顎</button>
+            <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('上全顎')">上全顎</button>
+            <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('下全顎')">下全顎</button>
+            <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="clearTeeth()">クリア</button>
           </div>
           <div class="dental-grid" id="upper-teeth"></div>
           <div class="dental-grid" id="lower-teeth"></div>
@@ -1056,7 +1060,8 @@
       return slots;
     }
 
-        // ここから a-18
+
+              // ここから a-18
               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     function timeToMin(t) {
@@ -1069,6 +1074,16 @@
 
     function updateModeButtons() {
       var isSrpLock = Boolean(!editingId && nextApptDraft && nextApptDraft.srp_chain);
+      var isPerm = (!isDeciduousMode && !isImplantMode);
+      var permBtn = document.getElementById("perm-mode-btn");
+      if (permBtn) {
+        permBtn.disabled = false;
+        permBtn.style.opacity = "1";
+        permBtn.style.cursor = "pointer";
+        permBtn.style.background = isPerm ? "#319795" : "#fff";
+        permBtn.style.color = isPerm ? "#fff" : "#2d3748";
+        permBtn.style.borderColor = isPerm ? "#285e61" : "#cbd5e0";
+      }
       var decBtn = document.getElementById("dec-mode-btn");
       if (decBtn) {
         decBtn.disabled = isSrpLock;
@@ -1076,6 +1091,7 @@
         decBtn.style.cursor = isSrpLock ? "not-allowed" : "pointer";
         decBtn.style.background = isDeciduousMode ? "#d53f8c" : "#fff";
         decBtn.style.color = isDeciduousMode ? "#fff" : "#2d3748";
+        decBtn.style.borderColor = isDeciduousMode ? "#97266d" : "#cbd5e0";
       }
       var decTab = document.getElementById("tab-dec");
       if (decTab) {
@@ -1088,6 +1104,7 @@
         impBtn.style.cursor = isSrpLock ? "not-allowed" : "pointer";
         impBtn.style.background = isImplantMode ? "#2b6cb0" : "#fff";
         impBtn.style.color = isImplantMode ? "#fff" : "#2d3748";
+        impBtn.style.borderColor = isImplantMode ? "#1a365d" : "#cbd5e0";
       }
     }
     function initDentalGrid() {
@@ -1116,10 +1133,10 @@
     }
     initDentalGrid();
 
-    function toggleDeciduousMode() {
-      if (!editingId && nextApptDraft && nextApptDraft.srp_chain) return;
-      isDeciduousMode = !isDeciduousMode;
-      if (isDeciduousMode) isImplantMode = false;
+    function setToothChartMode(mode) {
+      if (mode !== "perm" && !editingId && nextApptDraft && nextApptDraft.srp_chain) return;
+      isDeciduousMode = (mode === "dec");
+      isImplantMode = (mode === "imp");
       updateModeButtons();
       initDentalGrid();
       if (isDeciduousMode) {
@@ -1129,15 +1146,12 @@
       }
     }
 
+    function toggleDeciduousMode() {
+      setToothChartMode(isDeciduousMode ? "perm" : "dec");
+    }
+
     function toggleImplantMode() {
-      if (!editingId && nextApptDraft && nextApptDraft.srp_chain) return;
-      isImplantMode = !isImplantMode;
-      if (isImplantMode) isDeciduousMode = false;
-      updateModeButtons();
-      initDentalGrid();
-      if (currentCat === "dec") {
-        switchCat("dh", document.getElementById("tab-dh"));
-      }
+      setToothChartMode(isImplantMode ? "perm" : "imp");
     }
 
 
@@ -3766,7 +3780,6 @@
       var lanes = hasPriority
         ? ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"]
         : ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
-
       var slots = buildTimeSlots(curDate);
       var cellMap = {};
       ["DR1","DR2","DR3","DH1","DH2","DH3"].forEach(function(lane) {
@@ -3892,7 +3905,7 @@
         '</div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.9.37　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.9.38　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
 
       window.print();
     }
