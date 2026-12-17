@@ -390,7 +390,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.8.36　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.8.37　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
@@ -842,7 +842,7 @@
     var PRESETS = {
       dh: [
         { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
-        { name: "DH（初回）", min: 60, dh: true }, { name: "F（フッ素）", min: 30, dh: true }, { name: "P検+SRP", min: 30, dh: true },
+        { name: "DH（初回）", min: 60, dh: true }, { name: "DH（初回）", min: 45, dh: true }, { name: "F（フッ素）", min: 30, dh: true }, { name: "P検+SRP", min: 30, dh: true },
         { name: "SRP", min: 30, dh: true },
         { name: "+Sp", sub: true }, { name: "+F", sub: true }, { name: "+Hys", sub: true }, { name: "+シーラント", sub: true },
         { name: "+X-p(D)", sub: true }, { name: "+X-p(P)", sub: true }, { name: "+PDadj", sub: true }, { name: "+FDadj", sub: true }
@@ -878,7 +878,6 @@
         { name: "RCT②", min: 10 }, { name: "ようす", min: 10 }, { name: "カクニン", min: 10 },
         { name: "pick up", min: 10 }, { name: "De返却", min: 10 }
       ],
-
             dec: [
         { name: "生切", min: 30, dec: true, row: 1 },
         { name: "RCT②", min: 10, dec: true, row: 1 },
@@ -1541,7 +1540,6 @@
         }
       });
     }
-
     function switchCat(cat, btnEl) {
       if (isSrpChainActive() && cat !== "dh") {
         cat = "dh";
@@ -1576,7 +1574,7 @@
         function makeDecBtns(arr) {
           return arr.map(function(p) {
             var realIdx = list.indexOf(p);
-            var lbl = p.name + (p.min ? " (" + p.min + "分)" : "");
+            var lbl = p.name + (p.min ? " (" + p.min + ")" : "");
             return '<button type="button" class="p-chip" style="background:#fed7e2; border-color:#fbb6ce; color:#702459;" onclick="applyPresetObj(\'dec\',' + realIdx + ')">' + lbl + '</button>';
           }).join("");
         }
@@ -1597,7 +1595,7 @@
         var isPdAct = (cat === "de" && dePdCimpMode && p.name === "PD-Cimp");
         if (isPdAct) cls += " active-chip";
         var st = isGrayOut ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;" disabled' : '';
-        var lbl = (cat === "de" && dePdCimpMode && p.name === "BT") ? "+BT" : (p.sub ? p.name : (p.name + (p.min ? " (" + p.min + "分)" : "")));
+        var lbl = (cat === "de" && dePdCimpMode && p.name === "BT") ? "+BT" : (p.sub ? p.name : (p.name + (p.min ? " (" + p.min + ")" : "")));
         return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
       }).join("") + '</div>' + optHolder + dhPickerHolder;
 
@@ -1681,6 +1679,7 @@
         }
       }
     }
+
 
 
 
@@ -3748,7 +3747,6 @@
       }
       if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
       if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
-
       var hasPriority = appts.some(function(a) { return a.lane === "PRIORITY"; });
       var lanes = hasPriority
         ? ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"]
@@ -3785,7 +3783,6 @@
           idx = j;
         }
       });
-
       var colgroupHtml = hasPriority
         ? ('<colgroup>' +
             '<col style="width:4.5%;">' +
@@ -3829,7 +3826,6 @@
             if (sl.zone === "early") laneDisabled = true;
             if (sl.zone === "lunch" && isDr) laneDisabled = true;
           }
-
           if (lane === "SQUEEZE" || lane === "PRIORITY") {
             var cellAppts = appts.filter(function(a){ return a.lane === lane && a.start_time === sl.time; });
             var cCls = (lane === "PRIORITY") ? "appt-pr" : "appt-sq";
@@ -3881,13 +3877,12 @@
         '</div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.8.36　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.8.37　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
 
       window.print();
     }
   </script>
 </body>
 </html>
-
 
 
