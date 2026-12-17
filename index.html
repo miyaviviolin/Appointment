@@ -390,11 +390,10 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.8.35　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.8.36　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
-
 
 
 
@@ -607,61 +606,76 @@
     <div class="modal" id="free-modal">
     <div class="modal-body" style="max-width:520px;">
       <h3 style="margin:0 0 10px; text-align:center; color:#c05621;">⚡ 最も近い空き枠検索</h3>
-      <div class="sec-box">
-        <label class="sec-lbl">① 希望の担当枠</label>
-        <div class="dur-row" style="margin-bottom:10px;">
-          <button type="button" class="dur-btn active" id="free-type-dr" onclick="setFreeType('DR')">👨‍⚕️ Dr枠</button>
-          <button type="button" class="dur-btn" id="free-type-dh" onclick="setFreeType('DH')">🦷 DH枠</button>
+      <div class="modal-scroll">
+        <div class="sec-box">
+          <label class="sec-lbl">① 希望の担当枠</label>
+          <div class="dur-row" style="margin-bottom:10px;">
+            <button type="button" class="dur-btn active" id="free-type-dr" onclick="setFreeType('DR')">👨‍⚕️ Dr枠</button>
+            <button type="button" class="dur-btn" id="free-type-dh" onclick="setFreeType('DH')">🦷 DH枠</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+            <label class="sec-lbl" style="margin:0;">② 希望の曜日・時間帯（複数選択可・未選択なら全枠）</label>
+            <button type="button" class="btn btn-sm" style="padding:2px 7px; font-size:10px;" onclick="clearFreeMatrix()">選択クリア</button>
+          </div>
+          <table class="free-matrix">
+            <thead>
+              <tr>
+                <th style="width:78px;" onclick="toggleFreeAll()">全選択</th>
+                <th onclick="toggleFreeDow(1)">月</th>
+                <th onclick="toggleFreeDow(2)">火</th>
+                <th onclick="toggleFreeDow(4)">木</th>
+                <th onclick="toggleFreeDow(5)">金</th>
+                <th class="sat-col" onclick="toggleFreeDow(6)">土</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="fm-label" onclick="toggleFreeBand('AM')">AM<br><span style="font-size:9px; font-weight:normal;">9:00〜12:30</span></td>
+                <td class="fm-cell" data-key="1_AM" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="2_AM" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="4_AM" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="5_AM" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="6_AM" onclick="toggleFreeCell(this)">―</td>
+              </tr>
+              <tr>
+                <td class="fm-label" onclick="toggleFreeBand('PM1')">午後〜17時<br><span style="font-size:9px; font-weight:normal;">15:00〜17:00</span></td>
+                <td class="fm-cell" data-key="1_PM1" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="2_PM1" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="4_PM1" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="5_PM1" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" rowspan="2" data-key="6_PM" onclick="toggleFreeCell(this)">土曜PM<br><span style="font-size:10px;">14:30〜17:30</span></td>
+              </tr>
+              <tr class="pm-late-row">
+                <td class="fm-label" onclick="toggleFreeBand('PM2')">17時〜<br><span style="font-size:9px; font-weight:normal;">17:00〜19:00</span></td>
+                <td class="fm-cell" data-key="1_PM2" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="2_PM2" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="4_PM2" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="5_PM2" onclick="toggleFreeCell(this)">―</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="margin-top:10px; padding-top:10px; border-top:1.5px dashed #cbd5e0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
+              <label class="sec-lbl" style="margin:0;">③ 検索開始日（指定日以降から検索）</label>
+              <span id="free-start-date-badge" style="font-size:12px; font-weight:900; color:#2b6cb0; background:#ebf8ff; border:1px solid #90cdf4; padding:2px 8px; border-radius:7px;">本日以降</span>
+            </div>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <button type="button" class="btn btn-blue" style="flex:1; padding:8px 10px; font-size:13px;" onclick="toggleFreeCalendar()">📅 指定日（以降）カレンダー表示</button>
+              <button type="button" class="btn btn-sm" id="free-reset-date-btn" style="display:none; padding:8px 10px; font-size:12px; background:#edf2f7;" onclick="resetFreeStartDate()">本日に戻す</button>
+            </div>
+            <div id="free-cal-box" style="display:none; margin-top:8px; background:#ffffff; border:2px solid #3182ce; border-radius:14px; padding:10px;"></div>
+          </div>
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-          <label class="sec-lbl" style="margin:0;">② 希望の曜日・時間帯（複数選択可・未選択なら全枠）</label>
-          <button type="button" class="btn btn-sm" style="padding:2px 7px; font-size:10px;" onclick="clearFreeMatrix()">選択クリア</button>
-        </div>
-        <table class="free-matrix">
-          <thead>
-            <tr>
-              <th style="width:78px;" onclick="toggleFreeAll()">全選択</th>
-              <th onclick="toggleFreeDow(1)">月</th>
-              <th onclick="toggleFreeDow(2)">火</th>
-              <th onclick="toggleFreeDow(4)">木</th>
-              <th onclick="toggleFreeDow(5)">金</th>
-              <th class="sat-col" onclick="toggleFreeDow(6)">土</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td class="fm-label" onclick="toggleFreeBand('AM')">AM<br><span style="font-size:9px; font-weight:normal;">9:00〜12:30</span></td>
-              <td class="fm-cell" data-key="1_AM" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="2_AM" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="4_AM" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="5_AM" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="6_AM" onclick="toggleFreeCell(this)">―</td>
-            </tr>
-            <tr>
-              <td class="fm-label" onclick="toggleFreeBand('PM1')">午後〜17時<br><span style="font-size:9px; font-weight:normal;">15:00〜17:00</span></td>
-              <td class="fm-cell" data-key="1_PM1" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="2_PM1" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="4_PM1" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="5_PM1" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" rowspan="2" data-key="6_PM" onclick="toggleFreeCell(this)">土曜PM<br><span style="font-size:10px;">14:30〜17:30</span></td>
-            </tr>
-            <tr class="pm-late-row">
-              <td class="fm-label" onclick="toggleFreeBand('PM2')">17時〜<br><span style="font-size:9px; font-weight:normal;">17:00〜19:00</span></td>
-              <td class="fm-cell" data-key="1_PM2" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="2_PM2" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="4_PM2" onclick="toggleFreeCell(this)">―</td>
-              <td class="fm-cell" data-key="5_PM2" onclick="toggleFreeCell(this)">―</td>
-            </tr>
-          </tbody>
-        </table>
+        <div id="free-result-box" style="margin-bottom:6px;"></div>
       </div>
-      <div id="free-result-box" style="margin-bottom:10px;"></div>
       <div class="modal-footer">
         <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('free-modal').style.display='none'">閉じる</button>
         <button type="button" class="btn btn-orange" id="exec-free-search-btn" style="flex:1.5;" onclick="findNearestFreeSlot()">空き枠を検索して移動</button>
       </div>
     </div>
   </div>
+
 
          <!-- ここから a-14 -->
    <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
@@ -2341,6 +2355,102 @@
     // ここから a-29
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    var freeStartDate = "";
+    var freeCalYear = new Date().getFullYear();
+    var freeCalMonth = new Date().getMonth() + 1;
+
+    function updateFreeStartDateBadge() {
+      var badge = document.getElementById("free-start-date-badge");
+      var resetBtn = document.getElementById("free-reset-date-btn");
+      var today = getTodayStr();
+      if (!freeStartDate || freeStartDate <= today) {
+        if (badge) badge.innerText = "本日（" + formatDateWithDow(today).replace(/-/g, "/") + "）以降";
+        if (resetBtn) resetBtn.style.display = "none";
+      } else {
+        if (badge) badge.innerText = formatDateWithDow(freeStartDate).replace(/-/g, "/") + " 以降";
+        if (resetBtn) resetBtn.style.display = "inline-block";
+      }
+    }
+
+    function resetFreeStartDate() {
+      freeStartDate = "";
+      updateFreeStartDateBadge();
+      var box = document.getElementById("free-cal-box");
+      if (box && box.style.display === "block") renderFreeCalendar();
+    }
+
+    function toggleFreeCalendar() {
+      var box = document.getElementById("free-cal-box");
+      if (!box) return;
+      if (box.style.display === "block") {
+        box.style.display = "none";
+        return;
+      }
+      var base = freeStartDate || getTodayStr();
+      freeCalYear = Number(base.slice(0, 4));
+      freeCalMonth = Number(base.slice(5, 7));
+      renderFreeCalendar();
+      box.style.display = "block";
+    }
+
+    function shiftFreeCalMonth(diff) {
+      var d = new Date(freeCalYear, freeCalMonth - 1 + diff, 1);
+      freeCalYear = d.getFullYear();
+      freeCalMonth = d.getMonth() + 1;
+      renderFreeCalendar();
+    }
+
+    function pickFreeStartDate(ds) {
+      var today = getTodayStr();
+      freeStartDate = (ds <= today) ? "" : ds;
+      updateFreeStartDateBadge();
+      var box = document.getElementById("free-cal-box");
+      if (box) box.style.display = "none";
+    }
+
+    function renderFreeCalendar() {
+      var box = document.getElementById("free-cal-box");
+      if (!box) return;
+      var firstDay = new Date(freeCalYear, freeCalMonth - 1, 1);
+      var startDow = firstDay.getDay();
+      var startGrid = new Date(freeCalYear, freeCalMonth - 1, 1 - startDow);
+      var todayStr = getTodayStr();
+      var activeTarget = freeStartDate || todayStr;
+      var dows = ["日","月","火","水","木","金","土"];
+
+      var cellsHtml = dows.map(function(w, i) {
+        var cls = (i === 0) ? " sun" : (i === 6 ? " sat" : "");
+        return '<div class="big-cal-dow' + cls + '" style="font-size:12px;">' + w + '</div>';
+      }).join("");
+
+      for (var i = 0; i < 42; i++) {
+        var cur = new Date(startGrid.getFullYear(), startGrid.getMonth(), startGrid.getDate() + i);
+        var y = cur.getFullYear(), m = cur.getMonth() + 1, day = cur.getDate();
+        var ds = y + "-" + String(m).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        var isOther = (m !== freeCalMonth);
+        var isPast = (ds < todayStr);
+        var closed = isClosed(ds);
+        var dow = cur.getDay();
+        var cls = "big-cal-day";
+        if (isOther || isPast) cls += " other-m";
+        if (closed) cls += " closed-d";
+        else if (dow === 6) cls += " sat-d";
+        if (ds === todayStr) cls += " today-d";
+        if (ds === activeTarget) cls += " selected-d";
+        var clickAttr = isPast ? ' style="height:36px; font-size:15px; cursor:not-allowed;"' : (' style="height:36px; font-size:15px;" onclick="pickFreeStartDate(\'' + ds + '\')"');
+        cellsHtml += '<div class="' + cls + '"' + clickAttr + '>' + day + '</div>';
+      }
+
+      box.innerHTML =
+        '<div class="big-cal-head" style="margin-bottom:6px;">' +
+          '<button type="button" class="big-cal-nav" style="padding:4px 10px; font-size:13px;" onclick="shiftFreeCalMonth(-1)">◀ 前月</button>' +
+          '<div class="big-cal-title" style="font-size:16px;">' + freeCalYear + '年 ' + freeCalMonth + '月</div>' +
+          '<button type="button" class="big-cal-nav" style="padding:4px 10px; font-size:13px;" onclick="shiftFreeCalMonth(1)">翌月 ▶</button>' +
+        '</div>' +
+        '<div class="big-cal-grid" style="gap:4px;">' + cellsHtml + '</div>' +
+        '<div style="text-align:center; font-size:11px; color:#4a5568; margin-top:6px;">※検索開始日（この日以降で検索）をタップしてください</div>';
+    }
+
     function setFreeType(t) {
       freeTargetType = t;
       document.getElementById("free-type-dr").classList.toggle("active", t === "DR");
@@ -2403,15 +2513,16 @@
       var box = document.getElementById("free-result-box");
       box.innerHTML = '<div style="text-align:center; font-size:12px; font-weight:bold;">空き枠を検索中...</div>';
       var today = getTodayStr();
-      var endDs = addDaysStr(today, 45);
-      var r1 = await api("/appointments?date=gte." + today + "&date=lte." + endDs);
+      var searchStart = (freeStartDate && freeStartDate > today) ? freeStartDate : today;
+      var endDs = addDaysStr(searchStart, 45);
+      var r1 = await api("/appointments?date=gte." + searchStart + "&date=lte." + endDs);
       var allAppts = r1.ok ? await r1.json() : [];
-      var r2 = await api("/leaves?date=gte." + today + "&date=lte." + endDs);
+      var r2 = await api("/leaves?date=gte." + searchStart + "&date=lte." + endDs);
       var allLeaves = r2.ok ? await r2.json() : [];
-      var r3 = await api("/appointment_configs?date=gte." + today + "&date=lte." + endDs);
+      var r3 = await api("/appointment_configs?date=gte." + searchStart + "&date=lte." + endDs);
       var allCfgs = r3.ok ? await r3.json() : [];
 
-      var dStr = today;
+      var dStr = searchStart;
       for (var i = 0; i < 45; i++) {
         if (!isClosed(dStr)) {
           var dow = getDow(dStr);
@@ -2437,6 +2548,7 @@
               }
               if (selectedKeys.indexOf(slotKey) === -1) continue;
             }
+
 
     
      // ここから a-30
@@ -2472,7 +2584,8 @@
                 if (cEl) cEl.value = curDate;
                 if (typeof syncDateDisplay === "function") syncDateDisplay();
                 await loadAll();
-                document.getElementById("status").innerText = "✨ 最短空き枠へ移動しました：" + dStr.replace(/-/g,"/") + " (" + dowNames[getDow(dStr)] + ") " + sl1.time + "〜（" + laneName + "）";
+                var baseTag = (searchStart > today) ? ("（" + searchStart.replace(/-/g, "/") + "以降）") : "";
+                document.getElementById("status").innerText = "✨ 最短空き枠へ移動しました" + baseTag + "：" + dStr.replace(/-/g,"/") + " (" + dowNames[getDow(dStr)] + ") " + sl1.time + "〜（" + laneName + "）";
                 return;
               }
             }
@@ -2480,8 +2593,9 @@
         }
         dStr = addDaysStr(dStr, 1);
       }
-      box.innerHTML = '<div style="background:#fed7d7; color:#c53030; padding:10px; border-radius:10px; font-size:12px; font-weight:bold; text-align:center;">45日以内に条件に合う空き枠が見つかりませんでした</div>';
+      box.innerHTML = '<div style="background:#fed7d7; color:#c53030; padding:10px; border-radius:10px; font-size:12px; font-weight:bold; text-align:center;">指定日から45日以内に条件に合う空き枠が見つかりませんでした</div>';
     }
+
 
 
 
@@ -3299,7 +3413,15 @@
     document.getElementById("new-appt-btn").onclick = function() { openNewModal("09:00", "DR1"); };
     document.getElementById("close-modal-btn").onclick = function() { document.getElementById("appt-modal").style.display = "none"; };
     document.getElementById("open-search-btn").onclick = function() { document.getElementById("pt-search-input").value = ""; document.getElementById("search-modal").style.display = "flex"; document.getElementById("pt-search-input").focus(); };
-    document.getElementById("open-free-btn").onclick = function() { clearFreeMatrix(); document.getElementById("free-result-box").innerHTML = ""; document.getElementById("free-modal").style.display = "flex"; };
+    document.getElementById("open-free-btn").onclick = function() {
+      clearFreeMatrix();
+      freeStartDate = "";
+      updateFreeStartDateBadge();
+      var fCal = document.getElementById("free-cal-box");
+      if (fCal) fCal.style.display = "none";
+      document.getElementById("free-result-box").innerHTML = "";
+      document.getElementById("free-modal").style.display = "flex";
+    };
     document.getElementById("open-role-btn").onclick = function() { renderRoleList(); document.getElementById("role-modal").style.display = "flex"; };
     document.getElementById("open-import-btn").onclick = function() {
       importRows = [];
@@ -3309,6 +3431,8 @@
       document.getElementById("exec-import-btn").disabled = true;
       document.getElementById("import-modal").style.display = "flex";
     };
+
+
 
 
 
@@ -3624,6 +3748,7 @@
       }
       if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
       if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
+
       var hasPriority = appts.some(function(a) { return a.lane === "PRIORITY"; });
       var lanes = hasPriority
         ? ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"]
@@ -3660,6 +3785,7 @@
           idx = j;
         }
       });
+
       var colgroupHtml = hasPriority
         ? ('<colgroup>' +
             '<col style="width:4.5%;">' +
@@ -3703,6 +3829,7 @@
             if (sl.zone === "early") laneDisabled = true;
             if (sl.zone === "lunch" && isDr) laneDisabled = true;
           }
+
           if (lane === "SQUEEZE" || lane === "PRIORITY") {
             var cellAppts = appts.filter(function(a){ return a.lane === lane && a.start_time === sl.time; });
             var cCls = (lane === "PRIORITY") ? "appt-pr" : "appt-sq";
@@ -3754,12 +3881,13 @@
         '</div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.8.35　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.8.36　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
 
       window.print();
     }
   </script>
 </body>
 </html>
+
 
 
