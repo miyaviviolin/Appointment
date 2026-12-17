@@ -390,11 +390,10 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.8.37　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.9.37　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
-
 
 
 
@@ -1587,17 +1586,33 @@
       var optHolder = (cat === "surg" || cat === "de") ? '<div id="cat-opt-area" style="display:none;"></div>' : '';
       var dhPickerHolder = (cat === "dh") ? '<div id="dh-staff-picker" style="display:none;"></div>' : '';
       var srpLock = isSrpChainActive();
-      document.getElementById("preset-area").innerHTML = topHtml + '<div class="preset-grid">' + list.map(function(p, idx) {
+      function makePresetBtn(p, idx, isSubGrid) {
         var cls = "p-chip" + (p.dh ? " dh" : "") + (p.sub ? " sub" : "");
         var isDeGray = (cat === "de" && dePdCimpMode && p.name !== "PD-Cimp" && p.name !== "BT");
         var isSrpGray = (srpLock && cat === "dh" && p.name !== "SRP" && !p.sub);
         var isGrayOut = isDeGray || isSrpGray;
         var isPdAct = (cat === "de" && dePdCimpMode && p.name === "PD-Cimp");
         if (isPdAct) cls += " active-chip";
-        var st = isGrayOut ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;" disabled' : '';
+        var extraSt = isSubGrid ? " padding:5px 2px; text-align:center; width:100%;" : "";
+        var st = isGrayOut
+          ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;' + extraSt + '" disabled'
+          : (extraSt ? ' style="' + extraSt + '"' : '');
         var lbl = (cat === "de" && dePdCimpMode && p.name === "BT") ? "+BT" : (p.sub ? p.name : (p.name + (p.min ? " (" + p.min + ")" : "")));
         return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
-      }).join("") + '</div>' + optHolder + dhPickerHolder;
+      }
+      var mainBtns = [], subBtns = [];
+      list.forEach(function(p, idx) {
+        if (p.sub) subBtns.push(makePresetBtn(p, idx, subBtns.length >= 0));
+        else mainBtns.push(makePresetBtn(p, idx, false));
+      });
+      var subHtml = "";
+      if (subBtns.length > 0) {
+        var subGridStyle = (subBtns.length >= 4)
+          ? 'display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; margin-top:7px; padding-top:7px; border-top:1px dashed #fbd38d;'
+          : 'display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; padding-top:7px; border-top:1px dashed #fbd38d;';
+        subHtml = '<div style="' + subGridStyle + '">' + subBtns.join("") + '</div>';
+      }
+      document.getElementById("preset-area").innerHTML = topHtml + '<div class="preset-grid">' + mainBtns.join("") + '</div>' + subHtml + optHolder + dhPickerHolder;
 
       if (cat === "dh" && (selectedDhStaffs.length > 0 || srpLock)) {
         renderDhStaffPicker(true);
@@ -3877,7 +3892,7 @@
         '</div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.8.37　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.9.37　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
 
       window.print();
     }
