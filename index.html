@@ -388,10 +388,11 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.9.39　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.9.40　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
     </div>
   </div>
+
 
 
 
@@ -2577,6 +2578,7 @@
 
 
     
+    
      // ここから a-30
                  // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
                  // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
@@ -2621,6 +2623,8 @@
       }
       box.innerHTML = '<div style="background:#fed7d7; color:#c53030; padding:10px; border-radius:10px; font-size:12px; font-weight:bold; text-align:center;">指定日から45日以内に条件に合う空き枠が見つかりませんでした</div>';
     }
+
+
 
 
 
@@ -3778,6 +3782,7 @@
       var lanes = hasPriority
         ? ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"]
         : ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
+
       var slots = buildTimeSlots(curDate);
       var cellMap = {};
       ["DR1","DR2","DR3","DH1","DH2","DH3"].forEach(function(lane) {
@@ -3822,6 +3827,7 @@
             '<col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;">' +
             '<col style="width:15.7%;">' +
           '</colgroup>');
+
       var headers = '<tr><th>時間</th>' +
         '<th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th>' +
         '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
@@ -3903,7 +3909,7 @@
         '</div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.9.39　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.9.40　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
 
       window.print();
     }
