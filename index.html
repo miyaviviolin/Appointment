@@ -325,7 +325,7 @@
         <button type="button" class="btn btn-blue btn-top-action" id="open-search-btn">🔍 患者検索</button>
         <button type="button" class="btn btn-primary btn-top-action" id="new-appt-btn">＋ 新規予約</button>
         <button type="button" class="btn btn-top-action" style="background:#edf2f7; border:1.5px solid #cbd5e0; color:#1a365d;" onclick="printDailyList()">🖨️ 印刷</button>
-        <button type="button" class="btn btn-top-action btn-top-2line" style="background:#e9d8fd; color:#44337a;" id="open-import-btn"><span>JSON</span><span>一括取込</span></button>
+        <button type="button" class="btn btn-top-action" style="background:#38a169; color:#ffffff; border:1.5px solid #276749;" id="voice-datetime-btn" onclick="startVoiceDateTimeInput()">音声日時入力</button>
         <button type="button" class="btn btn-top-action" id="open-role-btn">管理・設定</button>
       </div>
     </div>
@@ -351,6 +351,7 @@
         <input type="text" id="day-memo-input" lang="ja" class="ime-ja" placeholder="本日の申し送り（例：妊婦検診郵送など）" onchange="saveDayMemo()">
       </div>
     </div>
+
 
 
 
@@ -387,12 +388,14 @@
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
-      <div style="width:76px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.9.40　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
-      <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
+      <div style="width:165px;"></div>
+      <div class="ver-foot" style="margin:0;">Ver.4.10.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
+        <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
+      </div>
     </div>
   </div>
-
 
 
 
@@ -3782,7 +3785,6 @@
       var lanes = hasPriority
         ? ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"]
         : ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
-
       var slots = buildTimeSlots(curDate);
       var cellMap = {};
       ["DR1","DR2","DR3","DH1","DH2","DH3"].forEach(function(lane) {
@@ -3827,7 +3829,6 @@
             '<col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;">' +
             '<col style="width:15.7%;">' +
           '</colgroup>');
-
       var headers = '<tr><th>時間</th>' +
         '<th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th>' +
         '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
@@ -3909,12 +3910,199 @@
         '</div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.9.40　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.10.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
 
       window.print();
+    }
+
+
+          // ここから a-39
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    var voiceRecog = null;
+    var isVoiceListening = false;
+
+    function resetVoiceBtnUI() {
+      isVoiceListening = false;
+      var btn = document.getElementById("voice-datetime-btn");
+      if (btn) {
+        btn.innerText = "音声日時入力";
+        btn.style.background = "#38a169";
+        btn.style.borderColor = "#276749";
+      }
+    }
+
+    function normalizeVoiceNumStr(str) {
+      var s = String(str || "").replace(/[０-９]/g, function(c) {
+        return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+      });
+      var kanjiMap = { "〇": 0, "零": 0, "一": 1, "二": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9 };
+      return s.replace(/[〇零一二三四五六七八九十]+/g, function(tok) {
+        if (/^[〇零一二三四五六七八九]+$/.test(tok)) {
+          return tok.split("").map(function(ch){ return kanjiMap[ch]; }).join("");
+        }
+        var total = 0, tmp = 0;
+        for (var i = 0; i < tok.length; i++) {
+          var ch = tok[i];
+          if (ch === "十") {
+            total += (tmp === 0 ? 1 : tmp) * 10;
+            tmp = 0;
+          } else if (kanjiMap[ch] !== undefined) {
+            tmp = kanjiMap[ch];
+          }
+        }
+        return String(total + tmp);
+      });
+    }
+    function parseSpokenDateTime(rawText) {
+      var text = normalizeVoiceNumStr(rawText).replace(/\s+/g, "");
+      var baseParts = curDate.split("-").map(Number);
+      var todayParts = getTodayStr().split("-").map(Number);
+      var targetDate = curDate;
+
+      if (text.indexOf("明後日") !== -1 || text.indexOf("あさって") !== -1) {
+        targetDate = addDaysStr(getTodayStr(), 2);
+      } else if (text.indexOf("明日") !== -1 || text.indexOf("あした") !== -1 || text.indexOf("あす") !== -1) {
+        targetDate = addDaysStr(getTodayStr(), 1);
+      } else if (text.indexOf("今日") !== -1 || text.indexOf("きょう") !== -1 || text.indexOf("本日") !== -1) {
+        targetDate = getTodayStr();
+      } else {
+        var dowMatch = text.match(/(来週|再来週|今週)?の?(月|火|水|木|金|土|日)曜/);
+        if (dowMatch) {
+          var targetDow = { "日": 0, "月": 1, "火": 2, "水": 3, "木": 4, "金": 5, "土": 6 }[dowMatch[2]];
+          var tObj = new Date(todayParts[0], todayParts[1] - 1, todayParts[2]);
+          var curDow = tObj.getDay();
+          var diff = targetDow - curDow;
+          if (dowMatch[1] === "来週") diff += 7;
+          else if (dowMatch[1] === "再来週") diff += 14;
+          else if (diff <= 0) diff += 7;
+          targetDate = addDaysStr(getTodayStr(), diff);
+        } else {
+          var mdMatch = text.match(/(\d{1,2})月(\d{1,2})日?/);
+          if (mdMatch) {
+            var m = Number(mdMatch[1]), d = Number(mdMatch[2]);
+            var y = todayParts[0];
+            if (m < todayParts[1] - 2) y += 1;
+            targetDate = y + "-" + String(m).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          } else {
+            var dOnlyMatch = text.match(/(\d{1,2})日/);
+            if (dOnlyMatch) {
+              var d2 = Number(dOnlyMatch[1]);
+              var y2 = baseParts[0], m2 = baseParts[1];
+              if (d2 < todayParts[2] && m2 === todayParts[1]) {
+                var nxtM = new Date(y2, m2, d2);
+                y2 = nxtM.getFullYear(); m2 = nxtM.getMonth() + 1;
+              }
+              targetDate = y2 + "-" + String(m2).padStart(2, "0") + "-" + String(d2).padStart(2, "0");
+            }
+          }
+        }
+      }
+      var timeStr = "";
+      var tmMatch = text.match(/(午前|午後|朝|昼|夕方)?(\d{1,2})時(半|\d{1,2}分?)?/);
+      if (tmMatch) {
+        var ampm = tmMatch[1] || "";
+        var hh = Number(tmMatch[2]);
+        var mm = 0;
+        if (tmMatch[3] === "半") mm = 30;
+        else if (tmMatch[3]) mm = Number(tmMatch[3].replace("分", "")) || 0;
+        if ((ampm === "午後" || ampm === "夕方") && hh < 12) hh += 12;
+        else if (!ampm && hh >= 1 && hh <= 7) hh += 12;
+        mm = Math.round(mm / 15) * 15;
+        if (mm === 60) { hh += 1; mm = 0; }
+        timeStr = String(hh).padStart(2, "0") + ":" + String(mm).padStart(2, "0");
+      }
+      return { date: targetDate, time: timeStr };
+    }
+
+    async function applyVoiceDateTime(spokenText) {
+      var stEl = document.getElementById("status");
+      var parsed = parseSpokenDateTime(spokenText);
+      if (!parsed.date && !parsed.time) {
+        if (stEl) stEl.innerText = "音声認識結果：「" + spokenText + "」（日時を判別できませんでした）";
+        return;
+      }
+      if (parsed.date && parsed.date !== curDate) {
+        curDate = parsed.date;
+        var cEl = document.getElementById("cur-date");
+        if (cEl) cEl.value = curDate;
+        if (typeof syncDateDisplay === "function") syncDateDisplay();
+        await loadAll();
+      }
+      var targetTime = parsed.time || "09:00";
+      var validSlots = buildTimeSlots(curDate).filter(function(s){ return s.zone !== "break"; });
+      if (!validSlots.some(function(s){ return s.time === targetTime; })) {
+        targetTime = validSlots.length ? validSlots[0].time : "09:00";
+      }
+      var prefType = (nextApptDraft && (nextApptDraft.srp_chain || String(nextApptDraft.prev_tx || "").indexOf("メンテ") !== -1)) ? "DH" : "DR";
+      var orderLanes = (prefType === "DH") ? ["DH1","DH2","DH3","DR1","DR2","DR3","SQUEEZE"] : ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
+      var tMin = timeToMin(targetTime);
+      var slObj = validSlots.find(function(s){ return s.time === targetTime; });
+      var zSlots = slObj ? getZoneSlots(slObj.zone) : { dr: 3, dh: 3 };
+      var chosenLane = orderLanes.find(function(ln) {
+        if (ln === "SQUEEZE") return true;
+        var isDr = ln.indexOf("DR") === 0, isDh = ln.indexOf("DH") === 0;
+        var num = Number(ln.slice(2));
+        if (slObj && slObj.zone === "early") return false;
+        if (slObj && slObj.zone === "lunch" && isDr) return false;
+        if (isDr && num > zSlots.dr) return false;
+        if (isDh && num > zSlots.dh) return false;
+        return !appts.some(function(a) {
+          if (a.lane !== ln) return false;
+          var aS = timeToMin(a.start_time), aE = aS + Number(a.duration || 30);
+          return (tMin < aE) && ((tMin + 30) > aS);
+        });
+      }) || "DR1";
+      if (stEl) stEl.innerText = "🎤 音声認識：「" + spokenText + "」→ " + formatDateWithDow(curDate).replace(/-/g, "/") + " " + targetTime + "（" + chosenLane + "）";
+      openNewModal(targetTime, chosenLane);
+    }
+
+    function startVoiceDateTimeInput() {
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        var manual = prompt("音声認識非対応ブラウザです。日時を入力してください（例：1月15日 10時半）");
+        if (manual && manual.trim()) applyVoiceDateTime(manual.trim());
+        return;
+      }
+      if (isVoiceListening && voiceRecog) {
+        voiceRecog.stop();
+        resetVoiceBtnUI();
+        return;
+      }
+      voiceRecog = new SpeechRec();
+      voiceRecog.lang = "ja-JP";
+      voiceRecog.interimResults = false;
+      voiceRecog.maxAlternatives = 1;
+      var btn = document.getElementById("voice-datetime-btn");
+      voiceRecog.onstart = function() {
+        isVoiceListening = true;
+        if (btn) {
+          btn.innerText = "聞き取り中...";
+          btn.style.background = "#e53e3e";
+          btn.style.borderColor = "#9b2c2c";
+        }
+        var stEl = document.getElementById("status");
+        if (stEl) stEl.innerText = "🎤 マイクに向かって日時をお話しください（例：「1月15日の10時半」）";
+      };
+      voiceRecog.onresult = function(ev) {
+        var transcript = (ev.results && ev.results[0] && ev.results[0][0]) ? ev.results[0][0].transcript : "";
+        resetVoiceBtnUI();
+        if (transcript) applyVoiceDateTime(transcript);
+      };
+      voiceRecog.onerror = function(ev) {
+        resetVoiceBtnUI();
+        var stEl = document.getElementById("status");
+        if (stEl) stEl.innerText = "音声認識エラー（" + (ev.error || "マイク許可を確認してください") + "）";
+      };
+      voiceRecog.onend = function() {
+        resetVoiceBtnUI();
+      };
+      voiceRecog.start();
     }
   </script>
 </body>
 </html>
+
+
 
 
