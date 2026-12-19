@@ -403,14 +403,13 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.11.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.11.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
       </div>
     </div>
   </div>
-
 
 
 
@@ -3002,8 +3001,6 @@
         document.getElementById("f-time").value = prevTime;
       }
     }
-
-
     function openNewModal(timeStr, laneStr) {
       if (reschedDraft) {
         openReschedTargetModal(timeStr, laneStr);
@@ -3014,9 +3011,10 @@
       var isSrpChain = Boolean(draft && draft.srp_chain);
       var prevTx = draft ? String(draft.prev_tx || "") : "";
       var isMenteNext = Boolean(draft && !isSrpChain && prevTx.indexOf("メンテ") !== -1);
-      var isBatsuzuiNext = Boolean(draft && !isSrpChain && !isMenteNext && prevTx.indexOf("抜髄") !== -1);
+      var isFNext = Boolean(draft && !isSrpChain && !isMenteNext && (prevTx.indexOf("F（フッ素）") !== -1 || /(?:^|\s)F(?:\s|$)/.test(prevTx)));
+      var isBatsuzuiNext = Boolean(draft && !isSrpChain && !isMenteNext && !isFNext && prevTx.indexOf("抜髄") !== -1);
       var proSetItem = "";
-      if (draft && !isSrpChain && !isMenteNext && !isBatsuzuiNext && /imp/i.test(prevTx)) {
+      if (draft && !isSrpChain && !isMenteNext && !isFNext && !isBatsuzuiNext && /imp/i.test(prevTx)) {
         var proTargets = ["CAD In", "CAD 冠", "ファイバーコア", "Tec", "Br", "前ソ", "In", "冠"];
         for (var pi = 0; pi < proTargets.length; pi++) {
           if (prevTx.indexOf(proTargets[pi]) !== -1) {
@@ -3026,7 +3024,7 @@
         }
         if (!proSetItem && prevTx.indexOf("CAD冠") !== -1) proSetItem = "CAD 冠";
       }
-      var isDhNext = Boolean(isSrpChain || isMenteNext);
+      var isDhNext = Boolean(isSrpChain || isMenteNext || isFNext);
       selectedDhStaffs = (draft && isDhNext) ? (draft.dh_staffs || []).slice() : [];
       modalCautionFlag = draft ? Boolean(draft.caution) : false;
       updateModalCautionBtn();
@@ -3068,11 +3066,12 @@
       var autoNextTx = "";
       if (isSrpChain) autoNextTx = "SRP";
       else if (isMenteNext) autoNextTx = "メンテ";
+      else if (isFNext) autoNextTx = (prevTx.indexOf("F（フッ素）") !== -1) ? "F（フッ素）" : "F";
       else if (isBatsuzuiNext) autoNextTx = "RCT②";
       else if (proSetItem) autoNextTx = proSetItem + " Set";
       document.getElementById("f-treatment").value = autoNextTx;
       document.getElementById("f-note").value = "";
-      var isBro = (isMenteNext && draft) ? Boolean(draft.is_brothers) : false;
+      var isBro = ((isMenteNext || isFNext) && draft) ? Boolean(draft.is_brothers) : false;
       document.getElementById("f-brothers").checked = isBro;
       document.getElementById("brothers-box").style.display = isBro ? "block" : "none";
       document.getElementById("f-squeeze-chk").checked = (laneStr === "SQUEEZE");
@@ -3093,7 +3092,6 @@
         setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
       }
     }
-
 
 
 
@@ -3801,7 +3799,7 @@
 
 
 
-             // ここから a-38
+             // ここから a-38----1
              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
         // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     function buildPsCardHtml(a, isDr, isMulti) {
@@ -3842,7 +3840,13 @@
       }
       if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
       if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
-      var hasPriority = appts.some(function(a) { return a.lane === "PRIORITY"; });
+
+ // ここから a-38----2
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+
+
+            var hasPriority = appts.some(function(a) { return a.lane === "PRIORITY"; });
       var lanes = hasPriority
         ? ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"]
         : ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
@@ -3877,33 +3881,22 @@
           idx = j;
         }
       });
-      var colgroupHtml = hasPriority
-        ? ('<colgroup>' +
-            '<col style="width:4.5%;">' +
-            '<col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;">' +
-            '<col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;">' +
-            '<col style="width:14.8%;"><col style="width:7.5%;">' +
-          '</colgroup>')
-        : ('<colgroup>' +
-            '<col style="width:4.5%;">' +
-            '<col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;">' +
-            '<col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;">' +
-            '<col style="width:15.7%;">' +
-          '</colgroup>');
-      var headers = '<tr><th>時間</th>' +
-        '<th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th>' +
-        '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
-        '<th class="th-sq">⚡ ねじ込み</th>' +
-        (hasPriority ? '<th class="th-pr">🚨 最優先</th>' : '') + '</tr>';
 
+    // ここから a-38----3
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+
+
+      var colgroupHtml = hasPriority
+        ? ('<colgroup><col style="width:4.5%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:14.8%;"><col style="width:7.5%;"></colgroup>')
+        : ('<colgroup><col style="width:4.5%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:15.7%;"></colgroup>');
+      var headers = '<tr><th>時間</th><th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th><th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th><th class="th-sq">⚡ ねじ込み</th>' + (hasPriority ? '<th class="th-pr">🚨 最優先</th>' : '') + '</tr>';
       var breakRightSpan = hasPriority ? 5 : 4;
       var rowsHtml = slots.map(function(sl, rIdx) {
         if (sl.zone === "break") {
           var breakVis = appts.filter(function(a){ return a.lane === "VISITOR" && (a.start_time === sl.time || a.start_time === "14:45" || (isSat && a.start_time >= "12:30" && a.start_time < "14:30")); });
           var visText = breakVis.map(function(v){ return "📦 " + escapeHtml(v.patient_name) + (v.treatment ? "（" + escapeHtml(v.treatment) + "）" : ""); }).join(" / ");
-          return '<tr class="zone-break">' +
-            '<td colspan="4" style="text-align:left; border-right:none;">' + sl.label + (visText ? "　" + visText : "") + '</td>' +
-            '<td colspan="' + breakRightSpan + '" style="border-left:none;"></td></tr>';
+          return '<tr class="zone-break"><td colspan="4" style="text-align:left; border-right:none;">' + sl.label + (visText ? "　" + visText : "") + '</td><td colspan="' + breakRightSpan + '" style="border-left:none;"></td></tr>';
         }
         var zSlots = getZoneSlots(sl.zone);
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
@@ -3927,14 +3920,11 @@
               var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
               var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
               var txHtml = escapeHtml(a.treatment).replace(/\n/g, " / ");
-              return '<div class="appt-card ' + cCls + (isCaution ? ' appt-caution' : '') + '">' +
-                '<div class="appt-head"><span class="appt-title-wrap">' + (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' + escapeHtml(a.patient_name) + '</span></span></div>' +
-                '<div class="appt-tx">' + partSpan + txHtml + '</div></div>';
+              return '<div class="appt-card ' + cCls + (isCaution ? ' appt-caution' : '') + '"><div class="appt-head"><span class="appt-title-wrap">' + (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' + escapeHtml(a.patient_name) + '</span></span></div><div class="appt-tx">' + partSpan + txHtml + '</div></div>';
             }).join("");
             var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1) ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
             return '<td>' + innerHtml + '</td>';
           }
-
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
@@ -3947,13 +3937,10 @@
             if (!isSat && sl.time === "14:45" && isDr) return "";
             if (sl.zone === "lunch" && lane === "DR1") {
               var lunchVis = appts.filter(function(a){ return a.lane === "VISITOR" && a.start_time === sl.time; });
-              if (lunchVis.length > 0) {
-                return '<td class="slot-off" style="padding:1px;">' + lunchVis.map(function(v){ return '<div class="appt-card appt-vis"><div class="appt-head"><span>📦 ' + escapeHtml(v.patient_name) + '</span></div></div>'; }).join("") + '</td>';
-              }
+              if (lunchVis.length > 0) return '<td class="slot-off" style="padding:1px;">' + lunchVis.map(function(v){ return '<div class="appt-card appt-vis"><div class="appt-head"><span>📦 ' + escapeHtml(v.patient_name) + '</span></div></div>'; }).join("") + '</td>';
               return '<td class="slot-off">昼パート帯</td>';
             }
-            var offLabel = (sl.zone === "early") ? "診療前" : ((sl.zone === "lunch" && isDr) ? "昼パート帯" : "休止枠");
-            return '<td class="slot-off">' + offLabel + '</td>';
+            return '<td class="slot-off">' + ((sl.zone === "early") ? "診療前" : ((sl.zone === "lunch" && isDr) ? "昼パート帯" : "休止枠")) + '</td>';
           }
           return '<td></td>';
         }).join("");
@@ -3963,20 +3950,12 @@
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
         return '<tr class="' + [trCls, lineCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-
-      sheet.innerHTML =
-        '<div class="ps-header">' +
-          '<div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div>' +
-          '<div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div>' +
-        '</div>' +
-        (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
-        '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.11.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
-
+      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.11.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
-
+      
+      
     // ここから a-39
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
@@ -4087,7 +4066,6 @@
       }
       return { date: targetDate, time: timeStr };
     }
-
     async function applyVoiceDateTime(spokenText) {
       var stEl = document.getElementById("status");
       var parsed = parseSpokenDateTime(spokenText);
@@ -4107,8 +4085,9 @@
       if (!validSlots.some(function(s){ return s.time === targetTime; })) {
         targetTime = validSlots.length ? validSlots[0].time : "09:00";
       }
-      var prefType = (nextApptDraft && (nextApptDraft.srp_chain || String(nextApptDraft.prev_tx || "").indexOf("メンテ") !== -1)) ? "DH" : "DR";
-      var orderLanes = (prefType === "DH") ? ["DH1","DH2","DH3","DR1","DR2","DR3","SQUEEZE"] : ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
+      var prevTxStr = nextApptDraft ? String(nextApptDraft.prev_tx || "") : "";
+      var isDhPref = Boolean(nextApptDraft && (nextApptDraft.srp_chain || prevTxStr.indexOf("メンテ") !== -1 || prevTxStr.indexOf("F（フッ素）") !== -1 || /(?:^|\s)F(?:\s|$)/.test(prevTxStr)));
+      var orderLanes = isDhPref ? ["DH1","DH2","DH3","DR1","DR2","DR3","SQUEEZE"] : ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
       var tMin = timeToMin(targetTime);
       var slObj = validSlots.find(function(s){ return s.time === targetTime; });
       var zSlots = slObj ? getZoneSlots(slObj.zone) : { dr: 3, dh: 3 };
@@ -4187,6 +4166,5 @@
   </script>
 </body>
 </html>
-
 
 
