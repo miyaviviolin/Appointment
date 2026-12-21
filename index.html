@@ -402,7 +402,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.11.9　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.11.10　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
@@ -494,10 +494,10 @@
             </div>
           </div>
           <div style="display:flex; justify-content:flex-end; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
-            <button type="button" class="btn btn-sm arch-region-btn" data-arch="全顎" style="padding:2px 6px; font-size:11px; background:#bee3f8;" onclick="setWholeArch('全顎')">全顎</button>
-            <button type="button" class="btn btn-sm arch-region-btn" data-arch="上全顎" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('上全顎')">上全顎</button>
-            <button type="button" class="btn btn-sm arch-region-btn" data-arch="下全顎" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('下全顎')">下全顎</button>
-            <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="clearTeeth()">クリア</button>
+            <button type="button" class="btn btn-sm arch-region-btn" data-arch="全顎" style="padding:2px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('全顎')">全顎</button>
+            <button type="button" class="btn btn-sm arch-region-btn" data-arch="上顎" style="padding:2px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('上顎')">上顎</button>
+            <button type="button" class="btn btn-sm arch-region-btn" data-arch="下顎" style="padding:2px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('下顎')">下顎</button>
+            <button type="button" class="btn btn-sm" style="padding:2px 7px; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; color:#c53030;" onclick="clearTeeth()">クリア</button>
           </div>
           <div class="dental-grid" id="upper-teeth"></div>
           <div class="dental-grid" id="lower-teeth"></div>
@@ -536,6 +536,7 @@
             <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
           </div>
         </div>
+
 
 
 
@@ -1324,19 +1325,16 @@
       return out.join(" , ");
     }
     function updatePartPreview() {
-      var isFull = (wholeArchLabel === "全顎");
       document.querySelectorAll(".tooth-btn").forEach(function(b) {
         var code = b.id.replace("t-", "");
-        var isUp = (wholeArchLabel === "上全顎" && code.indexOf("U") === 0);
-        var isLow = (wholeArchLabel === "下全顎" && code.indexOf("L") === 0);
-        b.classList.toggle("active", isFull || isUp || isLow || selectedTeeth.indexOf(code) !== -1);
+        b.classList.toggle("active", selectedTeeth.indexOf(code) !== -1);
       });
       document.querySelectorAll(".arch-region-btn").forEach(function(b) {
         var aLbl = b.getAttribute("data-arch");
         var isAct = (wholeArchLabel === aLbl);
-        b.style.background = isAct ? "#2b6cb0" : (aLbl === "全顎" ? "#bee3f8" : (aLbl.length === 2 ? "#ebf8ff" : ""));
-        b.style.color = isAct ? "#ffffff" : (aLbl.length === 2 ? "#1a365d" : "");
-        b.style.borderColor = isAct ? "#1a365d" : (aLbl.length === 2 ? "#90cdf4" : "");
+        b.style.background = isAct ? "#2b6cb0" : "#ebf8ff";
+        b.style.color = isAct ? "#ffffff" : "#1a365d";
+        b.style.borderColor = isAct ? "#1a365d" : "#90cdf4";
       });
       document.getElementById("part-preview").innerText = formatTeethLabel() || "なし";
     }
@@ -4124,9 +4122,10 @@
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
         return '<tr class="' + [trCls, lineCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.11.9　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.11.10　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
+
 
       
 
