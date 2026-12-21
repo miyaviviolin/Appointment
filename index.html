@@ -402,7 +402,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.12.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.12.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
@@ -714,14 +714,31 @@
       <p style="font-size:11px; color:#4a5568; margin:0 0 10px; text-align:center;">
         ※「社員DH」「社員DA」「パDH昼」「パ受付」を設定すると、年休カレンダーの予定と連動してDr・DH枠数が自動調整されます
       </p>
-      <div class="modal-scroll" id="role-list" style="max-height:240px;"></div>
+      <div class="modal-scroll" id="role-list" style="max-height:220px;"></div>
       <div style="margin-top:10px; padding:9px; background:#fffaf0; border:1.5px solid #fbd38d; border-radius:11px; text-align:center; display:flex; flex-direction:column; gap:7px;">
-        <div style="font-size:11px; font-weight:bold; color:#9c4221;">▼ データメンテナンス</div>
+        <div style="font-size:11px; font-weight:bold; color:#9c4221;">▼ 分析・データメンテナンス</div>
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%; padding:8px; font-size:12.5px;" onclick="openTxFlowModal()">📊 治療遷移（前回→次回）集計一覧を表示</button>
         <button type="button" class="btn btn-blue btn-sm" id="move-dr3-btn" style="width:100%; padding:7px; font-size:12px;" onclick="moveTargetDr3ToSqueeze()">🔄 本日以降の平日午後・土曜のDr3予約をねじ込み枠へ一括移動</button>
         <button type="button" class="btn btn-orange btn-sm" id="clean-space-btn" style="width:100%; padding:7px; font-size:12px;" onclick="cleanupAllPatientNameSpaces()">🧹 登録済み患者氏名のスペースを一括除去する</button>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('role-modal').style.display='none'; loadAll();">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="tx-flow-modal">
+    <div class="modal-body" style="max-width:680px;">
+      <h3 style="margin:0 0 6px; text-align:center; color:#285e61;">📊 治療遷移（前回 → 次回予約）集計一覧</h3>
+      <div style="font-size:11px; color:#4a5568; text-align:center; margin-bottom:8px;">
+        ※同じカルテ番号で2回以上予約履歴がある患者データを抽出（単発予約・仮IDは除外）
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="tx-flow-search" placeholder="🔍 前回または次回の処置名で絞り込み..." oninput="renderTxFlowList()" style="padding:7px 10px; font-size:13px;">
+      </div>
+      <div class="modal-scroll" id="tx-flow-list" style="max-height:58vh;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('tx-flow-modal').style.display='none'">閉じる</button>
       </div>
     </div>
   </div>
@@ -746,7 +763,7 @@
     </div>
   </div>
 
-      <div class="modal" id="import-modal">
+        <div class="modal" id="import-modal">
     <div class="modal-body" style="max-width:940px;">
       <h3 style="margin:0 0 8px; text-align:center; color:#44337a; font-size:18px;">📥 アナログ予約表 一括取り込み</h3>
       <div class="modal-scroll">
@@ -863,6 +880,7 @@
       modalSideCautionFlag = !modalSideCautionFlag;
       updateModalSideCautionBtn();
     }
+
 
               // ここから a-15
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
@@ -2745,6 +2763,95 @@
         // ここから a-31
               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    var txFlowGroups = [];
+
+    function normalizeTxForFlow(raw) {
+      return String(raw || "").replace(/\s*\n+\s*/g, " / ").replace(/\s+/g, " ").trim();
+    }
+
+    async function openTxFlowModal() {
+      document.getElementById("role-modal").style.display = "none";
+      document.getElementById("tx-flow-search").value = "";
+      var box = document.getElementById("tx-flow-list");
+      box.innerHTML = '<div style="text-align:center; padding:30px; font-size:13px; font-weight:bold; color:#285e61;">全予約履歴から治療遷移を集計中...</div>';
+      document.getElementById("tx-flow-modal").style.display = "flex";
+      try {
+        var allRows = [], offset = 0, step = 1000;
+        while (true) {
+          var r = await api("/appointments?lane=neq.VISITOR&select=chart_no,date,start_time,treatment&order=date.asc,start_time.asc,id.asc&limit=" + step + "&offset=" + offset);
+          if (!r.ok) throw new Error(await r.text());
+          var chunk = await r.json();
+          allRows = allRows.concat(chunk);
+          if (chunk.length < step) break;
+          offset += step;
+        }
+        var byPatient = {};
+        allRows.forEach(function(row) {
+          var c = String(row.chart_no || "").trim();
+          if (!/^\d+$/.test(c)) return;
+          var tx = normalizeTxForFlow(row.treatment);
+          if (!tx) return;
+          if (!byPatient[c]) byPatient[c] = [];
+          byPatient[c].push({ date: row.date, time: row.start_time, tx: tx });
+        });
+        var flowMap = {};
+        Object.keys(byPatient).forEach(function(c) {
+          var seq = byPatient[c];
+          if (seq.length < 2) return;
+          seq.sort(function(a, b) {
+            if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+            return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0);
+          });
+          for (var i = 0; i < seq.length - 1; i++) {
+            var prevTx = seq[i].tx;
+            var nextTx = seq[i + 1].tx;
+            if (!flowMap[prevTx]) flowMap[prevTx] = { total: 0, nexts: {} };
+            flowMap[prevTx].total++;
+            flowMap[prevTx].nexts[nextTx] = (flowMap[prevTx].nexts[nextTx] || 0) + 1;
+          }
+        });
+        txFlowGroups = Object.keys(flowMap).map(function(prevKey) {
+          var g = flowMap[prevKey];
+          var nextArr = Object.keys(g.nexts).map(function(nk) {
+            return { nextTx: nk, count: g.nexts[nk] };
+          }).sort(function(a, b) { return b.count - a.count; });
+          return { prevTx: prevKey, total: g.total, nextList: nextArr };
+        }).sort(function(a, b) { return b.total - a.total; });
+        renderTxFlowList();
+      } catch (e) {
+        box.innerHTML = '<div style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center; padding:20px;">集計エラー: ' + escapeHtml(e.message) + '</div>';
+      }
+    }
+
+    function renderTxFlowList() {
+      var box = document.getElementById("tx-flow-list");
+      var q = document.getElementById("tx-flow-search").value.trim().toLowerCase();
+      var list = txFlowGroups.filter(function(g) {
+        if (!q) return true;
+        if (g.prevTx.toLowerCase().indexOf(q) !== -1) return true;
+        return g.nextList.some(function(n){ return n.nextTx.toLowerCase().indexOf(q) !== -1; });
+      });
+      if (!list.length) {
+        box.innerHTML = '<div style="text-align:center; padding:24px; font-size:13px; color:#718096; font-weight:bold;">該当する複数回予約の履歴データがありません</div>';
+        return;
+      }
+      box.innerHTML = list.map(function(g) {
+        var rowsHtml = g.nextList.map(function(n) {
+          var pct = Math.round((n.count / g.total) * 100);
+          return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; border-top:1px dashed #e2e8f0; font-size:12.5px;">' +
+            '<span style="color:#1a365d; font-weight:bold;">➡ ' + escapeHtml(n.nextTx) + '</span>' +
+            '<span style="background:#ebf8ff; color:#2b6cb0; border:1px solid #bee3f8; padding:1px 8px; border-radius:6px; font-weight:900; white-space:nowrap;">' + n.count + '件（' + pct + '%）</span>' +
+          '</div>';
+        }).join("");
+        return '<div style="background:#ffffff; border:1.5px solid #cbd5e0; border-radius:10px; margin-bottom:8px; overflow:hidden;">' +
+          '<div style="background:#edf2f7; padding:6px 10px; display:flex; justify-content:space-between; align-items:center; gap:8px; font-weight:900; font-size:13px; color:#285e61;">' +
+            '<span>【前回】' + escapeHtml(g.prevTx) + '</span>' +
+            '<span style="font-size:11px; color:#4a5568; white-space:nowrap;">計 ' + g.total + '件遷移</span>' +
+          '</div>' +
+          '<div>' + rowsHtml + '</div>' +
+        '</div>';
+      }).join("");
+    }
     function renderRoleList() {
       var box = document.getElementById("role-list");
       if (!staffs.length) { box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>'; return; }
