@@ -113,7 +113,7 @@
 
 
 
-        /* ここから a-4 */
+    /* ここから a-4 */
      /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
      /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     .board-wrap { flex: 1; width: 100%; overflow: auto; border-radius: 14px; background: #fff; box-shadow: inset 2px 2px 6px #cbd5e0; min-height: 0; position: relative; }
@@ -144,12 +144,15 @@
     body.is-dragging .appt-card { pointer-events: none !important; }
     body.is-dragging .board-wrap { overflow: hidden !important; touch-action: none !important; }
     .touch-drag-ghost { position: fixed; z-index: 9999; pointer-events: none; opacity: 0.92; transform: scale(1.06); box-shadow: 0 12px 28px rgba(0,0,0,0.32) !important; outline: 3px solid #319795; }
-    .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
     .appt-card:active { cursor: grabbing; opacity: 0.8; }
     .appt-dr { background: #bee3f8; border-left: 4px solid #2b6cb0; color: #1a365d; }
     .appt-dr-side { background: linear-gradient(to right, #bee3f8 0%, #bee3f8 85%, #3182ce 85%, #3182ce 100%) !important; border-left: 4px solid #2b6cb0; border-right: 1.5px solid #2b6cb0 !important; color: #1a365d !important; }
+    .appt-dr-dim { opacity: 0.42 !important; }
 
         .appt-dh { background: #b2f5ea; border-left: 4px solid #2c7a7b; color: #1d4044; }
+    .appt-dh-red { background: linear-gradient(to right, #b2f5ea 0%, #b2f5ea 85%, #e53e3e 85%, #e53e3e 100%) !important; border-left: 4px solid #2c7a7b; border-right: 1.5px solid #c53030 !important; color: #1d4044 !important; }
+    .appt-dh-blue { background: linear-gradient(to right, #b2f5ea 0%, #b2f5ea 85%, #1a365d 85%, #1a365d 100%) !important; border-left: 4px solid #2c7a7b; border-right: 1.5px solid #1a365d !important; color: #1d4044 !important; }
     .appt-sq { background: #feebc8; border-left: 4px solid #dd6b20; color: #652b19; margin-bottom: 2px; height: auto; }
     .appt-pr { background: #fed7d7; border-left: 4px solid #c53030; color: #742a2a; margin-bottom: 2px; height: auto; }
     .appt-bro { background: #fed7e2; border-left: 4px solid #d53f8c; color: #521b41; }
@@ -170,7 +173,6 @@
     .memo-bar { display: flex; align-items: center; gap: 6px; background: #fffbeb; border: 1.5px solid #f6ad55; border-radius: 10px; padding: 3px 10px; box-shadow: 0 1px 3px rgba(237, 137, 54, 0.12); flex: 1; min-width: 240px; max-width: 520px; }
     .memo-bar input { background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-size: 13px !important; font-weight: 900; color: #744210; width: 100%; }
     .memo-bar input::placeholder { color: #a0aec0 !important; font-weight: normal !important; opacity: 0.85; }
-
 
 
 
@@ -405,13 +407,14 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.12.10　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.12.12　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
       </div>
     </div>
   </div>
+
 
 
 
@@ -1957,7 +1960,56 @@
       draggingApptId = null;
       if (id) await moveApptToSlot(id, baseTime, newLane);
     }
+    var cardTapTimer = null;
+    var lastCardTapId = null;
+    var lastCardTapTime = 0;
 
+    async function cycleDhRibbonState(id) {
+      var a = appts.find(function(x){ return x.id === id; });
+      if (!a || String(a.lane || "").indexOf("DH") !== 0) return;
+      var rawNote = String(a.note || "");
+      var hasRed = rawNote.indexOf("【DH赤帯】") !== -1;
+      var hasBlue = rawNote.indexOf("【DH青帯】") !== -1;
+      var cleaned = rawNote.replace(/【DH赤帯】\n?/g, "").replace(/【DH青帯】\n?/g, "").trim();
+      var nextTag = "";
+      if (!hasRed && !hasBlue) {
+        nextTag = "【DH赤帯】";
+      } else if (hasRed) {
+        nextTag = "【DH青帯】";
+      } else {
+        nextTag = "";
+      }
+      var nextNote = nextTag ? (cleaned ? (nextTag + "\n" + cleaned) : nextTag) : cleaned;
+      a.note = nextNote;
+      renderBoardOverlay();
+      var res = await api("/appointments?id=eq." + id, {
+        method: "PATCH",
+        body: JSON.stringify({ note: nextNote })
+      });
+      if (!res.ok) {
+        alert("帯状態保存エラー: " + await res.text());
+        await loadAll();
+      }
+    }
+
+    async function toggleDrDimState(id) {
+      var a = appts.find(function(x){ return x.id === id; });
+      if (!a || String(a.lane || "").indexOf("DR") !== 0) return;
+      var rawNote = String(a.note || "");
+      var isDim = rawNote.indexOf("【DR半透明】") !== -1;
+      var cleaned = rawNote.replace(/【DR半透明】\n?/g, "").trim();
+      var nextNote = isDim ? cleaned : (cleaned ? ("【DR半透明】\n" + cleaned) : "【DR半透明】");
+      a.note = nextNote;
+      renderBoardOverlay();
+      var res = await api("/appointments?id=eq." + id, {
+        method: "PATCH",
+        body: JSON.stringify({ note: nextNote })
+      });
+      if (!res.ok) {
+        alert("表示状態保存エラー: " + await res.text());
+        await loadAll();
+      }
+    }
     function startCardPress(ev, id) {}
     function clearCardPress() {}
     function handleCardClick(ev, id) {
@@ -1969,7 +2021,33 @@
           return;
         }
       }
-      openEditModal(id);
+      var target = appts.find(function(x){ return x.id === id; });
+      var laneStr = target ? String(target.lane || "") : "";
+      var isDhCard = (laneStr.indexOf("DH") === 0);
+      var isDrCard = (laneStr.indexOf("DR") === 0);
+      if (!isDhCard && !isDrCard) {
+        openEditModal(id);
+        return;
+      }
+      var now = Date.now();
+      if (lastCardTapId === id && (now - lastCardTapTime) < 320) {
+        clearTimeout(cardTapTimer);
+        cardTapTimer = null;
+        lastCardTapId = null;
+        lastCardTapTime = 0;
+        if (isDhCard) cycleDhRibbonState(id);
+        else toggleDrDimState(id);
+        return;
+      }
+      lastCardTapId = id;
+      lastCardTapTime = now;
+      clearTimeout(cardTapTimer);
+      cardTapTimer = setTimeout(function() {
+        cardTapTimer = null;
+        lastCardTapId = null;
+        lastCardTapTime = 0;
+        openEditModal(id);
+      }, 280);
     }
 
     async function isCautionPatient(chartNo, ptName) {
@@ -1979,7 +2057,6 @@
     async function toggleCautionFlag(id) {
       return;
     }
-
     function getHalfClosedForDate(ds, leavesArr) {
       var lvs = leavesArr || dayLeaves;
       var hit = lvs.find(function(l){ return l.date === ds && (l.name === "__CLOSED_AM__" || l.name === "__CLOSED_PM__"); });
@@ -2032,7 +2109,6 @@
       if (!isSat && zone === "am") {
         return { dr: 3, dh: 3 };
       }
-
       var offCount = 0;
       lvs.forEach(function(lv) {
         if (lv.name === "__CLOSED_AM__" || lv.name === "__CLOSED_PM__") return;
@@ -2103,7 +2179,6 @@
 
       var wrap = document.getElementById("board-wrap");
       if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + formatDateWithDow(curDate) + '）</div>'; return; }
-
 
 
 
@@ -2269,7 +2344,6 @@
 
       var slots = buildTimeSlots(curDate);
       var html = "";
-
       mainLanes.forEach(function(lane) {
         if (!colBox[lane]) return;
         var isDr = lane.indexOf("DR") === 0;
@@ -2320,16 +2394,21 @@
             var rawNote = String(a.note || "");
             var isCaution = rawNote.indexOf("【要注意】") !== -1;
             var isSideCaution = rawNote.indexOf("【横注意】") !== -1;
+            var isDrDim = rawNote.indexOf("【DR半透明】") !== -1;
+            var isDhRed = rawNote.indexOf("【DH赤帯】") !== -1;
+            var isDhBlue = rawNote.indexOf("【DH青帯】") !== -1;
             var dhMatch = rawNote.match(/【担当DH:([^】]+)】/);
             var dhName = dhMatch ? dhMatch[1] : "";
             var isHl = (highlightApptId && a.id === highlightApptId);
-            var baseColorCls = a.is_brothers ? "appt-bro" : (isDr ? (isSideCaution ? "appt-dr appt-dr-side" : "appt-dr") : "appt-dh");
+            var drColorCls = "appt-dr" + (isSideCaution ? " appt-dr-side" : "") + (isDrDim ? " appt-dr-dim" : "");
+            var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? "appt-dh appt-dh-blue" : "appt-dh");
+            var baseColorCls = a.is_brothers ? "appt-bro" : (isDr ? drColorCls : dhColorCls);
             var cardCls = "appt-card " + baseColorCls + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "") + (isHl ? " appt-highlight" : "");
             var cauTag = isCaution ? "⚠️" : "";
             var broTag = (!isMulti && a.is_brothers) ? "👦👧👦3きょうだい " : "";
             var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
             var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
-            var cleanNote = rawNote.replace(/【要注意】\n?/g, "").replace(/【横注意】\n?/g, "").replace(/【担当DH:[^】]+】\n?/g, "").trim();
+            var cleanNote = rawNote.replace(/【要注意】\n?/g, "").replace(/【横注意】\n?/g, "").replace(/【DR半透明】\n?/g, "").replace(/【DH赤帯】\n?/g, "").replace(/【DH青帯】\n?/g, "").replace(/【担当DH:[^】]+】\n?/g, "").trim();
             var noteHtml = (!isMulti && cleanNote) ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(cleanNote) + '</div>' : '';
             var dhBadgeHtml = dhName ? '<span style="color:#e53e3e; font-weight:900; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; border-radius:4px; padding:0 4px; flex-shrink:0; margin-left:auto;">' + escapeHtml(dhName) + '</span>' : '';
             var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
@@ -3272,6 +3351,8 @@
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var reschedWeekOffset = 0;
+    var modalDhRibbon = "";
+    var modalDrDimFlag = false;
 
     function startNextApptFromCurrent() {
       var chart = document.getElementById("f-chart").value.trim();
@@ -3306,7 +3387,6 @@
       reschedWeekOffset = Math.max(0, reschedWeekOffset + diff);
       renderReschedDensityHeatmap();
     }
-
     function openRescheduleDensityModal() {
       var chart = document.getElementById("f-chart").value.trim();
       var name = document.getElementById("f-name").value.trim();
@@ -3333,6 +3413,8 @@
         duration: selectedDuration,
         caution: modalCautionFlag,
         side_caution: modalSideCautionFlag,
+        dr_dim: modalDrDimFlag,
+        dh_ribbon: modalDhRibbon,
         dh_staffs: selectedDhStaffs.slice(),
         is_brothers: document.getElementById("f-brothers").checked,
         chart2: document.getElementById("f-chart2").value.trim(),
@@ -3350,7 +3432,6 @@
       var wrap = document.getElementById("board-wrap");
       if (wrap) wrap.scrollTop = 0;
     }
-
     function openReschedTargetModal(timeStr, laneStr) {
       var rd = reschedDraft;
       if (!rd) return;
@@ -3361,6 +3442,8 @@
       updateModalCautionBtn();
       modalSideCautionFlag = Boolean(rd.side_caution);
       updateModalSideCautionBtn();
+      modalDrDimFlag = Boolean(rd.dr_dim);
+      modalDhRibbon = rd.dh_ribbon || "";
       setModalDateHighlight(true);
       isImplantMode = false; isDeciduousMode = false;
       var isImp1stEdit = (String(rd.treatment || "").indexOf("インプラント1次") !== -1);
@@ -3404,7 +3487,6 @@
       var scrollEl = modalEl.querySelector(".modal-scroll");
       if (scrollEl) scrollEl.scrollTop = 0;
     }
-
     function openEditModal(id) {
       var a = appts.find(function(x){ return x.id === id; });
       if (!a) return;
@@ -3414,6 +3496,8 @@
       updateModalCautionBtn();
       modalSideCautionFlag = (String(a.note || "").indexOf("【横注意】") !== -1);
       updateModalSideCautionBtn();
+      modalDrDimFlag = (String(a.note || "").indexOf("【DR半透明】") !== -1);
+      modalDhRibbon = (String(a.note || "").indexOf("【DH赤帯】") !== -1) ? "RED" : ((String(a.note || "").indexOf("【DH青帯】") !== -1) ? "BLUE" : "");
       setModalDateHighlight(false);
       isImplantMode = false; isDeciduousMode = false;
       var isImp1stEdit = (String(a.treatment || "").indexOf("インプラント1次") !== -1);
@@ -3442,6 +3526,9 @@
       (a.note || "").split("\n").forEach(function(ln) {
         if (ln.indexOf("【要注意】") === 0) return;
         if (ln.indexOf("【横注意】") === 0) return;
+        if (ln.indexOf("【DR半透明】") === 0) return;
+        if (ln.indexOf("【DH赤帯】") === 0) return;
+        if (ln.indexOf("【DH青帯】") === 0) return;
         if (ln.indexOf("② ") === 0) { var p2 = ln.slice(2).split(" "); document.getElementById("f-chart2").value = p2[0] || ""; document.getElementById("f-name2").value = p2.slice(1).join(" ") || ""; }
         else if (ln.indexOf("③ ") === 0) { var p3 = ln.slice(2).split(" "); document.getElementById("f-chart3").value = p3[0] || ""; document.getElementById("f-name3").value = p3.slice(1).join(" ") || ""; }
         else if (ln.indexOf("【担当DH:") === 0) {
@@ -3707,6 +3794,7 @@
       var nameVal = compactPtName(document.getElementById("f-name").value);
       var targetDate = document.getElementById("f-date").value || curDate;
       var targetTime = document.getElementById("f-time").value;
+      var saveLane = document.getElementById("f-lane").value;
 
       if (modalCautionFlag) {
         noteLines.push("【要注意】");
@@ -3714,6 +3802,15 @@
 
       if (modalSideCautionFlag) {
         noteLines.push("【横注意】");
+      }
+
+      if (editingId && saveLane.indexOf("DR") === 0 && modalDrDimFlag) {
+        noteLines.push("【DR半透明】");
+      }
+
+      if (editingId && saveLane.indexOf("DH") === 0) {
+        if (modalDhRibbon === "RED") noteLines.push("【DH赤帯】");
+        else if (modalDhRibbon === "BLUE") noteLines.push("【DH青帯】");
       }
 
       if (selectedDhStaffs.length > 0) {
@@ -3728,7 +3825,6 @@
       }
       var userNote = document.getElementById("f-note").value.trim();
       if (userNote) noteLines.push(userNote);
-
       var finalPart = (txStep === 2) ? "" : formatTeethLabel();
       var txText = document.getElementById("f-treatment").value.trim();
       if (finalPart && txText.indexOf(finalPart + " ") === 0) {
@@ -3736,7 +3832,6 @@
       } else if (finalPart && txText === finalPart) {
         txText = "";
       }
-      var saveLane = document.getElementById("f-lane").value;
       var checkList = appts;
       if (targetDate !== curDate) {
         var rChk = await api("/appointments?date=eq." + targetDate);
@@ -3775,7 +3870,6 @@
           if (!ok) return;
         }
       }
-
       var payload = {
         date: targetDate,
         start_time: targetTime,
@@ -3829,6 +3923,8 @@
         updateNextApptBanner();
       }
 
+      modalDhRibbon = "";
+      modalDrDimFlag = false;
       document.getElementById("appt-modal").style.display = "none";
       if (targetDate !== curDate) {
         selectSearchAppt(targetDate, savedId);
@@ -3843,6 +3939,8 @@
         reschedDraft = null;
         updateNextApptBanner();
       }
+      modalDhRibbon = "";
+      modalDrDimFlag = false;
       document.getElementById("appt-modal").style.display = "none";
       await loadAll();
     };
@@ -3979,9 +4077,14 @@
       var rawNote = String(a.note || "");
       var isCaution = rawNote.indexOf("【要注意】") !== -1;
       var isSideCaution = rawNote.indexOf("【横注意】") !== -1;
+      var isDrDim = rawNote.indexOf("【DR半透明】") !== -1;
+      var isDhRed = rawNote.indexOf("【DH赤帯】") !== -1;
+      var isDhBlue = rawNote.indexOf("【DH青帯】") !== -1;
       var dhMatch = rawNote.match(/【担当DH:([^】]+)】/);
       var dhName = dhMatch ? dhMatch[1] : "";
-      var baseColorCls = a.is_brothers ? "appt-bro" : (isDr ? (isSideCaution ? "appt-dr appt-dr-side" : "appt-dr") : "appt-dh");
+      var drColorCls = "appt-dr" + (isSideCaution ? " appt-dr-side" : "") + (isDrDim ? " appt-dr-dim" : "");
+      var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? "appt-dh appt-dh-blue" : "appt-dh");
+      var baseColorCls = a.is_brothers ? "appt-bro" : (isDr ? drColorCls : dhColorCls);
       var cardCls = "appt-card " + baseColorCls + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "");
       var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
       var txHtml = escapeHtml(a.treatment).replace(/\n/g, " / ");
@@ -3991,28 +4094,9 @@
         '<div class="appt-tx" style="display:flex; justify-content:space-between; align-items:flex-end; gap:2px; width:100%;"><span>' + partSpan + txHtml + '</span>' + dhBadgeHtml + '</div></div>';
     }
 
-    function printDailyList() {
-      var sheet = document.getElementById("print-sheet");
-      if (!sheet) return;
-      var dow = getDow(curDate), isSat = (dow === 6), closed = isClosed(curDate);
-      var halfClosed = closed ? "" : getHalfClosedForDate(curDate, dayLeaves);
-      var totalPts = appts.reduce(function(sum, a) {
-        if (a.lane === "VISITOR") return sum;
-        return sum + (a.is_brothers ? 3 : 1);
-      }, 0);
 
-      var now = new Date();
-      var printedAt = now.getFullYear() + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getDate()).padStart(2, "0") + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
 
-      var infoItems = [];
-      var memoVal = (document.getElementById("day-memo-input") && document.getElementById("day-memo-input").value.trim()) || "";
-      if (memoVal) infoItems.push("<strong>📌 申し送り：</strong>" + escapeHtml(memoVal));
-      var realLeaves = dayLeaves.filter(function(l) { return l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
-      if (realLeaves.length) {
-        infoItems.push("<strong>🗓️ 年休：</strong>" + realLeaves.map(function(l) { return escapeHtml(l.name + "(" + l.type + ")"); }).join(" / "));
-      }
-      if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
-      if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
+      
 
  // ここから a-38----2
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
@@ -4058,7 +4142,9 @@
 
       
 
-    // ここから a-38----3
+
+
+          // ここから a-38----3
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
 
@@ -4125,7 +4211,7 @@
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
         return '<tr class="' + [trCls, lineCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.12.10　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.12.12　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
