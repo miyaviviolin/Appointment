@@ -144,6 +144,7 @@
     body.is-dragging .appt-card { pointer-events: none !important; }
     body.is-dragging .board-wrap { overflow: hidden !important; touch-action: none !important; }
     .touch-drag-ghost { position: fixed; z-index: 9999; pointer-events: none; opacity: 0.92; transform: scale(1.06); box-shadow: 0 12px 28px rgba(0,0,0,0.32) !important; outline: 3px solid #319795; }
+
     .appt-card { position: relative; z-index: 5; border-radius: 7px; padding: 3px 5px; font-size: 11px; line-height: 1.25; cursor: grab; box-shadow: 0 2px 4px rgba(0,0,0,0.12); overflow: hidden; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
     .appt-card:active { cursor: grabbing; opacity: 0.8; }
     .appt-dr { background: #bee3f8; border-left: 4px solid #2b6cb0; color: #1a365d; }
@@ -151,8 +152,8 @@
     .appt-dr-dim { opacity: 0.42 !important; }
 
         .appt-dh { background: #b2f5ea; border-left: 4px solid #2c7a7b; color: #1d4044; }
-    .appt-dh-red { background: linear-gradient(to right, #b2f5ea 0%, #b2f5ea 85%, #e53e3e 85%, #e53e3e 100%) !important; border-left: 4px solid #2c7a7b; border-right: 1.5px solid #c53030 !important; color: #1d4044 !important; }
-    .appt-dh-blue { background: linear-gradient(to right, #b2f5ea 0%, #b2f5ea 85%, #1a365d 85%, #1a365d 100%) !important; border-left: 4px solid #2c7a7b; border-right: 1.5px solid #1a365d !important; color: #1d4044 !important; }
+    .appt-dh-red { background: linear-gradient(to right, #b2f5ea 0%, #b2f5ea 85%, #e53e3e 85%, #e53e3e 100%) !important; border-left: 4px solid #2c7a7b; border-right: 1.5px solid #c53030 !important; color: #1d4044 !important; opacity: 0.42 !important; }
+    .appt-dh-blue { background: linear-gradient(to right, #b2f5ea 0%, #b2f5ea 85%, #1a365d 85%, #1a365d 100%) !important; border-left: 4px solid #2c7a7b; border-right: 1.5px solid #1a365d !important; color: #1d4044 !important; opacity: 0.42 !important; }
     .appt-sq { background: #feebc8; border-left: 4px solid #dd6b20; color: #652b19; margin-bottom: 2px; height: auto; }
     .appt-pr { background: #fed7d7; border-left: 4px solid #c53030; color: #742a2a; margin-bottom: 2px; height: auto; }
     .appt-bro { background: #fed7e2; border-left: 4px solid #d53f8c; color: #521b41; }
@@ -173,6 +174,7 @@
     .memo-bar { display: flex; align-items: center; gap: 6px; background: #fffbeb; border: 1.5px solid #f6ad55; border-radius: 10px; padding: 3px 10px; box-shadow: 0 1px 3px rgba(237, 137, 54, 0.12); flex: 1; min-width: 240px; max-width: 520px; }
     .memo-bar input { background: transparent !important; box-shadow: none !important; padding: 2px 4px !important; font-size: 13px !important; font-weight: 900; color: #744210; width: 100%; }
     .memo-bar input::placeholder { color: #a0aec0 !important; font-weight: normal !important; opacity: 0.85; }
+
 
 
 
@@ -407,13 +409,14 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.12.12　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.13.12　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
       </div>
     </div>
   </div>
+
 
 
 
@@ -4164,7 +4167,7 @@
 
 
 
-          // ここから a-38----3
+    // ここから a-38----3
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
 
@@ -4206,6 +4209,7 @@
             var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1) ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
             return '<td>' + innerHtml + '</td>';
           }
+
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
@@ -4231,7 +4235,7 @@
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
         return '<tr class="' + [trCls, lineCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.12.12　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.13.12　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
