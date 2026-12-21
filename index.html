@@ -409,7 +409,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.13.12　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.13.13　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
@@ -1997,13 +1997,16 @@
 
     async function toggleDrDimState(id) {
       var a = appts.find(function(x){ return x.id === id; });
-      if (!a || String(a.lane || "").indexOf("DR") !== 0) return;
+      if (!a) return;
+      var ln = String(a.lane || "");
+      if (ln.indexOf("DR") !== 0 && ln !== "SQUEEZE" && ln !== "PRIORITY") return;
       var rawNote = String(a.note || "");
       var isDim = rawNote.indexOf("【DR半透明】") !== -1;
       var cleaned = rawNote.replace(/【DR半透明】\n?/g, "").trim();
       var nextNote = isDim ? cleaned : (cleaned ? ("【DR半透明】\n" + cleaned) : "【DR半透明】");
       a.note = nextNote;
-      renderBoardOverlay();
+      if (ln === "SQUEEZE" || ln === "PRIORITY") renderBoard();
+      else renderBoardOverlay();
       var res = await api("/appointments?id=eq." + id, {
         method: "PATCH",
         body: JSON.stringify({ note: nextNote })
@@ -2027,8 +2030,8 @@
       var target = appts.find(function(x){ return x.id === id; });
       var laneStr = target ? String(target.lane || "") : "";
       var isDhCard = (laneStr.indexOf("DH") === 0);
-      var isDrCard = (laneStr.indexOf("DR") === 0);
-      if (!isDhCard && !isDrCard) {
+      var isDimTarget = (laneStr.indexOf("DR") === 0 || laneStr === "SQUEEZE" || laneStr === "PRIORITY");
+      if (!isDhCard && !isDimTarget) {
         openEditModal(id);
         return;
       }
@@ -2229,15 +2232,18 @@
             var cellAppts = appts.filter(function(a){ return a.lane === lane && a.start_time === sl.time; });
             var cCls = (lane === "PRIORITY") ? "appt-pr" : "appt-sq";
             var sqCards = cellAppts.map(function(a) {
-              var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
+              var rawNote = String(a.note || "");
+              var isCaution = rawNote.indexOf("【要注意】") !== -1;
+              var isDrDim = rawNote.indexOf("【DR半透明】") !== -1;
               var isHl = (highlightApptId && a.id === highlightApptId);
               var cauCls = isCaution ? " appt-caution" : "";
+              var dimCls = isDrDim ? " appt-dr-dim" : "";
               var hlCls = isHl ? " appt-highlight" : "";
               var cauTag = isCaution ? "⚠️" : "";
               var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
               var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
               var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
-              return '<div data-appt-id="' + a.id + '" class="appt-card ' + cCls + cauCls + hlCls + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
+              return '<div data-appt-id="' + a.id + '" class="appt-card ' + cCls + dimCls + cauCls + hlCls + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
                 '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span></div>' +
                 '<div class="appt-tx">' + partSpan + txHtml + '</div></div>';
             }).join("");
@@ -3806,7 +3812,7 @@
         noteLines.push("【横注意】");
       }
 
-      if (editingId && saveLane.indexOf("DR") === 0 && modalDrDimFlag) {
+      if (editingId && (saveLane.indexOf("DR") === 0 || saveLane === "SQUEEZE" || saveLane === "PRIORITY") && modalDrDimFlag) {
         noteLines.push("【DR半透明】");
       }
 
@@ -3848,7 +3854,6 @@
       if (dupSameId) {
         return alert("⚠️ エラー：同じ日時（" + formatDateWithDow(targetDate) + " " + targetTime + "）に、同じID（" + chartVal + "：" + dupSameId.patient_name + " 様）の予約がすでに登録されています。");
       }
-
 
       if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
         var freeDh = ["DH1", "DH2", "DH3"].find(function(ln) {
@@ -3894,7 +3899,6 @@
         : await api("/appointments", reqOpt);
       if (!res.ok) return alert("保存エラー: " + await res.text());
       var savedId = editingId;
-
 
       try {
         var resTxt = await res.text();
@@ -4201,15 +4205,16 @@
             var cellAppts = appts.filter(function(a){ return a.lane === lane && a.start_time === sl.time; });
             var cCls = (lane === "PRIORITY") ? "appt-pr" : "appt-sq";
             var sqCards = cellAppts.map(function(a) {
-              var isCaution = String(a.note || "").indexOf("【要注意】") !== -1;
+              var rawNote = String(a.note || "");
+              var isCaution = rawNote.indexOf("【要注意】") !== -1;
+              var isDrDim = rawNote.indexOf("【DR半透明】") !== -1;
               var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
               var txHtml = escapeHtml(a.treatment).replace(/\n/g, " / ");
-              return '<div class="appt-card ' + cCls + (isCaution ? ' appt-caution' : '') + '"><div class="appt-head"><span class="appt-title-wrap">' + (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' + escapeHtml(a.patient_name) + '</span></span></div><div class="appt-tx">' + partSpan + txHtml + '</div></div>';
+              return '<div class="appt-card ' + cCls + (isDrDim ? ' appt-dr-dim' : '') + (isCaution ? ' appt-caution' : '') + '"><div class="appt-head"><span class="appt-title-wrap">' + (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' + escapeHtml(a.patient_name) + '</span></span></div><div class="appt-tx">' + partSpan + txHtml + '</div></div>';
             }).join("");
             var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1) ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
             return '<td>' + innerHtml + '</td>';
           }
-
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
@@ -4235,7 +4240,7 @@
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
         return '<tr class="' + [trCls, lineCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.13.12　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.13.13　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
