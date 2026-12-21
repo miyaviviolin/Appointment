@@ -402,7 +402,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.12.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.11.9　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
@@ -1284,7 +1284,6 @@
       updatePartPreview();
       syncPartToTreatment();
     }
-
     function formatTeethLabel() {
       if (wholeArchLabel) return wholeArchLabel;
       if (selectedTeeth.length === 0) return "";
@@ -1301,16 +1300,26 @@
       }
       var urS = fmt(groups.UR, "R"), ulS = fmt(groups.UL, "L");
       var lrS = fmt(groups.LR, "R"), llS = fmt(groups.LL, "L");
-      var out = [];
-      if (groups.UR.length && groups.UL.length) out.push(urS + "┘└" + ulS);
-      else {
-        if (groups.UR.length) out.push(urS + "┘");
-        if (groups.UL.length) out.push("└" + ulS);
+      var hasUR = groups.UR.length > 0, hasUL = groups.UL.length > 0;
+      var hasLR = groups.LR.length > 0, hasLL = groups.LL.length > 0;
+
+      if (hasUR && hasLR && !hasUL && !hasLL) {
+        return urS + "/" + lrS + "┫";
       }
-      if (groups.LR.length && groups.LL.length) out.push(lrS + "┐┌" + llS);
+      if (hasUL && hasLL && !hasUR && !hasLR) {
+        return "┣" + ulS + "/" + llS;
+      }
+
+      var out = [];
+      if (hasUR && hasUL) out.push(urS + "┻" + ulS);
       else {
-        if (groups.LR.length) out.push(lrS + "┐");
-        if (groups.LL.length) out.push("┌" + llS);
+        if (hasUR) out.push(urS + "┘");
+        if (hasUL) out.push("└" + ulS);
+      }
+      if (hasLR && hasLL) out.push(lrS + "┳" + llS);
+      else {
+        if (hasLR) out.push(lrS + "┐");
+        if (hasLL) out.push("┌" + llS);
       }
       return out.join(" , ");
     }
@@ -1331,7 +1340,6 @@
       });
       document.getElementById("part-preview").innerText = formatTeethLabel() || "なし";
     }
-
 
 
       
@@ -4048,10 +4056,10 @@
 
 
       
+
     // ここから a-38----3
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-
 
       var colgroupHtml = hasPriority
         ? ('<colgroup><col style="width:4.5%;"><col style="width:14.8%;"><col style="width:14.8%;"><col style="width:14.8%;"><col style="width:9.6%;"><col style="width:9.6%;"><col style="width:9.6%;"><col style="width:14.8%;"><col style="width:7.5%;"></colgroup>')
@@ -4116,9 +4124,11 @@
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
         return '<tr class="' + [trCls, lineCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.11.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.11.9　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
+
+      
 
       
       
