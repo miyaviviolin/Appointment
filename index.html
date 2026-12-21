@@ -267,24 +267,24 @@
     .fm-cell.active { background: #dd6b20 !important; color: #fff !important; font-weight: 900; }
     #print-sheet { display: none; }
     @media print {
-      @page { size: B4 portrait; margin: 5mm; }
+      @page { size: B4 portrait; margin: 5mm 6mm; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body { background: #fff !important; color: #000 !important; height: auto !important; overflow: visible !important; display: block !important; padding: 0 !important; margin: 0 !important; }
       .box, .modal, .auth-overlay { display: none !important; }
-      #print-sheet { display: block !important; width: 100% !important; font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; color: #111; }
+      #print-sheet { display: block !important; width: 99.2% !important; max-width: 99.2% !important; margin: 0 auto !important; font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; color: #111; }
       .ps-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #2b6cb0; padding-bottom: 3px; margin-bottom: 4px; }
       .ps-title { font-size: 16.5px; font-weight: 900; color: #1a365d; }
       .ps-meta { font-size: 11px; text-align: right; line-height: 1.2; }
       .ps-info-bar { background: #fffbeb !important; border: 1.5px solid #f6ad55; border-radius: 5px; padding: 3px 8px; font-size: 10.5px; margin-bottom: 4px; line-height: 1.25; }
-      table.ps-board { width: 100% !important; border-collapse: collapse; table-layout: fixed; }
+      table.ps-board { width: 100% !important; max-width: 100% !important; border-collapse: collapse; table-layout: fixed; }
       table.ps-board thead tr { height: 21px; }
-      table.ps-board th { padding: 1px 2px; font-size: 10.5px; height: 21px; border: 1px solid #64748b; background: #edf2f7 !important; font-weight: 900; }
+      table.ps-board th { padding: 1px 2px; font-size: 10.5px; height: 21px; border: 1px solid #64748b; background: #edf2f7 !important; font-weight: 900; overflow: hidden; }
       table.ps-board th.th-dr { background: #ebf8ff !important; color: #2b6cb0 !important; }
       table.ps-board th.th-dh { background: #e6fffa !important; color: #285e61 !important; }
       table.ps-board th.th-sq { background: #fffaf0 !important; color: #c05621 !important; }
       table.ps-board th.th-pr { background: #fff5f5 !important; color: #c53030 !important; }
       table.ps-board tbody tr { height: 24.0px; }
-      table.ps-board td { border: 1px solid #94a3b8; padding: 1px 1.5px; vertical-align: top; height: 24.0px; font-size: 9.5px; }
+      table.ps-board td { border: 1px solid #94a3b8; padding: 1px 1.5px; vertical-align: top; height: 24.0px; font-size: 9.5px; overflow: hidden; }
       table.ps-board td.time-col { text-align: center; background: #f7fafc !important; vertical-align: middle; padding: 0; }
       table.ps-board td.time-00 { font-size: 11px; font-weight: 900; color: #1a365d; background: #edf2f7 !important; }
       table.ps-board td.time-30 { font-size: 9.5px; font-weight: bold; color: #4a5568; }
@@ -295,16 +295,15 @@
       table.ps-board tr.zone-lunch td { background-color: #f0fff4 !important; }
       table.ps-board tr.zone-break td { background: #e2e8f0 !important; font-weight: bold; color: #4a5568; font-size: 10px; vertical-align: middle; padding-left: 8px; }
       table.ps-board td.slot-off { background: #edf2f7 !important; color: #a0aec0; text-align: center; vertical-align: middle; font-size: 8.5px; }
-      .ps-cell-flex { display: flex; gap: 2px; height: 100%; width: 100%; align-items: stretch; }
-      .ps-board .appt-card { flex: 1; min-width: 0; height: 100%; border-radius: 3.5px; padding: 1px 3px; font-size: 9px; line-height: 1.1; box-shadow: none !important; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
-      .ps-board .appt-head { margin: 0; padding: 0.5px 2.5px; font-size: 9px; line-height: 1.08; border-radius: 2.5px; background: rgba(255,255,255,0.78) !important; }
-      .ps-board .appt-tx { font-size: 9px; line-height: 1.08; margin-top: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ps-cell-flex { display: flex; gap: 2px; height: 100%; width: 100%; min-width: 0; align-items: stretch; }
+      .ps-board .appt-card { flex: 1; min-width: 0; width: 100%; height: 100%; border-radius: 3.5px; padding: 1px 3px; font-size: 9px; line-height: 1.1; box-shadow: none !important; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+      .ps-board .appt-head { margin: 0; padding: 0.5px 2px; font-size: 9px; line-height: 1.08; border-radius: 2.5px; background: rgba(255,255,255,0.78) !important; min-width: 0; overflow: hidden; }
+      .ps-board .appt-tx { font-size: 9px; line-height: 1.08; margin-top: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
       .ps-board .dental-sym { font-size: 10.5px; }
       .ps-footer { margin-top: 2px; text-align: right; font-size: 8.5px; color: #4a5568; line-height: 1.1; }
     }
   </style>
 </head>
-
 
 
 
@@ -403,7 +402,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.11.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.11.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
@@ -2034,8 +2033,8 @@
       var lanes = ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"];
       var colgroupHtml = '<colgroup>' +
         '<col style="width:52px;">' +
-        '<col style="width:13.5%;"><col style="width:13.5%;"><col style="width:13.5%;">' +
-        '<col style="width:13.5%;"><col style="width:13.5%;"><col style="width:13.5%;">' +
+        '<col style="width:16.4%;"><col style="width:16.4%;"><col style="width:16.4%;">' +
+        '<col style="width:10.6%;"><col style="width:10.6%;"><col style="width:10.6%;">' +
         '<col style="width:15.6%;"><col style="width:3.4%;">' +
         '</colgroup>';
       var headers = '<tr><th>時間</th>' +
@@ -3882,14 +3881,16 @@
         }
       });
 
+
+      
     // ここから a-38----3
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
 
 
       var colgroupHtml = hasPriority
-        ? ('<colgroup><col style="width:4.5%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:12.2%;"><col style="width:14.8%;"><col style="width:7.5%;"></colgroup>')
-        : ('<colgroup><col style="width:4.5%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:13.3%;"><col style="width:15.7%;"></colgroup>');
+        ? ('<colgroup><col style="width:4.5%;"><col style="width:14.8%;"><col style="width:14.8%;"><col style="width:14.8%;"><col style="width:9.6%;"><col style="width:9.6%;"><col style="width:9.6%;"><col style="width:14.8%;"><col style="width:7.5%;"></colgroup>')
+        : ('<colgroup><col style="width:4.5%;"><col style="width:16.2%;"><col style="width:16.2%;"><col style="width:16.2%;"><col style="width:10.4%;"><col style="width:10.4%;"><col style="width:10.4%;"><col style="width:15.7%;"></colgroup>');
       var headers = '<tr><th>時間</th><th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th><th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th><th class="th-sq">⚡ ねじ込み</th>' + (hasPriority ? '<th class="th-pr">🚨 最優先</th>' : '') + '</tr>';
       var breakRightSpan = hasPriority ? 5 : 4;
       var rowsHtml = slots.map(function(sl, rIdx) {
@@ -3950,7 +3951,7 @@
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
         return '<tr class="' + [trCls, lineCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.11.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.11.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
