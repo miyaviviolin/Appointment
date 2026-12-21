@@ -402,7 +402,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.11.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.12.5　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
@@ -475,18 +475,28 @@
            <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
            <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
         <div class="sec-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; flex-wrap:wrap; gap:4px;">
-            <span class="sec-lbl" style="margin:0;">① 部位選択（歯式ワンタップ・複数可）</span>
-            <div style="display:flex; gap:4px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-sm" id="perm-mode-btn" style="padding:2px 6px; font-size:11px; background:#319795; color:#fff; border:1px solid #285e61;" onclick="setToothChartMode('perm')">🦷 永久歯</button>
-              <button type="button" class="btn btn-sm" id="dec-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="setToothChartMode('dec')">🍼 乳歯</button>
-              <button type="button" class="btn btn-sm" id="imp-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="setToothChartMode('imp')">🔩 インプラント</button>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:5px; gap:6px;">
+            <div style="display:flex; flex-direction:column; gap:5px;">
+              <span class="sec-lbl" style="margin:0;">① 部位選択（歯式ワンタップ・複数可）</span>
+              <div style="display:flex; gap:4px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-sm" id="perm-mode-btn" style="padding:2px 6px; font-size:11px; background:#319795; color:#fff; border:1px solid #285e61;" onclick="setToothChartMode('perm')">🦷 永久歯</button>
+                <button type="button" class="btn btn-sm" id="dec-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="setToothChartMode('dec')">🍼 乳歯</button>
+                <button type="button" class="btn btn-sm" id="imp-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="setToothChartMode('imp')">🔩 インプラント</button>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; flex-shrink:0;">
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="右上" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('右上')">右上</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="上前" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('上前')">上前</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="左上" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('左上')">左上</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="右下" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('右下')">右下</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="下前" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('下前')">下前</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="左下" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('左下')">左下</button>
             </div>
           </div>
           <div style="display:flex; justify-content:flex-end; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
-            <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px; background:#bee3f8;" onclick="setWholeArch('全顎')">全顎</button>
-            <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('上全顎')">上全顎</button>
-            <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('下全顎')">下全顎</button>
+            <button type="button" class="btn btn-sm arch-region-btn" data-arch="全顎" style="padding:2px 6px; font-size:11px; background:#bee3f8;" onclick="setWholeArch('全顎')">全顎</button>
+            <button type="button" class="btn btn-sm arch-region-btn" data-arch="上全顎" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('上全顎')">上全顎</button>
+            <button type="button" class="btn btn-sm arch-region-btn" data-arch="下全顎" style="padding:2px 6px; font-size:11px;" onclick="setWholeArch('下全顎')">下全顎</button>
             <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:11px;" onclick="clearTeeth()">クリア</button>
           </div>
           <div class="dental-grid" id="upper-teeth"></div>
@@ -522,10 +532,11 @@
           </div>
 
           <div class="zone-free">
-            <label class="sec-lbl" style="color:#b7791f; margin-bottom:4px;">▼ 決定内容・自由入力（2つ追加時は2段表示・手入力編集OK）</label>
+            <label class="sec-lbl" style="color:#b7791f; margin-bottom:4px;">▼ 決定内容・自由入力（複数部位時は自動改行表示・手入力編集OK）</label>
             <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
           </div>
         </div>
+
 
 
                 <!-- ここから a-12 -->
@@ -1174,6 +1185,31 @@
              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var lastAppliedPartPrefix = "";
+    var currentSegmentHasTx = false;
+
+    function maybeRollToNextPartSegment() {
+      if (!currentSegmentHasTx) return;
+      var txEl = document.getElementById("f-treatment");
+      var curAll = txEl ? txEl.value.trim() : "";
+      if (!curAll) {
+        currentSegmentHasTx = false;
+        return;
+      }
+      firstTxLine = curAll;
+      txStep = 2;
+      lastAppliedPartPrefix = "";
+      currentSegmentHasTx = false;
+      selectedTeeth = [];
+      wholeArchLabel = "";
+      proSel = { pre: "", item: "", act: "", opt: "" };
+      urgentSel = { mid: "", sub: "", detail: "" };
+      var segCount = curAll.split("\n").length + 1;
+      var lblEl = document.getElementById("tx-step-lbl");
+      if (lblEl) lblEl.innerText = "② " + segCount + "つ目の処置内容を選択してください";
+      var addBtn = document.getElementById("add-second-tx-btn");
+      if (addBtn) addBtn.style.display = "none";
+      if (typeof switchCat === "function") switchCat(currentCat, null);
+    }
 
     function syncPartToTreatment() {
       var newPart = formatTeethLabel();
@@ -1181,15 +1217,15 @@
       if (txEl) {
         var cur = txEl.value;
         if (txStep === 2 && firstTxLine) {
-          var lines = cur.split("\n");
-          var line2 = lines.slice(1).join("\n");
+          var prefixBlock = firstTxLine + "\n";
+          var line2 = (cur.indexOf(prefixBlock) === 0) ? cur.slice(prefixBlock.length) : "";
           if (lastAppliedPartPrefix && line2.indexOf(lastAppliedPartPrefix + " ") === 0) {
             line2 = line2.slice(lastAppliedPartPrefix.length + 1);
           } else if (lastAppliedPartPrefix && line2 === lastAppliedPartPrefix) {
             line2 = "";
           }
           var nextLine2 = newPart ? (line2 ? (newPart + " " + line2) : newPart) : line2;
-          txEl.value = firstTxLine + (nextLine2 ? ("\n" + nextLine2) : "");
+          txEl.value = nextLine2 ? (firstTxLine + "\n" + nextLine2) : firstTxLine;
         } else {
           if (lastAppliedPartPrefix && cur.indexOf(lastAppliedPartPrefix + " ") === 0) {
             cur = cur.slice(lastAppliedPartPrefix.length + 1);
@@ -1209,6 +1245,7 @@
     }
 
     function toggleTooth(code) {
+      maybeRollToNextPartSegment();
       wholeArchLabel = "";
       var idx = selectedTeeth.indexOf(code);
       if (idx === -1) selectedTeeth.push(code);
@@ -1217,6 +1254,7 @@
       syncPartToTreatment();
     }
     function setWholeArch(lbl) {
+      maybeRollToNextPartSegment();
       selectedTeeth = [];
       wholeArchLabel = (wholeArchLabel === lbl) ? "" : lbl;
       updatePartPreview();
@@ -1228,6 +1266,7 @@
       updatePartPreview();
       syncPartToTreatment();
     }
+
     function formatTeethLabel() {
       if (wholeArchLabel) return wholeArchLabel;
       if (selectedTeeth.length === 0) return "";
@@ -1265,8 +1304,16 @@
         var isLow = (wholeArchLabel === "下全顎" && code.indexOf("L") === 0);
         b.classList.toggle("active", isFull || isUp || isLow || selectedTeeth.indexOf(code) !== -1);
       });
+      document.querySelectorAll(".arch-region-btn").forEach(function(b) {
+        var aLbl = b.getAttribute("data-arch");
+        var isAct = (wholeArchLabel === aLbl);
+        b.style.background = isAct ? "#2b6cb0" : (aLbl === "全顎" ? "#bee3f8" : (aLbl.length === 2 ? "#ebf8ff" : ""));
+        b.style.color = isAct ? "#ffffff" : (aLbl.length === 2 ? "#1a365d" : "");
+        b.style.borderColor = isAct ? "#1a365d" : (aLbl.length === 2 ? "#90cdf4" : "");
+      });
       document.getElementById("part-preview").innerText = formatTeethLabel() || "なし";
     }
+
 
 
       
@@ -1300,7 +1347,7 @@
       if (!box || !txtEl) return;
       var partVal = formatTeethLabel();
       var txVal = document.getElementById("f-treatment").value.trim().replace(/\n+/g, " / ");
-      if (partVal && txVal.indexOf(partVal) !== 0) {
+      if (txStep === 1 && partVal && txVal.indexOf(partVal) !== 0) {
         txVal = txVal ? (partVal + " " + txVal) : partVal;
       }
       if (!txVal) {
@@ -1322,6 +1369,7 @@
       txStep = 1;
       firstTxLine = "";
       lastAppliedPartPrefix = "";
+      currentSegmentHasTx = false;
       proSel = { pre: "", item: "", act: "", opt: "" };
       urgentSel = { mid: "", sub: "", detail: "" };
       deArch = "";
@@ -1344,36 +1392,42 @@
         txEl.value = withPart;
       }
       lastAppliedPartPrefix = curPart;
+      currentSegmentHasTx = Boolean(txt && txt.trim());
       var addBtn = document.getElementById("add-second-tx-btn");
-      if (txStep === 1 && txEl.value.trim()) addBtn.style.display = "inline-block";
+      if (txEl.value.trim()) addBtn.style.display = "inline-block";
       else addBtn.style.display = "none";
       updateSelectedTxBadge();
       checkFormReady();
     }
 
     function startSecondTreatment() {
-      var curTxt = document.getElementById("f-treatment").value.trim().split("\n")[0];
+      var curTxt = document.getElementById("f-treatment").value.trim();
       if (!curTxt) return;
       var p1 = formatTeethLabel();
-      firstTxLine = (p1 && curTxt.indexOf(p1) !== 0) ? (p1 + " " + curTxt) : curTxt;
+      firstTxLine = (txStep === 1 && p1 && curTxt.indexOf(p1) !== 0) ? (p1 + " " + curTxt) : curTxt;
       txStep = 2;
       lastAppliedPartPrefix = "";
+      currentSegmentHasTx = false;
       proSel = { pre: "", item: "", act: "", opt: "" };
       urgentSel = { mid: "", sub: "", detail: "" };
       clearTeeth();
-      document.getElementById("tx-step-lbl").innerText = "② 2つ目の処置内容を選択してください";
+      var segCount = firstTxLine.split("\n").length + 1;
+      document.getElementById("tx-step-lbl").innerText = "② " + segCount + "つ目の処置内容を選択してください";
       document.getElementById("add-second-tx-btn").style.display = "none";
       switchCat(currentCat, null);
     }
 
     function onTxManualInput() {
       var v = document.getElementById("f-treatment").value.trim();
+      currentSegmentHasTx = Boolean(v);
       var addBtn = document.getElementById("add-second-tx-btn");
-      if (txStep === 1 && v) addBtn.style.display = "inline-block";
+      if (v) addBtn.style.display = "inline-block";
       else addBtn.style.display = "none";
       updateSelectedTxBadge();
       checkFormReady();
     }
+
+
 
 
 
@@ -3000,6 +3054,7 @@
         document.getElementById("f-time").value = prevTime;
       }
     }
+
     function openNewModal(timeStr, laneStr) {
       if (reschedDraft) {
         openReschedTargetModal(timeStr, laneStr);
@@ -3030,7 +3085,7 @@
       modalSideCautionFlag = false;
       updateModalSideCautionBtn();
       setModalDateHighlight(false);
-      txStep = 1; firstTxLine = "";
+      txStep = 1; firstTxLine = ""; currentSegmentHasTx = false;
       isImplantMode = false; isDeciduousMode = false;
       syncImplant1stOptionUI(false);
       updateModeButtons();
@@ -3069,6 +3124,7 @@
       else if (isBatsuzuiNext) autoNextTx = "RCT②";
       else if (proSetItem) autoNextTx = proSetItem + " Set";
       document.getElementById("f-treatment").value = autoNextTx;
+      currentSegmentHasTx = Boolean(autoNextTx);
       document.getElementById("f-note").value = "";
       var isBro = ((isMenteNext || isFNext) && draft) ? Boolean(draft.is_brothers) : false;
       document.getElementById("f-brothers").checked = isBro;
@@ -3091,6 +3147,8 @@
         setTimeout(function(){ document.getElementById("f-chart").focus(); }, 50);
       }
     }
+
+
 
 
 
@@ -3195,7 +3253,7 @@
       initDentalGrid();
       var detectedCat = detectCatFromTreatment(rd.treatment, laneStr);
       switchCat(detectedCat, document.getElementById("tab-" + detectedCat));
-      txStep = 1; firstTxLine = "";
+      txStep = 1; firstTxLine = ""; currentSegmentHasTx = Boolean(rd.treatment);
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "📅 日時変更の確定（" + formatDateWithDow(curDate) + "）";
       document.getElementById("f-next-appt-btn").style.display = "none";
@@ -3208,7 +3266,7 @@
       document.getElementById("f-lane").value = laneStr || "DR1";
       if (timeStr) document.getElementById("f-time").value = timeStr;
       document.getElementById("f-treatment").value = rd.treatment || "";
-      document.getElementById("add-second-tx-btn").style.display = (rd.treatment && rd.treatment.indexOf("\n") === -1) ? "inline-block" : "none";
+      document.getElementById("add-second-tx-btn").style.display = rd.treatment ? "inline-block" : "none";
       document.getElementById("f-chart2").value = rd.chart2 || "";
       document.getElementById("f-name2").value = rd.name2 || "";
       document.getElementById("f-chart3").value = rd.chart3 || "";
@@ -3231,7 +3289,6 @@
       if (scrollEl) scrollEl.scrollTop = 0;
     }
 
-
     function openEditModal(id) {
       var a = appts.find(function(x){ return x.id === id; });
       if (!a) return;
@@ -3250,7 +3307,7 @@
       var detectedCat = detectCatFromTreatment(a.treatment, a.lane);
       var targetTabBtn = document.getElementById("tab-" + detectedCat);
       switchCat(detectedCat, targetTabBtn);
-      txStep = 1; firstTxLine = "";
+      txStep = 1; firstTxLine = ""; currentSegmentHasTx = Boolean(a.treatment);
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
       document.getElementById("f-next-appt-btn").style.display = "inline-block";
@@ -3262,7 +3319,7 @@
       document.getElementById("f-chart").value = a.chart_no || ""; document.getElementById("f-name").value = a.patient_name || "";
       document.getElementById("f-lane").value = a.lane || "DR1"; document.getElementById("f-time").value = a.start_time || "09:00";
       document.getElementById("f-treatment").value = a.treatment || "";
-      document.getElementById("add-second-tx-btn").style.display = (a.treatment && a.treatment.indexOf("\n") === -1) ? "inline-block" : "none";
+      document.getElementById("add-second-tx-btn").style.display = a.treatment ? "inline-block" : "none";
       document.getElementById("f-chart2").value = ""; document.getElementById("f-name2").value = "";
       document.getElementById("f-chart3").value = ""; document.getElementById("f-name3").value = "";
       var restLines = [];
@@ -3294,6 +3351,7 @@
       var scrollEl = modalEl.querySelector(".modal-scroll");
       if (scrollEl) scrollEl.scrollTop = 0;
     }
+
 
 
 
