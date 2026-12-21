@@ -4092,6 +4092,28 @@
         '<div class="appt-head"><span class="appt-title-wrap">' + (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' + escapeHtml(a.patient_name) + '</span></span></div>' +
         '<div class="appt-tx" style="display:flex; justify-content:space-between; align-items:flex-end; gap:2px; width:100%;"><span>' + partSpan + txHtml + '</span>' + dhBadgeHtml + '</div></div>';
     }
+    function printDailyList() {
+      var sheet = document.getElementById("print-sheet");
+      if (!sheet) return;
+      var dow = getDow(curDate), isSat = (dow === 6), closed = isClosed(curDate);
+      var halfClosed = closed ? "" : getHalfClosedForDate(curDate, dayLeaves);
+      var totalPts = appts.reduce(function(sum, a) {
+        if (a.lane === "VISITOR") return sum;
+        return sum + (a.is_brothers ? 3 : 1);
+      }, 0);
+
+      var now = new Date();
+      var printedAt = now.getFullYear() + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getDate()).padStart(2, "0") + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+
+      var infoItems = [];
+      var memoVal = (document.getElementById("day-memo-input") && document.getElementById("day-memo-input").value.trim()) || "";
+      if (memoVal) infoItems.push("<strong>📌 申し送り：</strong>" + escapeHtml(memoVal));
+      var realLeaves = dayLeaves.filter(function(l) { return l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
+      if (realLeaves.length) {
+        infoItems.push("<strong>🗓️ 年休：</strong>" + realLeaves.map(function(l) { return escapeHtml(l.name + "(" + l.type + ")"); }).join(" / "));
+      }
+      if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
+      if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
 
 
       
