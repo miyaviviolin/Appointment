@@ -3812,20 +3812,19 @@
       calViewMonth = d.getMonth() + 1;
       renderBigCalendar();
     }
-
     function pickCalDate(ds) {
       document.getElementById("big-cal-popup").style.display = "none";
       jumpToDate(ds);
     }
 
-        function renderBigCalendar() {
+    function renderBigCalendar() {
       var pop = document.getElementById("big-cal-popup");
       if (!pop) return;
       var firstDay = new Date(calViewYear, calViewMonth - 1, 1);
       var startDow = firstDay.getDay();
       var startGrid = new Date(calViewYear, calViewMonth - 1, 1 - startDow);
       var todayStr = getTodayStr();
-      var dows = ["日","月","火","水","木","金","土"];
+      var dows = new Array("日", "月", "火", "水", "木", "金", "土");
 
       var cellsHtml = dows.map(function(w, i) {
         var cls = (i === 0) ? " sun" : (i === 6 ? " sat" : "");
@@ -3847,7 +3846,6 @@
         if (ds === curDate) cls += " selected-d";
         cellsHtml += '<div class="' + cls + '" onclick="pickCalDate(\'' + ds + '\')">' + day + '</div>';
       }
-
       pop.innerHTML =
         '<div class="big-cal-head">' +
           '<button type="button" class="big-cal-nav" onclick="shiftCalMonth(-1)">◀ 前月</button>' +
@@ -3856,8 +3854,12 @@
         '</div>' +
         '<div class="big-cal-grid">' + cellsHtml + '</div>' +
         '<div class="big-cal-foot">' +
-          '<button type="button" class="btn btn-nav-today" style="flex:1; padding:7px !important; font-size:14px !important;" onclick="document.getElementById(\'big-cal-popup\').style.display=\'none\'; setToday(); syncDateDisplay(); loadAll();">今日（次の診療日）</button>' +
-          '<button type="button" class="btn" style="padding:7px 14px; font-size:14px;" onclick="document.getElementById(\'big-cal-popup\').style.display=\'none\'">閉じる</button>' +
+          '<button type="button" class="btn btn-nav-today" ' +
+            'style="flex:1; padding:7px !important; font-size:14px !important;" ' +
+            'onclick="document.getElementById(\'big-cal-popup\').style.display=\'none\'; ' +
+            'setToday(); syncDateDisplay(); loadAll(false);">今日（次の診療日）</button>' +
+          '<button type="button" class="btn" style="padding:7px 14px; font-size:14px;" ' +
+            'onclick="document.getElementById(\'big-cal-popup\').style.display=\'none\'">閉じる</button>' +
         '</div>';
     }
 
@@ -3886,13 +3888,15 @@
     }
     async function resetAutoSlots() {
       await api("/appointment_configs?date=eq." + curDate, { method: "DELETE" });
-      await loadAll();
+      await loadAll(false);
     }
     function cycleSlot(role, period) {
       if (role === "dr" && period === "am") drSlotsAm = (drSlotsAm === 3) ? 2 : (drSlotsAm === 2 ? 1 : 3);
       if (role === "dr" && period === "pm") drSlotsPm = (drSlotsPm === 3) ? 2 : (drSlotsPm === 2 ? 1 : 3);
       if (role === "dh" && period === "am") dhSlotsAm = (dhSlotsAm === 3) ? 2 : (dhSlotsAm === 2 ? 1 : 3);
-      if (role === "dh" && period === "lunch") dhSlotsLunch = (dhSlotsLunch === 3) ? 2 : (dhSlotsLunch === 2 ? 1 : (dhSlotsLunch === 1 ? 0 : 3));
+      if (role === "dh" && period === "lunch") {
+        dhSlotsLunch = (dhSlotsLunch === 3) ? 2 : (dhSlotsLunch === 2 ? 1 : (dhSlotsLunch === 1 ? 0 : 3));
+      }
       if (role === "dh" && period === "pm") dhSlotsPm = (dhSlotsPm === 3) ? 2 : (dhSlotsPm === 2 ? 1 : 3);
       saveSlotConfig();
     }
@@ -3906,13 +3910,24 @@
       }
       jumpToDate(target);
     }
-
     document.getElementById("prev-day").onclick = function() { shiftDate(-1); };
     document.getElementById("next-day").onclick = function() { shiftDate(1); };
-    document.getElementById("today-btn").onclick = function() { setToday(); syncDateDisplay(); loadAll(); };
-    document.getElementById("new-appt-btn").onclick = function() { openNewModal("09:00", "DR1"); };
-    document.getElementById("close-modal-btn").onclick = function() { document.getElementById("appt-modal").style.display = "none"; };
-    document.getElementById("open-search-btn").onclick = function() { document.getElementById("pt-search-input").value = ""; document.getElementById("search-modal").style.display = "flex"; document.getElementById("pt-search-input").focus(); };
+    document.getElementById("today-btn").onclick = function() {
+      setToday();
+      syncDateDisplay();
+      loadAll(false);
+    };
+    document.getElementById("new-appt-btn").onclick = function() {
+      openNewModal("09:00", "DR1");
+    };
+    document.getElementById("close-modal-btn").onclick = function() {
+      document.getElementById("appt-modal").style.display = "none";
+    };
+    document.getElementById("open-search-btn").onclick = function() {
+      document.getElementById("pt-search-input").value = "";
+      document.getElementById("search-modal").style.display = "flex";
+      document.getElementById("pt-search-input").focus();
+    };
     document.getElementById("open-free-btn").onclick = function() {
       clearFreeMatrix();
       freeStartDate = "";
@@ -3922,59 +3937,66 @@
       document.getElementById("free-result-box").innerHTML = "";
       document.getElementById("free-modal").style.display = "flex";
     };
-    document.getElementById("open-role-btn").onclick = function() { renderRoleList(); document.getElementById("role-modal").style.display = "flex"; };
+    document.getElementById("open-role-btn").onclick = function() {
+      renderRoleList();
+      document.getElementById("role-modal").style.display = "flex";
+    };
     document.getElementById("open-import-btn").onclick = function() {
-      importRows = [];
+      importRows = new Array();
       document.getElementById("imp-target-date").innerText = formatDateWithDow(curDate);
       document.getElementById("import-json-input").value = "";
       document.getElementById("import-preview-area").innerHTML = "";
       document.getElementById("exec-import-btn").disabled = true;
       document.getElementById("import-modal").style.display = "flex";
     };
+            
+      
+      
+      
+      
+      // ここから a-36
+               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+   
+      
+      
+      document.getElementById("save-appt-btn").onclick = async function() {
+      var isBro = document.getElementById("f-brothers").checked;
+      var noteLines = new Array();
+      var chartVal = document.getElementById("f-chart").value.trim();
+      var nameVal = compactPtName(document.getElementById("f-name").value);
+      var targetDate = document.getElementById("f-date").value || curDate;
+      var targetTime = document.getElementById("f-time").value;
+      var saveLane = document.getElementById("f-lane").value;
 
+      if (modalCautionFlag) {
+        noteLines.push("【要注意】");
+      }
 
+      if (modalSideCautionFlag) {
+        noteLines.push("【横注意】");
+      }
 
+      if (editingId && (saveLane.indexOf("DR") === 0 || saveLane === "SQUEEZE" || saveLane === "PRIORITY") && modalDrDimFlag) {
+        noteLines.push("【DR半透明】");
+      }
 
+      if (editingId && (saveLane.indexOf("DH") === 0 || saveLane.indexOf("DR") === 0)) {
+        if (modalDhRibbon === "RED") noteLines.push("【DH赤帯】");
+        else if (modalDhRibbon === "BLUE") noteLines.push("【DH青帯】");
+      }
 
-          cl.list.forEach(function(it) {
-            var a = it.appt;
-            var rawNote = String(a.note || "");
-            var isCaution = rawNote.indexOf("【要注意】") !== -1;
-            var isSideCaution = rawNote.indexOf("【横注意】") !== -1;
-            var isDrDim = rawNote.indexOf("【DR半透明】") !== -1;
-            var isDhRed = rawNote.indexOf("【DH赤帯】") !== -1;
-            var isDhBlue = rawNote.indexOf("【DH青帯】") !== -1;
-            var dhMatch = rawNote.match(/【担当DH:([^】]+)】/);
-            var dhName = dhMatch ? dhMatch.at(1) : "";
-            var isHl = (highlightApptId && a.id === highlightApptId);
-            var showAsDh = isDhTreatmentCard(a);
-            var drColorCls = "appt-dr" + (isSideCaution ? " appt-dr-side" : "") + (isDrDim ? " appt-dr-dim" : "");
-            var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? "appt-dh appt-dh-blue" : "appt-dh");
-            var baseColorCls = a.is_brothers ? "appt-bro" : (showAsDh ? dhColorCls : drColorCls);
-            var cardCls = "appt-card " + baseColorCls + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "") + (isHl ? " appt-highlight" : "");
-            var cauTag = isCaution ? "⚠️" : "";
-            var broTag = (!isMulti && a.is_brothers) ? "👦👧👦3きょうだい " : "";
-            var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
-            var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
-            var cleanNote = rawNote.replace(/【要注意】\n?/g, "").replace(/【横注意】\n?/g, "").replace(/【DR半透明】\n?/g, "").replace(/【DH赤帯】\n?/g, "").replace(/【DH青帯】\n?/g, "").replace(/【担当DH:[^】]+】\n?/g, "").trim();
-            var noteHtml = (!isMulti && cleanNote) ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(cleanNote) + '</div>' : '';
-            var dhBadgeHtml = dhName ? '<span style="color:#e53e3e; font-weight:900; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; border-radius:4px; padding:0 4px; flex-shrink:0; margin-left:auto;">' + escapeHtml(dhName) + '</span>' : '';
-            var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
-            var lPx = baseLeft + it.col * subW + 2;
-            var wPx = Math.max(20, subW - 4);
-            var tPx = it.top + 2;
-            var hPx = Math.max(22, it.height - 4);
-            html += '<div data-appt-id="' + a.id + '" class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
-              '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span></div>' +
-              '<div class="appt-tx" style="display:flex; justify-content:space-between; align-items:flex-end; gap:4px; width:100%;"><span>' + partSpan + txHtml + '</span>' + dhBadgeHtml + '</div>' +
-              noteHtml + '</div>';
-          });
-        });
-      });
+      if (selectedDhStaffs.length > 0) {
+        noteLines.push("【担当DH:" + sortDhNames(selectedDhStaffs).join("・") + "】");
+      }
 
-      ov.innerHTML = html;
-    }
-    window.addEventListener("resize", renderBoardOverlay);
+      if (isBro) {
+        var c2 = document.getElementById("f-chart2").value.trim(), n2 = compactPtName(document.getElementById("f-name2").value);
+        var c3 = document.getElementById("f-chart3").value.trim(), n3 = compactPtName(document.getElementById("f-name3").value);
+        if (c2 || n2) noteLines.push("② " + c2 + " " + n2);
+        if (c3 || n3) noteLines.push("③ " + c3 + " " + n3);
+      }
+
       var userNote = document.getElementById("f-note").value.trim();
       if (userNote) noteLines.push(userNote);
       var finalPart = (txStep === 2) ? "" : formatTeethLabel();
@@ -4025,6 +4047,7 @@
           if (!ok) return;
         }
       }
+
       var payload = {
         date: targetDate,
         start_time: targetTime,
@@ -4098,6 +4121,7 @@
       document.getElementById("appt-modal").style.display = "none";
       await loadAll(false);
     };
+
 
 
 
