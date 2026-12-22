@@ -101,8 +101,7 @@
     .leave-badge { font-size: 11px; background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; padding: 2px 8px; border-radius: 8px; font-weight: bold; }
     .main-split { display: flex; gap: 8px; flex: 1; min-height: 0; width: 100%; }
     .left-pane { flex: 1 1 auto; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-    .right-pane { width: 245px; flex: 0 0 245px; display: flex; flex-direction: column; background: #f0f9f7; border-radius: 14px; padding: 8px; border: 1px solid #cbd5e0; min-height: 0; }
-    @media (max-width: 960px) { .right-pane { display: none; } }
+    .right-pane { display: none; }
     .board-wrap { flex: 1; width: 100%; overflow: auto; border-radius: 14px; background: #fff; box-shadow: inset 2px 2px 6px #cbd5e0; min-height: 0; }
     table.board { width: 100%; border-collapse: collapse; table-layout: fixed; }
     table.board th { position: sticky; top: 0; z-index: 10; padding: 7px 3px; font-size: 12px; border: 1px solid #cbd5e0; background: #edf2f7; }
@@ -390,29 +389,10 @@
       <div class="left-pane">
         <div class="board-wrap" id="board-wrap"></div>
       </div>
-      <div class="right-pane">
-        <div class="week-nav">
-          <button type="button" class="btn btn-sm" id="week-prev-btn" onclick="shiftWeek(-1)">◀</button>
-          <div style="display:flex; align-items:center; gap:4px; white-space:nowrap; min-width:0;">
-            <strong id="week-title" style="font-size:11.5px; color:#285e61; white-space:nowrap;">週間表示</strong>
-            <button type="button" class="btn btn-week-this" style="white-space:nowrap;" onclick="resetWeekToThis()">今週</button>
-          </div>
-          <button type="button" class="btn btn-sm" id="week-next-btn" onclick="shiftWeek(1)">▶</button>
-        </div>
-        <div class="week-dual" id="week-grid"></div>
-        <div style="display:flex; justify-content:center; align-items:center; gap:5px; font-size:10px; font-weight:bold; color:#4a5568; margin-top:5px; flex-wrap:wrap;">
-          <span style="background:#ebf8ff; color:#2b6cb0; padding:0 4px; border-radius:4px; border:1px solid #90cdf4;">左:Dr｜右:DH</span>
-          <span><i style="display:inline-block;width:8px;height:8px;background:#f7fafc;border:1px solid #cbd5e0;"></i>空</span>
-          <span><i style="display:inline-block;width:8px;height:8px;background:#bee3f8;"></i>少</span>
-          <span><i style="display:inline-block;width:8px;height:8px;background:#63b3ed;"></i>中</span>
-          <span><i style="display:inline-block;width:8px;height:8px;background:#2b6cb0;"></i>多</span>
-          <span><i style="display:inline-block;width:8px;height:8px;background:#1a365d;"></i>満</span>
-        </div>
-      </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.0.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.1.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -611,62 +591,118 @@
 
 
       <!-- ここから a-13 -->
-     <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
-     <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+     <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+     <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
   <div class="modal" id="search-modal">
     <div class="modal-body" style="max-width:480px;">
-      <h3 style="margin:0 0 10px; text-align:center; color:#2b6cb0;">🔍 患者予約検索</h3>
+      <h3 style="margin:0 0 10px; text-align:center; color:#2b6cb0;">
+        🔍 患者予約検索
+      </h3>
       <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <input type="text" id="pt-search-input" placeholder="患者氏名 または カルテ番号を入力" onkeydown="if(event.key==='Enter')searchPatients()">
-        <button type="button" class="btn btn-blue" onclick="searchPatients()" style="white-space:nowrap;">検索</button>
+        <input type="text" id="pt-search-input"
+               placeholder="患者氏名 または カルテ番号を入力"
+               onkeydown="if(event.key==='Enter')searchPatients()">
+        <button type="button" class="btn btn-blue"
+                onclick="searchPatients()" style="white-space:nowrap;">
+          検索
+        </button>
       </div>
-      <div class="modal-scroll" id="pt-search-results" style="max-height:320px;">
-        <p style="text-align:center; font-size:12px; color:#718096;">名前やカルテ番号を入力して検索してください</p>
+      <div class="modal-scroll" id="pt-search-results"
+           style="max-height:320px;">
+        <p style="text-align:center; font-size:12px; color:#718096;">
+          名前やカルテ番号を入力して検索してください
+        </p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('search-modal').style.display='none'">閉じる</button>
+        <button type="button" class="btn" style="width:100%;"
+                onclick="document.getElementById('search-modal').style.display='none'">
+          閉じる
+        </button>
       </div>
     </div>
   </div>
 
   <div class="modal" id="reschedule-density-modal">
     <div class="modal-body" style="max-width:560px;">
-      <h3 style="margin:0 0 6px; text-align:center; color:#c05621;">📅 日時変更（予約密度から空き日を選択）</h3>
-      <div id="reschedule-pt-info" style="text-align:center; font-size:12px; font-weight:bold; color:#285e61; background:#fff; padding:6px 10px; border-radius:9px; border:1px solid #cbd5e0; margin-bottom:8px;"></div>
+      <h3 style="margin:0 0 6px; text-align:center; color:#c05621;">
+        📅 日時変更（予約密度から空き日を選択）
+      </h3>
+      <div id="reschedule-pt-info"
+           style="text-align:center; font-size:12px; font-weight:bold;
+                  color:#285e61; background:#fff; padding:6px 10px;
+                  border-radius:9px; border:1px solid #cbd5e0;
+                  margin-bottom:8px;"></div>
       <div class="week-nav">
-        <button type="button" class="btn btn-sm" id="resched-prev-btn" onclick="shiftReschedWeek(-1)">◀ 前の週</button>
-        <strong id="resched-week-title" style="font-size:13px; color:#285e61;">予約密度（2週間分）</strong>
-        <button type="button" class="btn btn-sm" id="resched-next-btn" onclick="shiftReschedWeek(1)">次の週 ▶</button>
+        <button type="button" class="btn btn-sm" id="resched-prev-btn"
+                onclick="shiftReschedWeek(-1)">◀ 前の週</button>
+        <strong id="resched-week-title"
+                style="font-size:13px; color:#285e61;">
+          予約密度（2週間分）
+        </strong>
+        <button type="button" class="btn btn-sm" id="resched-next-btn"
+                onclick="shiftReschedWeek(1)">次の週 ▶</button>
       </div>
-      <div class="week-dual" id="resched-week-grid" style="height:330px; min-height:330px;"></div>
-      <div style="display:flex; justify-content:center; gap:8px; font-size:11px; font-weight:bold; color:#4a5568; margin-top:8px;">
-        <span><i style="display:inline-block;width:9px;height:9px;background:#f7fafc;border:1px solid #cbd5e0;"></i>空</span>
-        <span><i style="display:inline-block;width:9px;height:9px;background:#bee3f8;"></i>少</span>
-        <span><i style="display:inline-block;width:9px;height:9px;background:#63b3ed;"></i>中</span>
-        <span><i style="display:inline-block;width:9px;height:9px;background:#2b6cb0;"></i>多</span>
-        <span><i style="display:inline-block;width:9px;height:9px;background:#1a365d;"></i>満</span>
+      <div class="week-dual" id="resched-week-grid"
+           style="height:330px; min-height:330px;"></div>
+      <div style="display:flex; justify-content:center; gap:8px;
+                  font-size:11px; font-weight:bold; color:#4a5568;
+                  margin-top:8px;">
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#f7fafc;border:1px solid #cbd5e0;"></i>空</span>
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#bee3f8;"></i>少</span>
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#63b3ed;"></i>中</span>
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#2b6cb0;"></i>多</span>
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#1a365d;"></i>満</span>
         <span style="color:#dd6b20;">※日付をタップで移動</span>
       </div>
+
       <div class="modal-footer">
-        <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('reschedule-density-modal').style.display='none'; document.getElementById('appt-modal').style.display='flex';">編集画面に戻る</button>
-        <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('reschedule-density-modal').style.display='none'">閉じる</button>
+        <button type="button" class="btn" style="flex:1;"
+                onclick="document.getElementById('reschedule-density-modal').style.display='none'; document.getElementById('appt-modal').style.display='flex';">
+          編集画面に戻る
+        </button>
+        <button type="button" class="btn" style="flex:1;"
+                onclick="document.getElementById('reschedule-density-modal').style.display='none'">
+          閉じる
+        </button>
       </div>
     </div>
   </div>
 
     <div class="modal" id="free-modal">
     <div class="modal-body" style="max-width:520px;">
-      <h3 style="margin:0 0 10px; text-align:center; color:#c05621;">⚡ 最も近い空き枠検索</h3>
+      <div style="display:flex; justify-content:space-between; align-items:center;
+                  margin-bottom:10px; gap:8px;">
+        <div style="width:84px;"></div>
+        <h3 style="margin:0; text-align:center; color:#c05621;">
+          ⚡ 最も近い空き枠検索
+        </h3>
+        <button type="button" class="btn btn-blue btn-sm"
+                style="padding:5px 10px; font-weight:900; white-space:nowrap;"
+                onclick="openFourWeekDensityModal()">📊 4週表示</button>
+      </div>
       <div class="modal-scroll">
         <div class="sec-box">
           <label class="sec-lbl">① 希望の担当枠</label>
           <div class="dur-row" style="margin-bottom:10px;">
-            <button type="button" class="dur-btn active" id="free-type-dr" onclick="setFreeType('DR')">👨‍⚕️ Dr枠</button>
-            <button type="button" class="dur-btn" id="free-type-dh" onclick="setFreeType('DH')">🦷 DH枠</button>
+            <button type="button" class="dur-btn active" id="free-type-dr"
+                    onclick="setFreeType('DR')">👨‍⚕️ Dr枠</button>
+            <button type="button" class="dur-btn" id="free-type-dh"
+                    onclick="setFreeType('DH')">🦷 DH枠</button>
           </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <label class="sec-lbl" style="margin:0;">② 希望の曜日・時間帯（複数選択可・未選択なら全枠）</label>
-            <button type="button" class="btn btn-sm" style="padding:2px 7px; font-size:10px;" onclick="clearFreeMatrix()">選択クリア</button>
+
+          <div style="display:flex; justify-content:space-between;
+                      align-items:center; margin-bottom:6px;">
+            <label class="sec-lbl" style="margin:0;">
+              ② 希望の曜日・時間帯（複数選択可・未選択なら全枠）
+            </label>
+            <button type="button" class="btn btn-sm"
+                    style="padding:2px 7px; font-size:10px;"
+                    onclick="clearFreeMatrix()">選択クリア</button>
           </div>
           <table class="free-matrix">
             <thead>
@@ -681,51 +717,155 @@
             </thead>
             <tbody>
               <tr>
-                <td class="fm-label" onclick="toggleFreeBand('AM')">AM<br><span style="font-size:9px; font-weight:normal;">9:00〜12:30</span></td>
-                <td class="fm-cell" data-key="1_AM" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="2_AM" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="4_AM" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="5_AM" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="6_AM" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-label" onclick="toggleFreeBand('AM')">
+                  AM<br><span style="font-size:9px; font-weight:normal;">
+                    9:00〜12:30
+                  </span>
+                </td>
+                <td class="fm-cell" data-key="1_AM"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="2_AM"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="4_AM"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="5_AM"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="6_AM"
+                    onclick="toggleFreeCell(this)">―</td>
               </tr>
+
               <tr>
-                <td class="fm-label" onclick="toggleFreeBand('PM1')">午後〜17時<br><span style="font-size:9px; font-weight:normal;">15:00〜17:00</span></td>
-                <td class="fm-cell" data-key="1_PM1" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="2_PM1" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="4_PM1" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="5_PM1" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" rowspan="2" data-key="6_PM" onclick="toggleFreeCell(this)">土曜PM<br><span style="font-size:10px;">14:30〜17:30</span></td>
+                <td class="fm-label" onclick="toggleFreeBand('PM1')">
+                  午後〜17時<br><span style="font-size:9px; font-weight:normal;">
+                    15:00〜17:00
+                  </span>
+                </td>
+                <td class="fm-cell" data-key="1_PM1"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="2_PM1"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="4_PM1"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="5_PM1"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" rowspan="2" data-key="6_PM"
+                    onclick="toggleFreeCell(this)">
+                  土曜PM<br><span style="font-size:10px;">14:30〜17:30</span>
+                </td>
               </tr>
               <tr class="pm-late-row">
-                <td class="fm-label" onclick="toggleFreeBand('PM2')">17時〜<br><span style="font-size:9px; font-weight:normal;">17:00〜19:00</span></td>
-                <td class="fm-cell" data-key="1_PM2" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="2_PM2" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="4_PM2" onclick="toggleFreeCell(this)">―</td>
-                <td class="fm-cell" data-key="5_PM2" onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-label" onclick="toggleFreeBand('PM2')">
+                  17時〜<br><span style="font-size:9px; font-weight:normal;">
+                    17:00〜19:00
+                  </span>
+                </td>
+                <td class="fm-cell" data-key="1_PM2"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="2_PM2"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="4_PM2"
+                    onclick="toggleFreeCell(this)">―</td>
+                <td class="fm-cell" data-key="5_PM2"
+                    onclick="toggleFreeCell(this)">―</td>
               </tr>
             </tbody>
           </table>
 
-          <div style="margin-top:10px; padding-top:10px; border-top:1.5px dashed #cbd5e0;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;">
-              <label class="sec-lbl" style="margin:0;">③ 検索開始日（指定日以降から検索）</label>
-              <span id="free-start-date-badge" style="font-size:12px; font-weight:900; color:#2b6cb0; background:#ebf8ff; border:1px solid #90cdf4; padding:2px 8px; border-radius:7px;">本日以降</span>
+          <div style="margin-top:10px; padding-top:10px;
+                      border-top:1.5px dashed #cbd5e0;">
+            <div style="display:flex; justify-content:space-between;
+                        align-items:center; gap:6px; flex-wrap:wrap;
+                        margin-bottom:6px;">
+              <label class="sec-lbl" style="margin:0;">
+                ③ 検索開始日（指定日以降から検索）
+              </label>
+              <span id="free-start-date-badge"
+                    style="font-size:12px; font-weight:900; color:#2b6cb0;
+                           background:#ebf8ff; border:1px solid #90cdf4;
+                           padding:2px 8px; border-radius:7px;">本日以降</span>
             </div>
             <div style="display:flex; gap:6px; align-items:center;">
-              <button type="button" class="btn btn-blue" style="flex:1; padding:8px 10px; font-size:13px;" onclick="toggleFreeCalendar()">📅 指定日（以降）カレンダー表示</button>
-              <button type="button" class="btn btn-sm" id="free-reset-date-btn" style="display:none; padding:8px 10px; font-size:12px; background:#edf2f7;" onclick="resetFreeStartDate()">本日に戻す</button>
+              <button type="button" class="btn btn-blue"
+                      style="flex:1; padding:8px 10px; font-size:13px;"
+                      onclick="toggleFreeCalendar()">
+                📅 指定日（以降）カレンダー表示
+              </button>
+              <button type="button" class="btn btn-sm" id="free-reset-date-btn"
+                      style="display:none; padding:8px 10px; font-size:12px;
+                             background:#edf2f7;"
+                      onclick="resetFreeStartDate()">本日に戻す</button>
             </div>
-            <div id="free-cal-box" style="display:none; margin-top:8px; background:#ffffff; border:2px solid #3182ce; border-radius:14px; padding:10px;"></div>
+            <div id="free-cal-box"
+                 style="display:none; margin-top:8px; background:#ffffff;
+                        border:2px solid #3182ce; border-radius:14px;
+                        padding:10px;"></div>
           </div>
         </div>
         <div id="free-result-box" style="margin-bottom:6px;"></div>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('free-modal').style.display='none'">閉じる</button>
-        <button type="button" class="btn btn-orange" id="exec-free-search-btn" style="flex:1.5;" onclick="findNearestFreeSlot()">空き枠を検索して移動</button>
+        <button type="button" class="btn" style="flex:1;"
+                onclick="document.getElementById('free-modal').style.display='none'">
+          閉じる
+        </button>
+        <button type="button" class="btn btn-orange" id="exec-free-search-btn"
+                style="flex:1.5;" onclick="findNearestFreeSlot()">
+          空き枠を検索して移動
+        </button>
       </div>
     </div>
   </div>
+
+  <div class="modal" id="four-week-modal">
+    <div class="modal-body" style="max-width:600px;">
+      <h3 style="margin:0 0 6px; text-align:center; color:#285e61;">
+        📊 4週間予約密度（日付タップで移動）
+      </h3>
+      <div class="week-nav">
+        <button type="button" class="btn btn-sm" id="fw-prev-btn"
+                onclick="shiftFourWeek(-1)">◀ 前の週</button>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <strong id="fw-week-title" style="font-size:13px; color:#285e61;">
+            今週〜（4週間分）
+          </strong>
+          <button type="button" class="btn btn-week-this"
+                  onclick="resetFourWeek()">今週</button>
+        </div>
+        <button type="button" class="btn btn-sm" id="fw-next-btn"
+                onclick="shiftFourWeek(1)">次の週 ▶</button>
+      </div>
+      <div class="week-dual" id="fw-week-grid"
+           style="height:410px; min-height:410px;"></div>
+      <div style="display:flex; justify-content:center; align-items:center;
+                  gap:6px; font-size:11px; font-weight:bold; color:#4a5568;
+                  margin-top:8px; flex-wrap:wrap;">
+        <span style="background:#ebf8ff; color:#2b6cb0; padding:0 4px;
+                     border-radius:4px; border:1px solid #90cdf4;">
+          左:Dr｜右:DH
+        </span>
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#f7fafc;border:1px solid #cbd5e0;"></i>空</span>
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#bee3f8;"></i>少</span>
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#63b3ed;"></i>中</span>
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#2b6cb0;"></i>多</span>
+        <span><i style="display:inline-block;width:9px;height:9px;
+                        background:#1a365d;"></i>満</span>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="flex:1;"
+                onclick="backToFreeFromFourWeek()">空き枠検索に戻る</button>
+        <button type="button" class="btn" style="flex:1;"
+                onclick="document.getElementById('four-week-modal').style.display='none'">
+          閉じる
+        </button>
+      </div>
+    </div>
+  </div>
+
+
 
 
          <!-- ここから a-14 -->
@@ -982,20 +1122,38 @@
         //●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
         // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     function compactPtName(s) {
-      return String(s || "").replace(/[\s\u0020\u00A0\u2000-\u200B\u3000\uFEFF]+/g, "");
+      return String(s || "").replace(
+        /[\s\u0020\u00A0\u2000-\u200B\u3000\uFEFF]+/g, ""
+      );
     }
 
     var autoSkipClosedOnBoot = true;
-    fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json").then(function(r){ return r.json(); }).then(function(d){
-      holidays = d;
-      if (autoSkipClosedOnBoot && isClosed(curDate)) {
-        setToday();
-        loadAll();
-      } else {
-        renderBoard();
-        renderWeekHeatmap();
+    (function loadHolidaysCached() {
+      var cacheKey = "fdc_holidays_cache_v1";
+      var tsKey = "fdc_holidays_ts_v1";
+      var now = Date.now();
+      var savedTs = Number(localStorage.getItem(tsKey) || 0);
+      var savedJson = localStorage.getItem(cacheKey);
+      if (savedJson && (now - savedTs) < 30 * 86400000) {
+        try {
+          holidays = JSON.parse(savedJson);
+          return;
+        } catch (e) {}
       }
-    }).catch(function(){});
+      fetch("https://" + "holidays-jp.github.io" + "/api/v1/date.json")
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          holidays = d;
+          localStorage.setItem(cacheKey, JSON.stringify(d));
+          localStorage.setItem(tsKey, String(Date.now()));
+          if (autoSkipClosedOnBoot && isClosed(curDate)) {
+            setToday();
+            loadAll(false);
+          } else {
+            renderBoard();
+          }
+        }).catch(function() {});
+    })();
 
     function api(path, opt) {
       opt = opt || {};
@@ -1005,13 +1163,19 @@
         "Content-Type": "application/json",
         "x-clinic-pass": getClinicPass()
       };
-      if (opt.headers) { for (var k in opt.headers) h[k] = opt.headers[k]; }
+      if (opt.headers) {
+        for (var k in opt.headers) {
+          Reflect.set(h, k, Reflect.get(opt.headers, k));
+        }
+      }
       opt.headers = h;
       return fetch(SB_URL + path, opt);
     }
 
     function setTempNewChartId() {
-      var used = appts.map(function(a){ return String(a.chart_no || "").toUpperCase(); });
+      var used = appts.map(function(a) {
+        return String(a.chart_no || "").toUpperCase();
+      });
       for (var n = 1; n <= 99; n++) {
         var cand = (n < 10) ? ("NEW" + n) : ("NW" + n);
         if (used.indexOf(cand) === -1) {
@@ -1023,22 +1187,35 @@
         }
       }
     }
+
         var chartLookupTimer = null;
     async function lookupPatientByChart(chartNo, nameElId) {
       if (!chartNo || !/^\d+$/.test(chartNo)) return;
-      var localHit = appts.find(function(a){ return a.chart_no === chartNo && a.patient_name; });
+      var localHit = appts.find(function(a) {
+        return a.chart_no === chartNo && a.patient_name;
+      });
       if (localHit) {
         var el = document.getElementById(nameElId);
-        if (el) { el.value = compactPtName(localHit.patient_name); checkFormReady(); }
+        if (el) {
+          el.value = compactPtName(localHit.patient_name);
+          checkFormReady();
+        }
         return;
       }
-      var res = await api("/appointments?chart_no=eq." + encodeURIComponent(chartNo) + "&order=id.desc&limit=1");
+      var res = await api(
+        "/appointments?chart_no=eq." + encodeURIComponent(chartNo) +
+        "&order=id.desc&limit=1"
+      );
       if (res.ok) {
         var rows = await res.json();
-        if (rows.length && rows[0].patient_name) {
+        var firstRow = rows.at(0);
+        if (firstRow && firstRow.patient_name) {
           var el2 = document.getElementById(nameElId);
-          if (el2 && document.getElementById(nameElId.replace("name", "chart")).value.trim() === chartNo) {
-            el2.value = compactPtName(rows[0].patient_name);
+          var chartInput = document.getElementById(
+            nameElId.replace("name", "chart")
+          );
+          if (el2 && chartInput && chartInput.value.trim() === chartNo) {
+            el2.value = compactPtName(firstRow.patient_name);
             checkFormReady();
           }
         }
@@ -1046,13 +1223,17 @@
     }
 
     function onChartInput(el, nextId) {
-      var v = el.value.replace(/[０-９Ａ-Ｚａ-ｚ]/g, function(s){ return String.fromCharCode(s.charCodeAt(0) - 0xFEE0); }).replace(/[^0-9a-zA-Z]/g, "");
+      var v = el.value.replace(/[０-９Ａ-Ｚａ-ｚ]/g, function(s) {
+        return String.fromCharCode(s.charCodeAt(0) - 0xFEE0);
+      }).replace(/[^0-9a-zA-Z]/g, "");
       el.value = v;
       checkFormReady();
       if (nextId) {
         clearTimeout(chartLookupTimer);
         if (v.length >= 1 && /^\d+$/.test(v)) {
-          chartLookupTimer = setTimeout(function(){ lookupPatientByChart(v, nextId); }, 250);
+          chartLookupTimer = setTimeout(function() {
+            lookupPatientByChart(v, nextId);
+          }, 250);
         }
         if (v.length === 4) {
           var nextEl = document.getElementById(nextId);
@@ -1063,7 +1244,9 @@
 
     function getTodayStr() {
       var d = new Date();
-      return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+      return d.getFullYear() + "-" +
+        String(d.getMonth() + 1).padStart(2, "0") + "-" +
+        String(d.getDate()).padStart(2, "0");
     }
     function setToday() {
       var target = getTodayStr();
@@ -1076,6 +1259,7 @@
       document.getElementById("cur-date").value = curDate;
     }
     setToday();
+
 
 
 
@@ -2554,35 +2738,55 @@
       var days = getOpenDaysList(baseStart, weeks * 5);
       if (!days.length) return "";
       var dMin = days.at(0), dMax = days.at(-1);
-      var r1 = await api("/appointments?select=date,start_time,duration,lane&date=gte." + dMin + "&date=lte." + dMax);
+
+
+      var r1 = await api(
+        "/appointments?select=date,start_time,duration,lane&date=gte." +
+        dMin + "&date=lte." + dMax
+      );
       var wList = r1.ok ? await r1.json() : new Array();
-      var r2 = await api("/appointment_configs?select=date,dr_slots,dr_slots_pm,dh_slots,dh_slots_pm&date=gte." + dMin + "&date=lte." + dMax);
+      var r2 = await api(
+        "/appointment_configs?select=date,dr_slots,dr_slots_pm," +
+        "dh_slots,dh_slots_pm&date=gte." + dMin + "&date=lte." + dMax
+      );
       var wCfgs = r2.ok ? await r2.json() : new Array();
-      var r3 = await api("/leaves?select=date,name,type&date=gte." + dMin + "&date=lte." + dMax);
+      var r3 = await api(
+        "/leaves?select=date,name,type&date=gte." + dMin + "&date=lte." + dMax
+      );
       var wLeaves = r3.ok ? await r3.json() : new Array();
       var dowNames = new Array("日", "月", "火", "水", "木", "金", "土");
 
       function makeRowHtml(subDays) {
         return '<div class="week-grid">' + subDays.map(function(ds) {
           var dow = getDow(ds), isSat = (dow === 6);
-          var slots = buildTimeSlots(ds).filter(function(s) { return s.zone === "am" || s.zone === "pm"; });
+          var slots = buildTimeSlots(ds).filter(function(s) {
+            return s.zone === "am" || s.zone === "pm";
+          });
           var dayData = wList.filter(function(a) {
-            return a.date === ds && a.lane !== "SQUEEZE" && a.lane !== "PRIORITY" && a.lane !== "VISITOR";
+            return a.date === ds && a.lane !== "SQUEEZE" &&
+              a.lane !== "PRIORITY" && a.lane !== "VISITOR";
           });
           var cfg = wCfgs.find(function(c) { return c.date === ds; });
           var dLvs = wLeaves.filter(function(l) { return l.date === ds; });
           var hClosed = getHalfClosedForDate(ds, dLvs);
 
+
           var cellsHtml = slots.map(function(sl) {
             if (sl.time === "14:30" && isSat) return '<div class="hm-break"></div>';
             if (sl.time === "15:00" && !isSat) return '<div class="hm-break"></div>';
-            if ((hClosed === "AM" && sl.zone === "am") || (hClosed === "PM" && sl.zone === "pm")) {
-              return '<div class="hm-row"><div class="hm-half hm-4"></div><div class="hm-half hm-4"></div></div>';
+            if ((hClosed === "AM" && sl.zone === "am") ||
+                (hClosed === "PM" && sl.zone === "pm")) {
+              return '<div class="hm-row"><div class="hm-half hm-4"></div>' +
+                '<div class="hm-half hm-4"></div></div>';
             }
             var drCap = 2, dhCap = 2;
             if (cfg && (cfg.dr_slots || cfg.dh_slots)) {
-              drCap = Number((sl.zone === "pm") ? (cfg.dr_slots_pm != null ? cfg.dr_slots_pm : cfg.dr_slots) : (cfg.dr_slots || 3));
-              dhCap = Number((sl.zone === "pm") ? (cfg.dh_slots_pm != null ? cfg.dh_slots_pm : cfg.dh_slots) : (cfg.dh_slots || 3));
+              drCap = Number((sl.zone === "pm")
+                ? (cfg.dr_slots_pm != null ? cfg.dr_slots_pm : cfg.dr_slots)
+                : (cfg.dr_slots || 3));
+              dhCap = Number((sl.zone === "pm")
+                ? (cfg.dh_slots_pm != null ? cfg.dh_slots_pm : cfg.dh_slots)
+                : (cfg.dh_slots || 3));
             } else {
               var autoS = calcAutoSlotsForZone(sl.zone, ds, dLvs);
               drCap = autoS.dr;
@@ -2599,12 +2803,17 @@
             });
             var drLvl = calcDensityLevel(drBusy, drCap);
             var dhLvl = calcDensityLevel(dhBusy, dhCap);
-            return '<div class="hm-row"><div class="hm-half hm-' + drLvl + '"></div><div class="hm-half hm-' + dhLvl + '"></div></div>';
+            return '<div class="hm-row"><div class="hm-half hm-' + drLvl +
+              '"></div><div class="hm-half hm-' + dhLvl + '"></div></div>';
           }).join("");
+
+
           var md = Number(ds.slice(5, 7)) + "/" + Number(ds.slice(8, 10));
           var actCls = (ds === curDate) ? " active-day" : "";
-          return '<div class="mini-day' + actCls + '" onclick="' + clickFnName + '(\'' + ds + '\')">' +
-            '<div class="mini-head' + (isSat ? ' sat' : '') + '">' + md + '(' + dowNames.at(dow) + ')</div>' +
+          return '<div class="mini-day' + actCls + '" onclick="' +
+            clickFnName + '(\'' + ds + '\')">' +
+            '<div class="mini-head' + (isSat ? ' sat' : '') + '">' + md +
+            '(' + dowNames.at(dow) + ')</div>' +
             '<div class="mini-body">' + cellsHtml + '</div></div>';
         }).join("") + '</div>';
       }
@@ -2617,14 +2826,43 @@
       return rowsOut;
     }
 
-    async function renderWeekHeatmap() {
-      if (weekOffset < 0) weekOffset = 0;
-      document.getElementById("week-prev-btn").disabled = (weekOffset <= 0);
-      document.getElementById("week-title").innerText = "週間表示";
-      document.getElementById("week-grid").innerHTML = await buildDualWeekHeatmapHtml(weekOffset, "jumpToDate", 3);
+    var fourWeekOffset = 0;
+
+    async function renderFourWeekHeatmap() {
+      if (fourWeekOffset < 0) fourWeekOffset = 0;
+      document.getElementById("fw-prev-btn").disabled = (fourWeekOffset <= 0);
+      document.getElementById("fw-week-title").innerText =
+        (fourWeekOffset === 0)
+          ? "今週〜（4週間分）"
+          : (fourWeekOffset + "週先〜（4週間分）");
+      document.getElementById("fw-week-grid").innerHTML =
+        '<div style="text-align:center; padding:40px; font-size:13px;' +
+        ' font-weight:bold; color:#4a5568;">4週間分の予約密度を読み込み中...</div>';
+      document.getElementById("fw-week-grid").innerHTML =
+        await buildDualWeekHeatmapHtml(fourWeekOffset, "pickFourWeekDate", 4);
     }
-    function shiftWeek(diff) { weekOffset = Math.max(0, weekOffset + diff); renderWeekHeatmap(); }
-    function resetWeekToThis() { weekOffset = 0; renderWeekHeatmap(); }
+    function shiftFourWeek(diff) {
+      fourWeekOffset = Math.max(0, fourWeekOffset + diff);
+      renderFourWeekHeatmap();
+    }
+    function resetFourWeek() {
+      fourWeekOffset = 0;
+      renderFourWeekHeatmap();
+    }
+    function openFourWeekDensityModal() {
+      fourWeekOffset = 0;
+      document.getElementById("free-modal").style.display = "none";
+      document.getElementById("four-week-modal").style.display = "flex";
+      renderFourWeekHeatmap();
+    }
+    function backToFreeFromFourWeek() {
+      document.getElementById("four-week-modal").style.display = "none";
+      document.getElementById("free-modal").style.display = "flex";
+    }
+    function pickFourWeekDate(ds) {
+      document.getElementById("four-week-modal").style.display = "none";
+      jumpToDate(ds);
+    }
     function jumpToDate(ds) {
       curDate = ds;
       var cEl = document.getElementById("cur-date");
@@ -2632,6 +2870,8 @@
       if (typeof syncDateDisplay === "function") syncDateDisplay();
       loadAll(false);
     }
+
+
 
 
 
@@ -4577,7 +4817,8 @@
           var slotNum = (isDr || isDh) ? Number(lane.slice(2)) : 0;
           var laneDisabled = (isDr && slotNum > zSlots.dr) || (isDh && slotNum > zSlots.dh);
           var isImpDhOpen = false;
-          if (isDr && impOp.active && impOp.opLanes.indexOf(lane) === -1 && sl.zone !== "early" && sl.zone !== "lunch") {
+          if (isDr && impOp.active && impOp.opLanes.indexOf(lane) === -1 &&
+              sl.zone !== "early" && sl.zone !== "lunch") {
             laneDisabled = false;
             isImpDhOpen = true;
           }
@@ -4655,9 +4896,11 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.0.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.1.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
+
+
 
 
 
