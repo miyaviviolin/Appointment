@@ -411,7 +411,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.14.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.14.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -420,7 +420,6 @@
       </div>
     </div>
   </div>
-
 
 
 
@@ -1933,15 +1932,30 @@
               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var draggingApptId = null;
 
+    function isDhTreatmentCard(a) {
+      if (!a) return false;
+      var ln = String(a.lane || "");
+      if (ln.indexOf("DH") === 0) return true;
+      var tx = String(a.treatment || "");
+      var nt = String(a.note || "");
+      if (nt.indexOf("【担当DH:") !== -1) return true;
+      return /メンテ|DH（初回）|F（フッ素）|P検|SRP/.test(tx);
+    }
+
     function onDragStartAppt(ev, id) {
       draggingApptId = id;
       document.body.classList.add("is-dragging");
-      if (ev.dataTransfer) { ev.dataTransfer.effectAllowed = "move"; ev.dataTransfer.setData("text/plain", String(id)); }
+      if (ev.dataTransfer) {
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", String(id));
+      }
     }
     function onDragEndAppt() {
       draggingApptId = null;
       document.body.classList.remove("is-dragging");
-      document.querySelectorAll(".drag-over").forEach(function(el){ el.classList.remove("drag-over"); });
+      document.querySelectorAll(".drag-over").forEach(function(el) {
+        el.classList.remove("drag-over");
+      });
     }
     function onDragOverSlot(ev) {
       ev.preventDefault();
@@ -1951,14 +1965,14 @@
       if (ev.currentTarget) ev.currentTarget.classList.remove("drag-over");
     }
     async function moveApptToSlot(id, newTime, newLane) {
-      var a = appts.find(function(x){ return x.id === id; });
+      var a = appts.find(function(x) { return x.id === id; });
       if (!a || (a.start_time === newTime && a.lane === newLane)) return;
       var res = await api("/appointments?id=eq." + id, {
         method: "PATCH",
         body: JSON.stringify({ start_time: newTime, lane: newLane })
       });
       if (!res.ok) return alert("移動エラー: " + await res.text());
-      await loadAll();
+      await loadAll(false);
     }
     async function onDropSlot(ev, baseTime, newLane, rowSpanCount) {
       ev.preventDefault();
@@ -1971,10 +1985,9 @@
     var cardTapTimer = null;
     var lastCardTapId = null;
     var lastCardTapTime = 0;
-
     async function cycleDhRibbonState(id) {
-      var a = appts.find(function(x){ return x.id === id; });
-      if (!a || String(a.lane || "").indexOf("DH") !== 0) return;
+      var a = appts.find(function(x) { return x.id === id; });
+      if (!a || !isDhTreatmentCard(a)) return;
       var rawNote = String(a.note || "");
       var hasRed = rawNote.indexOf("【DH赤帯】") !== -1;
       var hasBlue = rawNote.indexOf("【DH青帯】") !== -1;
@@ -1996,12 +2009,12 @@
       });
       if (!res.ok) {
         alert("帯状態保存エラー: " + await res.text());
-        await loadAll();
+        await loadAll(false);
       }
     }
 
     async function toggleDrDimState(id) {
-      var a = appts.find(function(x){ return x.id === id; });
+      var a = appts.find(function(x) { return x.id === id; });
       if (!a) return;
       var ln = String(a.lane || "");
       if (ln.indexOf("DR") !== 0 && ln !== "SQUEEZE" && ln !== "PRIORITY") return;
@@ -2018,7 +2031,7 @@
       });
       if (!res.ok) {
         alert("表示状態保存エラー: " + await res.text());
-        await loadAll();
+        await loadAll(false);
       }
     }
     function startCardPress(ev, id) {}
@@ -2026,15 +2039,15 @@
     function handleCardClick(ev, id) {
       ev.stopPropagation();
       if (nextApptDraft) {
-        var targetAppt = appts.find(function(x){ return x.id === id; });
+        var targetAppt = appts.find(function(x) { return x.id === id; });
         if (targetAppt) {
           openNewModal(targetAppt.start_time, targetAppt.lane);
           return;
         }
       }
-      var target = appts.find(function(x){ return x.id === id; });
+      var target = appts.find(function(x) { return x.id === id; });
       var laneStr = target ? String(target.lane || "") : "";
-      var isDhCard = (laneStr.indexOf("DH") === 0);
+      var isDhCard = isDhTreatmentCard(target);
       var isDimTarget = (laneStr.indexOf("DR") === 0 || laneStr === "SQUEEZE" || laneStr === "PRIORITY");
       if (!isDhCard && !isDimTarget) {
         openEditModal(id);
@@ -2060,7 +2073,6 @@
         openEditModal(id);
       }, 280);
     }
-
     async function isCautionPatient(chartNo, ptName) {
       return false;
     }
@@ -2070,13 +2082,15 @@
     }
     function getHalfClosedForDate(ds, leavesArr) {
       var lvs = leavesArr || dayLeaves;
-      var hit = lvs.find(function(l){ return l.date === ds && (l.name === "__CLOSED_AM__" || l.name === "__CLOSED_PM__"); });
+      var hit = lvs.find(function(l) {
+        return l.date === ds && (l.name === "__CLOSED_AM__" || l.name === "__CLOSED_PM__");
+      });
       if (!hit) return "";
       return hit.name === "__CLOSED_AM__" ? "AM" : "PM";
     }
 
     function isStaffOnLeaveInZone(st, zone, leavesArr) {
-      var lv = (leavesArr || []).find(function(l){ return l.name === st.name; });
+      var lv = (leavesArr || []).find(function(l) { return l.name === st.name; });
       if (!lv) return false;
       if (lv.type === "全休") return true;
       if (zone === "am") return lv.type === "午前休";
@@ -2101,8 +2115,8 @@
 
       if (zone === "lunch") {
         if (isSat) return { dr: 0, dh: 0 };
-        var lunchDhStaffs = staffs.filter(function(s){ return s.role === "PART_DH_LUNCH"; });
-        var lunchRecStaffs = staffs.filter(function(s){ return s.role === "PART_RECEPT"; });
+        var lunchDhStaffs = staffs.filter(function(s) { return s.role === "PART_DH_LUNCH"; });
+        var lunchRecStaffs = staffs.filter(function(s) { return s.role === "PART_RECEPT"; });
         var dhOff = 0, dhPresent = 0;
         lunchDhStaffs.forEach(function(s) {
           if (isStaffOnLeaveInZone(s, "lunch", lvs)) dhOff++;
@@ -2123,7 +2137,7 @@
       var offCount = 0;
       lvs.forEach(function(lv) {
         if (lv.name === "__CLOSED_AM__" || lv.name === "__CLOSED_PM__") return;
-        var st = staffs.find(function(s){ return s.name === lv.name; });
+        var st = staffs.find(function(s) { return s.name === lv.name; });
         if (!st) return;
         if (st.role !== "DH" && st.role !== "DA_ASSIST") return;
         var hit = (lv.type === "全休") || (lv.type === "午前休" && zone === "am") || (lv.type === "午後休" && zone === "pm");
@@ -2146,12 +2160,12 @@
       return calcAutoSlotsForZone(zone, curDate, dayLeaves);
     }
     function renderBoard() {
-      var dowNames = ["日","月","火","水","木","金","土"];
+      var dowNames = new Array("日","月","火","水","木","金","土");
       var dow = getDow(curDate), isSat = (dow === 6), closed = isClosed(curDate);
       var halfClosed = closed ? "" : getHalfClosedForDate(curDate, dayLeaves);
       var dowEl = document.getElementById("cur-dow-badge");
       if (dowEl) {
-        dowEl.innerText = "(" + dowNames[dow] + ")";
+        dowEl.innerText = "(" + dowNames.at(dow) + ")";
         dowEl.className = "date-dow-pill";
       }
       var badge = document.getElementById("day-badge");
@@ -2168,7 +2182,7 @@
         badge.style.display = "none";
       }
 
-      var totalPts = appts.reduce(function(sum, a){
+      var totalPts = appts.reduce(function(sum, a) {
         if (a.lane === "VISITOR") return sum;
         return sum + (a.is_brothers ? 3 : 1);
       }, 0);
@@ -2182,22 +2196,50 @@
       document.getElementById("dh-pm-btn").innerText = "午後" + dhSlotsPm + "枠" + tag;
       document.getElementById("reset-auto-btn").style.display = manualOverride ? "inline-block" : "none";
 
-      var realLeaves = dayLeaves.filter(function(l){ return l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
+      var realLeaves = dayLeaves.filter(function(l) { return l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
       var lvBadge = document.getElementById("leave-info-badge");
       lvBadge.innerHTML = realLeaves.length
-        ? '<span class="leave-badge">年休: ' + realLeaves.map(function(l){ return l.name + "(" + l.type + ")"; }).join(" / ") + '</span>'
+        ? '<span class="leave-badge">年休: ' + realLeaves.map(function(l) { return l.name + "(" + l.type + ")"; }).join(" / ") + '</span>'
         : '';
 
       var wrap = document.getElementById("board-wrap");
-      if (closed) { wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + formatDateWithDow(curDate) + '）</div>'; return; }
-
+      if (closed) {
+        wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + formatDateWithDow(curDate) + '）</div>';
+        return;
+      }
 
 
 
          // ここから a-25
                // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
                // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-      var lanes = ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"];
+      function isDhTreatmentCard(a) {
+        var ln = String(a.lane || "");
+        if (ln.indexOf("DH") === 0) return true;
+        var tx = String(a.treatment || "");
+        var nt = String(a.note || "");
+        if (nt.indexOf("【担当DH:") !== -1) return true;
+        return /メンテ|DH（初回）|F（フッ素）|P検|SRP/.test(tx);
+      }
+
+      function getImplantOpInfoAt(timeStr, list) {
+        var tMin = timeToMin(timeStr);
+        var src = list || appts;
+        var opAppts = src.filter(function(a) {
+          if (String(a.lane || "").indexOf("DR") !== 0) return false;
+          var tx = String(a.treatment || "");
+          if (tx.indexOf("インプラント1次") === -1 && tx.indexOf("インプラント2次") === -1) return false;
+          var s = timeToMin(a.start_time);
+          var e = s + Number(a.duration || 30);
+          return tMin >= s && tMin < e;
+        });
+        return {
+          active: opAppts.length > 0,
+          opLanes: opAppts.map(function(a) { return a.lane; })
+        };
+      }
+
+      var lanes = new Array("DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY");
       var colgroupHtml = '<colgroup>' +
         '<col style="width:52px;">' +
         '<col style="width:16.4%;"><col style="width:16.4%;"><col style="width:16.4%;">' +
@@ -2209,11 +2251,12 @@
         '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
         '<th class="th-sq">⚡ ねじ込み</th>' +
         '<th class="th-pr" title="🚨 最優先枠" style="font-size:11px; padding:7px 1px;">優先</th></tr>';
-
       var slots = buildTimeSlots(curDate);
       var rowsHtml = slots.map(function(sl) {
         if (sl.zone === "break") {
-          var breakVis = appts.filter(function(a){ return a.lane === "VISITOR" && (a.start_time === sl.time || a.start_time === "14:45" || (isSat && a.start_time >= "12:30" && a.start_time < "14:30")); });
+          var breakVis = appts.filter(function(a) {
+            return a.lane === "VISITOR" && (a.start_time === sl.time || a.start_time === "14:45" || (isSat && a.start_time >= "12:30" && a.start_time < "14:30"));
+          });
           var visChips = breakVis.map(function(v) {
             return '<span class="break-vis-chip" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' + escapeHtml(v.patient_name) + (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') + '</span>';
           }).join("");
@@ -2223,11 +2266,17 @@
             '<td colspan="5" style="border-left:none;"></td></tr>';
         }
         var zSlots = getZoneSlots(sl.zone);
+        var impOp = getImplantOpInfoAt(sl.time, appts);
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
         var cells = lanes.map(function(lane) {
           var isDr = lane.indexOf("DR") === 0, isDh = lane.indexOf("DH") === 0;
           var slotNum = (isDr || isDh) ? Number(lane.slice(2)) : 0;
           var laneDisabled = (isDr && slotNum > zSlots.dr) || (isDh && slotNum > zSlots.dh);
+          var isImpDhOpen = false;
+          if (isDr && impOp.active && impOp.opLanes.indexOf(lane) === -1 && sl.zone !== "early" && sl.zone !== "lunch") {
+            laneDisabled = false;
+            isImpDhOpen = true;
+          }
           if (lane !== "SQUEEZE" && lane !== "PRIORITY") {
             if (sl.zone === "early") laneDisabled = true;
             if (sl.zone === "lunch" && isDr) laneDisabled = true;
@@ -2294,7 +2343,9 @@
             else if (halfClosed === "PM" && (sl.zone === "pm" || sl.zone === "lunch")) offLabel = "午後休診";
             return '<td class="slot-off" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + '>' + offLabel + '</td>';
           }
-          return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')"></td>';
+          var openDhStyle = isImpDhOpen ? ' style="background:#f0fff4; text-align:center; vertical-align:middle;"' : '';
+          var openDhInner = isImpDhOpen ? '<span style="font-size:10px; font-weight:bold; color:#2c7a7b; opacity:0.85;">🦷 DH開放可</span>' : '';
+          return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + openDhStyle + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + openDhInner + '</td>';
         }).join("");
         var hrNum = Number(sl.time.slice(0, 2));
         var mmStr = sl.time.slice(3, 5);
@@ -2330,20 +2381,20 @@
       ov.style.width = tbl.offsetWidth + "px";
       ov.style.height = tbl.offsetHeight + "px";
 
-
+          
 
 
  // ここから a-26-1
  // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
  // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-      var mainLanes = ["DR1","DR2","DR3","DH1","DH2","DH3"];
+      var mainLanes = new Array("DR1","DR2","DR3","DH1","DH2","DH3");
       var colBox = {};
       var ths = tbl.querySelectorAll("thead th");
       mainLanes.forEach(function(ln, idx) {
-        var th = ths[idx + 1];
+        var th = ths.item(idx + 1);
         if (th) {
           var r = th.getBoundingClientRect();
-          colBox[ln] = { left: r.left - wrapRect.left + scrLeft, width: r.width };
+          Reflect.set(colBox, ln, { left: r.left - wrapRect.left + scrLeft, width: r.width });
         }
       });
 
@@ -2352,24 +2403,25 @@
       tbl.querySelectorAll("tbody tr[data-row-time]").forEach(function(tr) {
         var t = tr.getAttribute("data-row-time");
         var r = tr.getBoundingClientRect();
-        rowTopMap[t] = r.top - wrapRect.top + scrTop;
-        rowBottomMap[t] = r.bottom - wrapRect.top + scrTop;
+        Reflect.set(rowTopMap, t, r.top - wrapRect.top + scrTop);
+        Reflect.set(rowBottomMap, t, r.bottom - wrapRect.top + scrTop);
       });
 
       var slots = buildTimeSlots(curDate);
       var html = "";
       mainLanes.forEach(function(lane) {
-        if (!colBox[lane]) return;
-        var isDr = lane.indexOf("DR") === 0;
-        var laneItems = appts.filter(function(a){ return a.lane === lane && rowTopMap[a.start_time] !== undefined; });
+        var boxObj = Reflect.get(colBox, lane);
+        if (!boxObj) return;
+        var laneItems = appts.filter(function(a) {
+          return a.lane === lane && Reflect.get(rowTopMap, a.start_time) !== undefined;
+        });
         if (!laneItems.length) return;
-
         var items = laneItems.map(function(a) {
-          var sIdx = slots.findIndex(function(s){ return s.time === a.start_time; });
+          var sIdx = slots.findIndex(function(s) { return s.time === a.start_time; });
           var rows = spanRows(a.duration);
           var eIdx = Math.min(slots.length - 1, sIdx + rows - 1);
-          var topPx = rowTopMap[slots[sIdx].time];
-          var botPx = rowBottomMap[slots[eIdx].time];
+          var topPx = Reflect.get(rowTopMap, slots.at(sIdx).time);
+          var botPx = Reflect.get(rowBottomMap, slots.at(eIdx).time);
           var calcHeight = (botPx !== undefined) ? (botPx - topPx) : (rows * 32);
           return { appt: a, sIdx: sIdx, eIdx: eIdx, top: topPx, height: Math.max(24, calcHeight) };
         });
@@ -2379,30 +2431,30 @@
           return x.appt.id - y.appt.id;
         });
 
-        var clusters = [];
+        var clusters = new Array();
         items.forEach(function(it) {
-          var last = clusters[clusters.length - 1];
+          var last = clusters.at(-1);
           if (!last || it.sIdx > last.maxEndIdx) {
-            clusters.push({ maxEndIdx: it.eIdx, list: [it] });
+            clusters.push({ maxEndIdx: it.eIdx, list: new Array(it) });
           } else {
             last.list.push(it);
             if (it.eIdx > last.maxEndIdx) last.maxEndIdx = it.eIdx;
           }
         });
         clusters.forEach(function(cl) {
-          var colsEnd = [];
+          var colsEnd = new Array();
           cl.list.forEach(function(it) {
             var c = 0;
-            while (colsEnd[c] !== undefined && colsEnd[c] >= it.sIdx) c++;
-            colsEnd[c] = it.eIdx;
+            while (colsEnd.at(c) !== undefined && colsEnd.at(c) >= it.sIdx) c++;
+            if (c < colsEnd.length) colsEnd.splice(c, 1, it.eIdx);
+            else colsEnd.push(it.eIdx);
             it.col = c;
           });
           var numCols = Math.max(1, colsEnd.length);
           var isMulti = numCols > 1;
-          var baseLeft = colBox[lane].left;
-          var baseWidth = colBox[lane].width;
+          var baseLeft = boxObj.left;
+          var baseWidth = boxObj.width;
           var subW = baseWidth / numCols;
-
           cl.list.forEach(function(it) {
             var a = it.appt;
             var rawNote = String(a.note || "");
@@ -2412,11 +2464,12 @@
             var isDhRed = rawNote.indexOf("【DH赤帯】") !== -1;
             var isDhBlue = rawNote.indexOf("【DH青帯】") !== -1;
             var dhMatch = rawNote.match(/【担当DH:([^】]+)】/);
-            var dhName = dhMatch ? dhMatch[1] : "";
+            var dhName = dhMatch ? dhMatch.at(1) : "";
             var isHl = (highlightApptId && a.id === highlightApptId);
+            var showAsDh = isDhTreatmentCard(a);
             var drColorCls = "appt-dr" + (isSideCaution ? " appt-dr-side" : "") + (isDrDim ? " appt-dr-dim" : "");
             var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? "appt-dh appt-dh-blue" : "appt-dh");
-            var baseColorCls = a.is_brothers ? "appt-bro" : (isDr ? drColorCls : dhColorCls);
+            var baseColorCls = a.is_brothers ? "appt-bro" : (showAsDh ? dhColorCls : drColorCls);
             var cardCls = "appt-card " + baseColorCls + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "") + (isHl ? " appt-highlight" : "");
             var cauTag = isCaution ? "⚠️" : "";
             var broTag = (!isMulti && a.is_brothers) ? "👦👧👦3きょうだい " : "";
@@ -2442,6 +2495,7 @@
     }
     window.addEventListener("resize", renderBoardOverlay);
 
+      
       
          // ここから a-27
                // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
@@ -3882,45 +3936,45 @@
 
 
 
-               // ここから a-36
-               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-    document.getElementById("save-appt-btn").onclick = async function() {
-      var isBro = document.getElementById("f-brothers").checked;
-      var noteLines = [];
-      var chartVal = document.getElementById("f-chart").value.trim();
-      var nameVal = compactPtName(document.getElementById("f-name").value);
-      var targetDate = document.getElementById("f-date").value || curDate;
-      var targetTime = document.getElementById("f-time").value;
-      var saveLane = document.getElementById("f-lane").value;
+          cl.list.forEach(function(it) {
+            var a = it.appt;
+            var rawNote = String(a.note || "");
+            var isCaution = rawNote.indexOf("【要注意】") !== -1;
+            var isSideCaution = rawNote.indexOf("【横注意】") !== -1;
+            var isDrDim = rawNote.indexOf("【DR半透明】") !== -1;
+            var isDhRed = rawNote.indexOf("【DH赤帯】") !== -1;
+            var isDhBlue = rawNote.indexOf("【DH青帯】") !== -1;
+            var dhMatch = rawNote.match(/【担当DH:([^】]+)】/);
+            var dhName = dhMatch ? dhMatch.at(1) : "";
+            var isHl = (highlightApptId && a.id === highlightApptId);
+            var showAsDh = isDhTreatmentCard(a);
+            var drColorCls = "appt-dr" + (isSideCaution ? " appt-dr-side" : "") + (isDrDim ? " appt-dr-dim" : "");
+            var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? "appt-dh appt-dh-blue" : "appt-dh");
+            var baseColorCls = a.is_brothers ? "appt-bro" : (showAsDh ? dhColorCls : drColorCls);
+            var cardCls = "appt-card " + baseColorCls + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "") + (isHl ? " appt-highlight" : "");
+            var cauTag = isCaution ? "⚠️" : "";
+            var broTag = (!isMulti && a.is_brothers) ? "👦👧👦3きょうだい " : "";
+            var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
+            var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
+            var cleanNote = rawNote.replace(/【要注意】\n?/g, "").replace(/【横注意】\n?/g, "").replace(/【DR半透明】\n?/g, "").replace(/【DH赤帯】\n?/g, "").replace(/【DH青帯】\n?/g, "").replace(/【担当DH:[^】]+】\n?/g, "").trim();
+            var noteHtml = (!isMulti && cleanNote) ? '<div style="font-size:10px; opacity:0.9; white-space:pre-wrap;">' + escapeHtml(cleanNote) + '</div>' : '';
+            var dhBadgeHtml = dhName ? '<span style="color:#e53e3e; font-weight:900; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; border-radius:4px; padding:0 4px; flex-shrink:0; margin-left:auto;">' + escapeHtml(dhName) + '</span>' : '';
+            var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
+            var lPx = baseLeft + it.col * subW + 2;
+            var wPx = Math.max(20, subW - 4);
+            var tPx = it.top + 2;
+            var hPx = Math.max(22, it.height - 4);
+            html += '<div data-appt-id="' + a.id + '" class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
+              '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span></div>' +
+              '<div class="appt-tx" style="display:flex; justify-content:space-between; align-items:flex-end; gap:4px; width:100%;"><span>' + partSpan + txHtml + '</span>' + dhBadgeHtml + '</div>' +
+              noteHtml + '</div>';
+          });
+        });
+      });
 
-      if (modalCautionFlag) {
-        noteLines.push("【要注意】");
-      }
-
-      if (modalSideCautionFlag) {
-        noteLines.push("【横注意】");
-      }
-
-      if (editingId && (saveLane.indexOf("DR") === 0 || saveLane === "SQUEEZE" || saveLane === "PRIORITY") && modalDrDimFlag) {
-        noteLines.push("【DR半透明】");
-      }
-
-      if (editingId && saveLane.indexOf("DH") === 0) {
-        if (modalDhRibbon === "RED") noteLines.push("【DH赤帯】");
-        else if (modalDhRibbon === "BLUE") noteLines.push("【DH青帯】");
-      }
-
-      if (selectedDhStaffs.length > 0) {
-        noteLines.push("【担当DH:" + sortDhNames(selectedDhStaffs).join("・") + "】");
-      }
-
-      if (isBro) {
-        var c2 = document.getElementById("f-chart2").value.trim(), n2 = compactPtName(document.getElementById("f-name2").value);
-        var c3 = document.getElementById("f-chart3").value.trim(), n3 = compactPtName(document.getElementById("f-name3").value);
-        if (c2 || n2) noteLines.push("② " + c2 + " " + n2);
-        if (c3 || n3) noteLines.push("③ " + c3 + " " + n3);
-      }
+      ov.innerHTML = html;
+    }
+    window.addEventListener("resize", renderBoardOverlay);
       var userNote = document.getElementById("f-note").value.trim();
       if (userNote) noteLines.push(userNote);
       var finalPart = (txStep === 2) ? "" : formatTeethLabel();
@@ -3932,8 +3986,8 @@
       }
       var checkList = appts;
       if (targetDate !== curDate) {
-        var rChk = await api("/appointments?date=eq." + targetDate);
-        checkList = rChk.ok ? await rChk.json() : [];
+        var rChk = await api("/appointments?select=id,date,start_time,duration,lane,chart_no,patient_name,treatment&date=eq." + targetDate);
+        checkList = rChk.ok ? await rChk.json() : new Array();
       }
 
       var normChart = chartVal.toUpperCase();
@@ -3945,11 +3999,15 @@
         return alert("⚠️ エラー：同じ日時（" + formatDateWithDow(targetDate) + " " + targetTime + "）に、同じID（" + chartVal + "：" + dupSameId.patient_name + " 様）の予約がすでに登録されています。");
       }
 
-      if (txText.indexOf("メンテ") !== -1 && saveLane.indexOf("DR") === 0) {
-        var freeDh = ["DH1", "DH2", "DH3"].find(function(ln) {
-          return !checkList.some(function(x){ return x.id !== editingId && x.lane === ln && x.start_time === targetTime; });
-        });
-        saveLane = freeDh || "DH1";
+      var isDhTx = /メンテ|DH（初回）|F（フッ素）|P検|SRP/.test(txText) || selectedDhStaffs.length > 0;
+      if (isDhTx && saveLane.indexOf("DR") === 0) {
+        var keepInDr = confirm("DH処置が選択されています。選択中のDr枠（" + saveLane + "）にそのまま入れますか？\n（「OK」＝Dr枠に入れる（薄緑表示） ／ 「キャンセル」＝空いているDH枠へ振替）");
+        if (!keepInDr) {
+          var freeDh = new Array("DH1", "DH2", "DH3").find(function(ln) {
+            return !checkList.some(function(x) { return x.id !== editingId && x.lane === ln && x.start_time === targetTime; });
+          });
+          saveLane = freeDh || "DH1";
+        }
       }
 
       if (saveLane !== "SQUEEZE" && saveLane !== "PRIORITY" && saveLane !== "VISITOR") {
@@ -3962,7 +4020,7 @@
           return (newStart < xEnd) && (newEnd > xStart);
         });
         if (overlaps.length > 0) {
-          var ovInfo = overlaps.map(function(o){ return "・" + o.start_time + "〜 " + o.patient_name + "（" + o.treatment + "）"; }).join("\n");
+          var ovInfo = overlaps.map(function(o) { return "・" + o.start_time + "〜 " + o.patient_name + "（" + o.treatment + "）"; }).join("\n");
           var ok = confirm("⚠️ 同じ時間帯・枠（" + saveLane + "）にすでに他の予約が入っています。\n\n" + ovInfo + "\n\n強制入力しますか？\n（「OK」＝はい・強制登録してその日に移動 ／ 「キャンセル」＝戻る）");
           if (!ok) return;
         }
@@ -3994,7 +4052,7 @@
         var resTxt = await res.text();
         if (resTxt) {
           var savedRows = JSON.parse(resTxt);
-          if (savedRows && savedRows[0] && savedRows[0].id) savedId = savedRows[0].id;
+          if (savedRows && savedRows.at(0) && savedRows.at(0).id) savedId = savedRows.at(0).id;
         }
       } catch (e) {}
       var isReturnPt = /^\d+$/.test(chartVal);
@@ -4025,7 +4083,7 @@
       if (targetDate !== curDate) {
         selectSearchAppt(targetDate, savedId);
       } else {
-        await loadAll();
+        await loadAll(false);
       }
     };
     document.getElementById("del-appt-btn").onclick = async function() {
@@ -4038,7 +4096,7 @@
       modalDhRibbon = "";
       modalDrDimFlag = false;
       document.getElementById("appt-modal").style.display = "none";
-      await loadAll();
+      await loadAll(false);
     };
 
 
@@ -4177,10 +4235,11 @@
       var isDhRed = rawNote.indexOf("【DH赤帯】") !== -1;
       var isDhBlue = rawNote.indexOf("【DH青帯】") !== -1;
       var dhMatch = rawNote.match(/【担当DH:([^】]+)】/);
-      var dhName = dhMatch ? dhMatch[1] : "";
+      var dhName = dhMatch ? dhMatch.at(1) : "";
+      var showAsDh = isDhTreatmentCard(a);
       var drColorCls = "appt-dr" + (isSideCaution ? " appt-dr-side" : "") + (isDrDim ? " appt-dr-dim" : "");
       var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? "appt-dh appt-dh-blue" : "appt-dh");
-      var baseColorCls = a.is_brothers ? "appt-bro" : (isDr ? drColorCls : dhColorCls);
+      var baseColorCls = a.is_brothers ? "appt-bro" : (showAsDh ? dhColorCls : drColorCls);
       var cardCls = "appt-card " + baseColorCls + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "");
       var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
       var txHtml = escapeHtml(a.treatment).replace(/\n/g, " / ");
@@ -4202,7 +4261,7 @@
       var now = new Date();
       var printedAt = now.getFullYear() + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + String(now.getDate()).padStart(2, "0") + " " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
 
-      var infoItems = [];
+      var infoItems = new Array();
       var memoVal = (document.getElementById("day-memo-input") && document.getElementById("day-memo-input").value.trim()) || "";
       if (memoVal) infoItems.push("<strong>📌 申し送り：</strong>" + escapeHtml(memoVal));
       var realLeaves = dayLeaves.filter(function(l) { return l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
@@ -4211,7 +4270,6 @@
       }
       if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
       if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
-
 
       
 
@@ -4292,8 +4350,8 @@
             sl.label + (visText ? "　" + visText : "") +
             '</td><td colspan="' + breakRightSpan + '" style="border-left:none;"></td></tr>';
         }
-
         var zSlots = getZoneSlots(sl.zone);
+        var impOp = getImplantOpInfoAt(sl.time, appts);
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
         var cells = lanes.map(function(lane) {
           var isDr = lane.indexOf("DR") === 0, isDh = lane.indexOf("DH") === 0;
@@ -4304,6 +4362,11 @@
           }
           var slotNum = (isDr || isDh) ? Number(lane.slice(2)) : 0;
           var laneDisabled = (isDr && slotNum > zSlots.dr) || (isDh && slotNum > zSlots.dh);
+          var isImpDhOpen = false;
+          if (isDr && impOp.active && impOp.opLanes.indexOf(lane) === -1 && sl.zone !== "early" && sl.zone !== "lunch") {
+            laneDisabled = false;
+            isImpDhOpen = true;
+          }
           if (lane !== "SQUEEZE" && lane !== "PRIORITY") {
             if (sl.zone === "early") laneDisabled = true;
             if (sl.zone === "lunch" && isDr) laneDisabled = true;
@@ -4329,7 +4392,6 @@
               ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
             return '<td>' + innerHtml + '</td>';
           }
-
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
@@ -4362,6 +4424,9 @@
             var offTxt = (sl.zone === "early") ? "診療前" : ((sl.zone === "lunch" && isDr) ? "昼パート帯" : "休止枠");
             return '<td class="slot-off">' + offTxt + '</td>';
           }
+          if (isImpDhOpen) {
+            return '<td style="background:#f0fff4; color:#2c7a7b; font-size:8px; text-align:center; vertical-align:middle;">DH開放可</td>';
+          }
           return '<td></td>';
         }).join("");
         var mmStr = sl.time.slice(3, 5);
@@ -4376,7 +4441,7 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.4.14.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.4.14.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
