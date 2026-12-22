@@ -376,11 +376,13 @@
         <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
     <div id="voice-live-banner" class="voice-live-banner">
       <span id="voice-live-text">🎤 音声聞き取り中... 日時をお話しください（例：「1月15日の10時半」）</span>
-      <button type="button" class="btn btn-sm" style="background:#ffffff; color:#c53030; padding:3px 10px; font-weight:900;" onclick="stopVoiceDateTimeInput()">✕ 停止</button>
+      <button type="button" class="btn btn-sm" style="background:#ffffff; color:#c53030; padding:3px 10px; font-weight:900;"
+        onclick="stopVoiceDateTimeInput()">✕ 停止</button>
     </div>
     <div id="next-appt-banner" style="display:none; align-items:center; justify-content:center; gap:10px; background:#fffaf0; border:2px solid #dd6b20; color:#7b341e; padding:5px 12px; border-radius:10px; font-size:13px; font-weight:bold; margin-bottom:5px; flex-shrink:0;">
       <span id="next-appt-banner-text"></span>
-      <button type="button" class="btn btn-sm" style="background:#fed7d7; color:#742a2a; padding:2px 8px;" onclick="clearNextApptDraft()">✕ 解除</button>
+      <button type="button" class="btn btn-sm" style="background:#fed7d7; color:#742a2a; padding:2px 8px;"
+        onclick="clearNextApptDraft()">✕ 解除</button>
     </div>
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
     <div class="main-split">
@@ -409,13 +411,16 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:165px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.4.13.13　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.4.14.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
-        <button type="button" class="btn btn-sm" id="open-import-btn" style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
-        <button type="button" class="btn btn-sm" onclick="openClinicReauth()" style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
+        <button type="button" class="btn btn-sm" id="open-import-btn"
+          style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
+        <button type="button" class="btn btn-sm" onclick="openClinicReauth()"
+          style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
       </div>
     </div>
   </div>
+
 
 
 
@@ -2442,7 +2447,7 @@
                // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
                // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     function getOpenDaysList(startDs, count) {
-      var list = [], dStr = startDs, guard = 0;
+      var list = new Array(), dStr = startDs, guard = 0;
       while (list.length < count && guard < 120) {
         if (!isClosed(dStr)) list.push(dStr);
         dStr = addDaysStr(dStr, 1);
@@ -2469,22 +2474,24 @@
 
       var days = getOpenDaysList(baseStart, weeks * 5);
       if (!days.length) return "";
-      var dMin = days[0], dMax = days[days.length - 1];
-      var r1 = await api("/appointments?date=gte." + dMin + "&date=lte." + dMax);
-      var wList = r1.ok ? await r1.json() : [];
-      var r2 = await api("/appointment_configs?date=gte." + dMin + "&date=lte." + dMax);
-      var wCfgs = r2.ok ? await r2.json() : [];
-      var r3 = await api("/leaves?date=gte." + dMin + "&date=lte." + dMax);
-      var wLeaves = r3.ok ? await r3.json() : [];
-      var dowNames = ["日","月","火","水","木","金","土"];
+      var dMin = days.at(0), dMax = days.at(-1);
+      var r1 = await api("/appointments?select=date,start_time,duration,lane&date=gte." + dMin + "&date=lte." + dMax);
+      var wList = r1.ok ? await r1.json() : new Array();
+      var r2 = await api("/appointment_configs?select=date,dr_slots,dr_slots_pm,dh_slots,dh_slots_pm&date=gte." + dMin + "&date=lte." + dMax);
+      var wCfgs = r2.ok ? await r2.json() : new Array();
+      var r3 = await api("/leaves?select=date,name,type&date=gte." + dMin + "&date=lte." + dMax);
+      var wLeaves = r3.ok ? await r3.json() : new Array();
+      var dowNames = new Array("日", "月", "火", "水", "木", "金", "土");
 
       function makeRowHtml(subDays) {
         return '<div class="week-grid">' + subDays.map(function(ds) {
           var dow = getDow(ds), isSat = (dow === 6);
-          var slots = buildTimeSlots(ds).filter(function(s){ return s.zone === "am" || s.zone === "pm"; });
-          var dayData = wList.filter(function(a){ return a.date === ds && a.lane !== "SQUEEZE" && a.lane !== "PRIORITY" && a.lane !== "VISITOR"; });
-          var cfg = wCfgs.find(function(c){ return c.date === ds; });
-          var dLvs = wLeaves.filter(function(l){ return l.date === ds; });
+          var slots = buildTimeSlots(ds).filter(function(s) { return s.zone === "am" || s.zone === "pm"; });
+          var dayData = wList.filter(function(a) {
+            return a.date === ds && a.lane !== "SQUEEZE" && a.lane !== "PRIORITY" && a.lane !== "VISITOR";
+          });
+          var cfg = wCfgs.find(function(c) { return c.date === ds; });
+          var dLvs = wLeaves.filter(function(l) { return l.date === ds; });
           var hClosed = getHalfClosedForDate(ds, dLvs);
 
           var cellsHtml = slots.map(function(sl) {
@@ -2515,10 +2522,10 @@
             var dhLvl = calcDensityLevel(dhBusy, dhCap);
             return '<div class="hm-row"><div class="hm-half hm-' + drLvl + '"></div><div class="hm-half hm-' + dhLvl + '"></div></div>';
           }).join("");
-          var md = Number(ds.slice(5,7)) + "/" + Number(ds.slice(8,10));
+          var md = Number(ds.slice(5, 7)) + "/" + Number(ds.slice(8, 10));
           var actCls = (ds === curDate) ? " active-day" : "";
           return '<div class="mini-day' + actCls + '" onclick="' + clickFnName + '(\'' + ds + '\')">' +
-            '<div class="mini-head' + (isSat ? ' sat' : '') + '">' + md + '(' + dowNames[dow] + ')</div>' +
+            '<div class="mini-head' + (isSat ? ' sat' : '') + '">' + md + '(' + dowNames.at(dow) + ')</div>' +
             '<div class="mini-body">' + cellsHtml + '</div></div>';
         }).join("") + '</div>';
       }
@@ -2544,8 +2551,9 @@
       var cEl = document.getElementById("cur-date");
       if (cEl) cEl.value = curDate;
       if (typeof syncDateDisplay === "function") syncDateDisplay();
-      loadAll();
+      loadAll(false);
     }
+
 
 
 
@@ -2669,7 +2677,7 @@
       var startGrid = new Date(freeCalYear, freeCalMonth - 1, 1 - startDow);
       var todayStr = getTodayStr();
       var activeTarget = freeStartDate || todayStr;
-      var dows = ["日","月","火","水","木","金","土"];
+      var dows = new Array("日", "月", "火", "水", "木", "金", "土");
 
       var cellsHtml = dows.map(function(w, i) {
         var cls = (i === 0) ? " sun" : (i === 6 ? " sat" : "");
@@ -2690,7 +2698,9 @@
         else if (dow === 6) cls += " sat-d";
         if (ds === todayStr) cls += " today-d";
         if (ds === activeTarget) cls += " selected-d";
-        var clickAttr = isPast ? ' style="height:36px; font-size:15px; cursor:not-allowed;"' : (' style="height:36px; font-size:15px;" onclick="pickFreeStartDate(\'' + ds + '\')"');
+        var clickAttr = isPast
+          ? ' style="height:36px; font-size:15px; cursor:not-allowed;"'
+          : (' style="height:36px; font-size:15px;" onclick="pickFreeStartDate(\'' + ds + '\')"');
         cellsHtml += '<div class="' + cls + '"' + clickAttr + '>' + day + '</div>';
       }
 
@@ -2713,7 +2723,9 @@
     function updateFreeCellLabel(cell) {
       var isAct = cell.classList.contains("active");
       if (cell.getAttribute("data-key") === "6_PM") {
-        cell.innerHTML = isAct ? "✔ 土曜PM<br><span style='font-size:10px;'>14:30〜17:30</span>" : "土曜PM<br><span style='font-size:10px;'>14:30〜17:30</span>";
+        cell.innerHTML = isAct
+          ? "✔ 土曜PM<br><span style='font-size:10px;'>14:30〜17:30</span>"
+          : "土曜PM<br><span style='font-size:10px;'>14:30〜17:30</span>";
       } else {
         cell.innerText = isAct ? "✔ 希望" : "―";
       }
@@ -2726,19 +2738,19 @@
 
     function toggleFreeDow(dowNum) {
       var cells = Array.from(document.querySelectorAll(".fm-cell[data-key^='" + dowNum + "_']"));
-      var allActive = cells.every(function(c){ return c.classList.contains("active"); });
+      var allActive = cells.every(function(c) { return c.classList.contains("active"); });
       cells.forEach(function(c) {
         c.classList.toggle("active", !allActive);
         updateFreeCellLabel(c);
       });
     }
 
-        function toggleFreeBand(bandKey) {
+    function toggleFreeBand(bandKey) {
       var keys = (bandKey === "AM")
-        ? ["1_AM","2_AM","4_AM","5_AM","6_AM"]
-        : (bandKey === "PM1" ? ["1_PM1","2_PM1","4_PM1","5_PM1","6_PM"] : ["1_PM2","2_PM2","4_PM2","5_PM2"]);
-      var cells = keys.map(function(k){ return document.querySelector(".fm-cell[data-key='" + k + "']"); }).filter(Boolean);
-      var allActive = cells.every(function(c){ return c.classList.contains("active"); });
+        ? new Array("1_AM", "2_AM", "4_AM", "5_AM", "6_AM")
+        : (bandKey === "PM1" ? new Array("1_PM1", "2_PM1", "4_PM1", "5_PM1", "6_PM") : new Array("1_PM2", "2_PM2", "4_PM2", "5_PM2"));
+      var cells = keys.map(function(k) { return document.querySelector(".fm-cell[data-key='" + k + "']"); }).filter(Boolean);
+      var allActive = cells.every(function(c) { return c.classList.contains("active"); });
       cells.forEach(function(c) {
         c.classList.toggle("active", !allActive);
         updateFreeCellLabel(c);
@@ -2747,7 +2759,7 @@
 
     function toggleFreeAll() {
       var cells = Array.from(document.querySelectorAll(".fm-cell"));
-      var allActive = cells.every(function(c){ return c.classList.contains("active"); });
+      var allActive = cells.every(function(c) { return c.classList.contains("active"); });
       cells.forEach(function(c) {
         c.classList.toggle("active", !allActive);
         updateFreeCellLabel(c);
@@ -2762,30 +2774,32 @@
     }
 
     async function findNearestFreeSlot() {
-      var selectedKeys = Array.from(document.querySelectorAll(".fm-cell.active")).map(function(c){ return c.getAttribute("data-key"); });
+      var selectedKeys = Array.from(document.querySelectorAll(".fm-cell.active")).map(function(c) {
+        return c.getAttribute("data-key");
+      });
       var box = document.getElementById("free-result-box");
       box.innerHTML = '<div style="text-align:center; font-size:12px; font-weight:bold;">空き枠を検索中...</div>';
       var today = getTodayStr();
       var searchStart = (freeStartDate && freeStartDate > today) ? freeStartDate : today;
       var endDs = addDaysStr(searchStart, 45);
-      var r1 = await api("/appointments?date=gte." + searchStart + "&date=lte." + endDs);
-      var allAppts = r1.ok ? await r1.json() : [];
-      var r2 = await api("/leaves?date=gte." + searchStart + "&date=lte." + endDs);
-      var allLeaves = r2.ok ? await r2.json() : [];
-      var r3 = await api("/appointment_configs?date=gte." + searchStart + "&date=lte." + endDs);
-      var allCfgs = r3.ok ? await r3.json() : [];
+      var r1 = await api("/appointments?select=date,start_time,duration,lane&date=gte." + searchStart + "&date=lte." + endDs);
+      var allAppts = r1.ok ? await r1.json() : new Array();
+      var r2 = await api("/leaves?select=date,name,type&date=gte." + searchStart + "&date=lte." + endDs);
+      var allLeaves = r2.ok ? await r2.json() : new Array();
+      var r3 = await api("/appointment_configs?select=date,dr_slots,dr_slots_pm,dh_slots,dh_slots_pm&date=gte." + searchStart + "&date=lte." + endDs);
+      var allCfgs = r3.ok ? await r3.json() : new Array();
 
       var dStr = searchStart;
       for (var i = 0; i < 45; i++) {
         if (!isClosed(dStr)) {
           var dow = getDow(dStr);
           var isSat = (dow === 6);
-          var slots = buildTimeSlots(dStr).filter(function(s){ return s.zone === "am" || s.zone === "pm"; });
-          var dAppts = allAppts.filter(function(a){ return a.date === dStr; });
-          var cfg = allCfgs.find(function(c){ return c.date === dStr; });
+          var slots = buildTimeSlots(dStr).filter(function(s) { return s.zone === "am" || s.zone === "pm"; });
+          var dAppts = allAppts.filter(function(a) { return a.date === dStr; });
+          var cfg = allCfgs.find(function(c) { return c.date === dStr; });
 
           for (var sIdx = 0; sIdx < slots.length - 1; sIdx++) {
-            var sl1 = slots[sIdx], sl2 = slots[sIdx + 1];
+            var sl1 = slots.at(sIdx), sl2 = slots.at(sIdx + 1);
             if (sl1.zone !== sl2.zone) continue;
             var m1 = timeToMin(sl1.time);
             if (m1 + 15 !== timeToMin(sl2.time)) continue;
@@ -2801,6 +2815,7 @@
               }
               if (selectedKeys.indexOf(slotKey) === -1) continue;
             }
+
 
 
     
@@ -2859,7 +2874,7 @@
         // ここから a-31
               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-    var txFlowGroups = [];
+    var txFlowGroups = new Array();
 
     function normalizeTxForFlow(raw) {
       return String(raw || "").replace(/\s*\n+\s*/g, " / ").replace(/\s+/g, " ").trim();
@@ -2872,7 +2887,7 @@
       box.innerHTML = '<div style="text-align:center; padding:30px; font-size:13px; font-weight:bold; color:#285e61;">全予約履歴から治療遷移を集計中...</div>';
       document.getElementById("tx-flow-modal").style.display = "flex";
       try {
-        var allRows = [], offset = 0, step = 1000;
+        var allRows = new Array(), offset = 0, step = 1000;
         while (true) {
           var r = await api("/appointments?lane=neq.VISITOR&select=chart_no,date,start_time,treatment&order=date.asc,start_time.asc,id.asc&limit=" + step + "&offset=" + offset);
           if (!r.ok) throw new Error(await r.text());
@@ -2887,29 +2902,34 @@
           if (!/^\d+$/.test(c)) return;
           var tx = normalizeTxForFlow(row.treatment);
           if (!tx) return;
-          if (!byPatient[c]) byPatient[c] = [];
-          byPatient[c].push({ date: row.date, time: row.start_time, tx: tx });
+          if (!Reflect.get(byPatient, c)) Reflect.set(byPatient, c, new Array());
+          Reflect.get(byPatient, c).push({ date: row.date, time: row.start_time, tx: tx });
         });
         var flowMap = {};
         Object.keys(byPatient).forEach(function(c) {
-          var seq = byPatient[c];
+          var seq = Reflect.get(byPatient, c);
           if (seq.length < 2) return;
           seq.sort(function(a, b) {
             if (a.date !== b.date) return a.date < b.date ? -1 : 1;
             return a.time < b.time ? -1 : (a.time > b.time ? 1 : 0);
           });
           for (var i = 0; i < seq.length - 1; i++) {
-            var prevTx = seq[i].tx;
-            var nextTx = seq[i + 1].tx;
-            if (!flowMap[prevTx]) flowMap[prevTx] = { total: 0, nexts: {} };
-            flowMap[prevTx].total++;
-            flowMap[prevTx].nexts[nextTx] = (flowMap[prevTx].nexts[nextTx] || 0) + 1;
+            var prevTx = seq.at(i).tx;
+            var nextTx = seq.at(i + 1).tx;
+            var gObj = Reflect.get(flowMap, prevTx);
+            if (!gObj) {
+              gObj = { total: 0, nexts: {} };
+              Reflect.set(flowMap, prevTx, gObj);
+            }
+            gObj.total++;
+            var curCnt = Reflect.get(gObj.nexts, nextTx) || 0;
+            Reflect.set(gObj.nexts, nextTx, curCnt + 1);
           }
         });
         txFlowGroups = Object.keys(flowMap).map(function(prevKey) {
-          var g = flowMap[prevKey];
+          var g = Reflect.get(flowMap, prevKey);
           var nextArr = Object.keys(g.nexts).map(function(nk) {
-            return { nextTx: nk, count: g.nexts[nk] };
+            return { nextTx: nk, count: Reflect.get(g.nexts, nk) };
           }).sort(function(a, b) { return b.count - a.count; });
           return { prevTx: prevKey, total: g.total, nextList: nextArr };
         }).sort(function(a, b) { return b.total - a.total; });
@@ -2925,7 +2945,7 @@
       var list = txFlowGroups.filter(function(g) {
         if (!q) return true;
         if (g.prevTx.toLowerCase().indexOf(q) !== -1) return true;
-        return g.nextList.some(function(n){ return n.nextTx.toLowerCase().indexOf(q) !== -1; });
+        return g.nextList.some(function(n) { return n.nextTx.toLowerCase().indexOf(q) !== -1; });
       });
       if (!list.length) {
         box.innerHTML = '<div style="text-align:center; padding:24px; font-size:13px; color:#718096; font-weight:bold;">該当する複数回予約の履歴データがありません</div>';
@@ -2948,9 +2968,13 @@
         '</div>';
       }).join("");
     }
+
     function renderRoleList() {
       var box = document.getElementById("role-list");
-      if (!staffs.length) { box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>'; return; }
+      if (!staffs.length) {
+        box.innerHTML = '<p style="text-align:center; font-size:12px;">職員が登録されていません</p>';
+        return;
+      }
       box.innerHTML = staffs.map(function(s) {
         var r = s.role || "";
         return '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; margin-bottom:6px; background:#fff; border-radius:10px; border:1px solid #cbd5e0;">' +
@@ -2967,9 +2991,13 @@
           '</select></div>';
       }).join("");
     }
+
     async function saveStaffRole(name, roleVal) {
-      await api("/staff?name=eq." + encodeURIComponent(name), { method: "PATCH", body: JSON.stringify({ role: roleVal }) });
-      await loadAll();
+      await api("/staff?name=eq." + encodeURIComponent(name), {
+        method: "PATCH",
+        body: JSON.stringify({ role: roleVal })
+      });
+      await loadAll(true);
     }
 
     async function moveTargetDr3ToSqueeze() {
@@ -2977,7 +3005,9 @@
       if (btn) { btn.disabled = true; btn.innerText = "対象予約を検索中..."; }
       try {
         var today = getTodayStr();
-        var r = await api("/appointments?date=gte." + today + "&lane=eq.DR3&order=date.asc,start_time.asc&limit=1000");
+        var qUrl = "/appointments?select=id,date,start_time,patient_name,treatment" +
+          "&date=gte." + today + "&lane=eq.DR3&order=date.asc,start_time.asc&limit=1000";
+        var r = await api(qUrl);
         if (!r.ok) throw new Error(await r.text());
         var list = await r.json();
         var targets = list.filter(function(a) {
@@ -2987,40 +3017,47 @@
           return sm >= 15 * 60;
         });
         if (!targets.length) {
-          alert("本日以降の平日午後（15:00〜）・土曜日に「Dr 3」へ入っている予約はありませんでした。");
+          alert("本日以降の平日午後・土曜日に「Dr 3」へ入っている予約はありませんでした。");
           return;
         }
         var sample = targets.slice(0, 8).map(function(a) {
-          return "・" + formatDateWithDow(a.date) + " " + a.start_time + " " + a.patient_name + " 様（" + (a.treatment || "") + "）";
+          return "・" + formatDateWithDow(a.date) + " " + a.start_time +
+            " " + a.patient_name + " 様（" + (a.treatment || "") + "）";
         }).join("\n");
         if (targets.length > 8) sample += "\n・ほか " + (targets.length - 8) + "件";
-
-        if (!confirm("本日以降の平日午後・土曜日の「Dr 3」に " + targets.length + "件 の予約が見つかりました。\n\n" + sample + "\n\nこれらをすべて「⚡ ねじ込み枠」へ一括移動しますか？")) {
-          return;
-        }
+        var msg = "本日以降の平日午後・土曜日の「Dr 3」に " + targets.length +
+          "件 の予約が見つかりました。\n\n" + sample +
+          "\n\nこれらをすべて「⚡ ねじ込み枠」へ一括移動しますか？";
+        if (!confirm(msg)) return;
         if (btn) btn.innerText = "一括移動中...";
-        var ids = targets.map(function(t){ return t.id; });
+        var ids = targets.map(function(t) { return t.id; });
         var upd = await api("/appointments?id=in.(" + ids.join(",") + ")", {
           method: "PATCH",
           body: JSON.stringify({ lane: "SQUEEZE" })
         });
         if (!upd.ok) throw new Error(await upd.text());
-        await loadAll();
-        alert("完了しました！合計 " + targets.length + "件 のDr3予約を「⚡ ねじ込み枠」へ移動しました。");
+        await loadAll(false);
+        alert("完了しました！合計 " + targets.length + "件 をねじ込み枠へ移動しました。");
       } catch (e) {
         alert("一括移動エラー: " + e.message);
       } finally {
-        if (btn) { btn.disabled = false; btn.innerText = "🔄 本日以降の平日午後・土曜のDr3予約をねじ込み枠へ一括移動"; }
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "🔄 本日以降の平日午後・土曜のDr3予約をねじ込み枠へ一括移動";
+        }
       }
     }
     async function cleanupAllPatientNameSpaces() {
-      if (!confirm("これまでに登録されたすべての患者氏名（予約データ・対合歯模型リスト）から苗字と名前の間のスペースを一括除去します。\n実行しますか？")) return;
+      var cMsg = "これまでに登録されたすべての患者氏名から苗字と名前の間のスペースを一括除去します。\n実行しますか？";
+      if (!confirm(cMsg)) return;
       var btn = document.getElementById("clean-space-btn");
       if (btn) { btn.disabled = true; btn.innerText = "全データ取得中..."; }
       try {
-        var allRows = [], offset = 0, step = 1000;
+        var allRows = new Array(), offset = 0, step = 1000;
         while (true) {
-          var r = await api("/appointments?lane=neq.VISITOR&select=id,patient_name,note&order=id.asc&limit=" + step + "&offset=" + offset);
+          var qUrl = "/appointments?lane=neq.VISITOR&select=id,patient_name,note" +
+            "&order=id.asc&limit=" + step + "&offset=" + offset;
+          var r = await api(qUrl);
           if (!r.ok) throw new Error(await r.text());
           var chunk = await r.json();
           allRows = allRows.concat(chunk);
@@ -3029,7 +3066,7 @@
         }
         var updatedCnt = 0;
         for (var i = 0; i < allRows.length; i++) {
-          var row = allRows[i];
+          var row = allRows.at(i);
           var origName = String(row.patient_name || "");
           var newName = compactPtName(origName);
           var origNote = String(row.note || "");
@@ -3050,7 +3087,7 @@
         if (rm.ok) {
           var mList = await rm.json();
           for (var j = 0; j < mList.length; j++) {
-            var mRow = mList[j];
+            var mRow = mList.at(j);
             var mNew = compactPtName(mRow.patient_name);
             if (mNew !== String(mRow.patient_name || "")) {
               await api("/models?id=eq." + mRow.id, {
@@ -3061,24 +3098,33 @@
             }
           }
         }
-        await loadAll();
-        alert("完了しました！全 " + allRows.length + "件を確認し、合計 " + updatedCnt + " 件の氏名をスペース無しに統一しました。");
+        await loadAll(false);
+        alert("完了しました！全 " + allRows.length + "件を確認し、" + updatedCnt + " 件を統一しました。");
       } catch (e) {
         alert("一括変換エラー: " + e.message);
       } finally {
-        if (btn) { btn.disabled = false; btn.innerText = "🧹 登録済み患者氏名のスペースを一括除去する"; }
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "🧹 登録済み患者氏名のスペースを一括除去する";
+        }
       }
     }
-          async function previewImportData() {
+
+    async function previewImportData() {
       var raw = document.getElementById("import-json-input").value.trim();
       var area = document.getElementById("import-preview-area");
       var execBtn = document.getElementById("exec-import-btn");
       execBtn.disabled = true;
-      if (!raw) { area.innerHTML = '<p style="color:#e53e3e; font-size:14px; font-weight:bold; text-align:center;">データを貼り付けてください</p>'; return; }
+      if (!raw) {
+        area.innerHTML = '<p style="color:#e53e3e; font-size:14px; font-weight:bold; text-align:center;">データを貼り付けてください</p>';
+        return;
+      }
       var cleaned = raw.replace(/^```[a-z]*\s*/i, "").replace(/```\s*$/, "").trim();
-      var parsed = [];
-      try { parsed = JSON.parse(cleaned); } catch (e) {
-        area.innerHTML = '<p style="color:#e53e3e; font-size:14px; font-weight:bold; text-align:center;">形式エラー: チャットで出力された [ ... ] 全体をコピーして貼り付けてください</p>';
+      var parsed = new Array();
+      try {
+        parsed = JSON.parse(cleaned);
+      } catch (e) {
+        area.innerHTML = '<p style="color:#e53e3e; font-size:14px; font-weight:bold; text-align:center;">形式エラー: データ全体をコピーして貼り付けてください</p>';
         return;
       }
       if (!Array.isArray(parsed) || !parsed.length) {
@@ -3086,22 +3132,30 @@
         return;
       }
       area.innerHTML = '<p style="text-align:center; font-size:14px; font-weight:bold;">過去のカルテ番号から患者氏名を自動照合中...</p>';
-      var numCharts = parsed.map(function(r){ return String(r.chart || "").trim(); }).filter(function(c){ return /^\d+$/.test(c); });
+      var numCharts = parsed.map(function(r) {
+        return String(r.chart || "").trim();
+      }).filter(function(c) {
+        return /^\d+$/.test(c);
+      });
       var nameMap = {};
       if (numCharts.length) {
         var uniqueCharts = Array.from(new Set(numCharts));
-        var res = await api("/appointments?chart_no=in.(" + uniqueCharts.join(",") + ")&order=id.desc&limit=500");
+        var qUrl = "/appointments?select=chart_no,patient_name" +
+          "&chart_no=in.(" + uniqueCharts.join(",") + ")&order=id.desc&limit=500";
+        var res = await api(qUrl);
         if (res.ok) {
           var hist = await res.json();
           hist.forEach(function(h) {
-            if (h.chart_no && h.patient_name && !nameMap[h.chart_no]) nameMap[h.chart_no] = compactPtName(h.patient_name);
+            if (h.chart_no && h.patient_name && !Reflect.get(nameMap, h.chart_no)) {
+              Reflect.set(nameMap, h.chart_no, compactPtName(h.patient_name));
+            }
           });
         }
       }
       var isTargetSat = (getDow(curDate) === 6);
       importRows = parsed.map(function(r) {
         var c = String(r.chart || "").trim();
-        var matched = (c && nameMap[c]) ? nameMap[c] : "";
+        var matched = (c && Reflect.get(nameMap, c)) ? Reflect.get(nameMap, c) : "";
         var rawTime = String(r.time || "09:00").trim();
         var laneVal = String(r.lane || "DR1").trim();
         var satFixed = false;
@@ -3114,17 +3168,11 @@
         }
         var rawName = compactPtName(r.name);
         return {
-          checked: true,
-          time: rawTime,
-          satTimeFixed: satFixed,
-          lane: laneVal,
-          chart: c || "NEW1",
-          name: matched || rawName,
+          checked: true, time: rawTime, satTimeFixed: satFixed, lane: laneVal,
+          chart: c || "NEW1", name: matched || rawName,
           autoFixed: Boolean(matched && matched !== rawName),
-          part: String(r.part || "").trim(),
-          tx: String(r.tx || "").trim(),
-          min: Number(r.min || 30),
-          is_brothers: Boolean(r.is_brothers)
+          part: String(r.part || "").trim(), tx: String(r.tx || "").trim(),
+          min: Number(r.min || 30), is_brothers: Boolean(r.is_brothers)
         };
       });
       renderImportTable();
@@ -3132,46 +3180,48 @@
     }
     function renderImportTable() {
       var area = document.getElementById("import-preview-area");
-      var activeCnt = importRows.filter(function(r){ return r.checked; }).length;
-      var satFixedCnt = importRows.filter(function(r){ return r.satTimeFixed; }).length;
+      var activeCnt = importRows.filter(function(r) { return r.checked; }).length;
+      var satFixedCnt = importRows.filter(function(r) { return r.satTimeFixed; }).length;
       document.getElementById("exec-import-btn").innerText = "選択中の " + activeCnt + "件 を一括登録する";
       document.getElementById("exec-import-btn").disabled = (activeCnt === 0);
       var warnHtml = satFixedCnt > 0
-        ? '<div style="background:#fffaf0; border:1.5px solid #dd6b20; color:#9c4221; padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:bold; margin-bottom:6px;">⚠️ 土曜昼休み帯（12:30〜14:29）が指定されていた ' + satFixedCnt + '件 を「14:30」へ自動補正しました（オレンジ色の時間欄・必要に応じて調整してください）</div>'
+        ? '<div style="background:#fffaf0; border:1.5px solid #dd6b20; color:#9c4221; padding:6px 10px; border-radius:8px; font-size:12.5px; font-weight:bold; margin-bottom:6px;">⚠️ 土曜昼休み帯（12:30〜14:29）が指定されていた ' + satFixedCnt + '件 を「14:30」へ自動補正しました</div>'
         : '';
-      area.innerHTML = warnHtml + '<div style="font-size:13px; font-weight:bold; color:#285e61; margin-bottom:6px;">' +
-        '▼ プレビュー確認（緑背景はDBから漢字を自動補正済・直接書き換えやチェック解除も可）</div>' +
+      var rowsHtml = importRows.map(function(r, idx) {
+        var baseInp = 'padding:6px 5px; font-size:14.5px; font-weight:bold; color:#1a365d; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc;';
+        var timeStyle = r.satTimeFixed
+          ? ' style="' + baseInp + ' width:62px; text-align:center; color:#9c4221; background:#feebc8; border-color:#dd6b20;"'
+          : ' style="' + baseInp + ' width:62px; text-align:center;"';
+        var nameStyle = r.autoFixed
+          ? ' style="' + baseInp + ' width:130px; color:#22543d; background:#c6f6d5; border-color:#68d391;"'
+          : ' style="' + baseInp + ' width:130px;"';
+        return '<tr style="border-top:1.5px solid #cbd5e0;">' +
+          '<td style="text-align:center; padding:6px 4px;"><input type="checkbox" style="width:18px; height:18px;"' + (r.checked ? ' checked' : '') + ' onchange="importRows.at(' + idx + ').checked=this.checked; renderImportTable();"></td>' +
+          '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.time) + '"' + timeStyle + ' onchange="importRows.at(' + idx + ').time=this.value"></td>' +
+          '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.lane) + '" style="' + baseInp + ' width:78px; text-align:center;" onchange="importRows.at(' + idx + ').lane=this.value"></td>' +
+          '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.chart) + '" style="' + baseInp + ' width:60px; text-align:center;" onchange="importRows.at(' + idx + ').chart=this.value"></td>' +
+          '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.name) + '"' + nameStyle + ' onchange="importRows.at(' + idx + ').name=compactPtName(this.value)"></td>' +
+          '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.part) + '" style="' + baseInp + ' width:76px; font-family:\'MS Gothic\',sans-serif;" onchange="importRows.at(' + idx + ').part=this.value"></td>' +
+          '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.tx) + '" style="' + baseInp + ' width:180px;" onchange="importRows.at(' + idx + ').tx=this.value"></td>' +
+          '<td style="padding:5px 3px;"><input type="text" value="' + r.min + '" style="' + baseInp + ' width:46px; text-align:center;" onchange="importRows.at(' + idx + ').min=Number(this.value)||30"></td>' +
+        '</tr>';
+      }).join("");
+      area.innerHTML = warnHtml +
+        '<div style="font-size:13px; font-weight:bold; color:#285e61; margin-bottom:6px;">▼ プレビュー確認（緑背景はDBから漢字を自動補正済）</div>' +
         '<div style="overflow-x:auto; background:#fff; border-radius:10px; border:1.5px solid #cbd5e0;">' +
         '<table style="width:100%; border-collapse:collapse; font-size:14px;">' +
         '<thead><tr style="background:#edf2f7; font-size:14px; color:#1a365d;">' +
           '<th style="padding:8px 4px;">登録</th><th style="padding:8px 4px;">時間</th><th style="padding:8px 4px;">枠</th><th style="padding:8px 4px;">ID</th><th style="padding:8px 4px;">患者氏名</th><th style="padding:8px 4px;">部位</th><th style="padding:8px 4px;">処置内容</th><th style="padding:8px 4px;">分</th>' +
-        '</tr></thead><tbody>' +
-        importRows.map(function(r, idx) {
-          var baseInp = 'padding:6px 5px; font-size:14.5px; font-weight:bold; color:#1a365d; border:1px solid #e2e8f0; border-radius:6px; background:#f8fafc;';
-          var timeStyle = r.satTimeFixed
-            ? ' style="' + baseInp + ' width:62px; text-align:center; color:#9c4221; background:#feebc8; border-color:#dd6b20;"'
-            : ' style="' + baseInp + ' width:62px; text-align:center;"';
-          var nameStyle = r.autoFixed
-            ? ' style="' + baseInp + ' width:130px; color:#22543d; background:#c6f6d5; border-color:#68d391;"'
-            : ' style="' + baseInp + ' width:130px;"';
-          return '<tr style="border-top:1.5px solid #cbd5e0;">' +
-            '<td style="text-align:center; padding:6px 4px;"><input type="checkbox" style="width:18px; height:18px; cursor:pointer;"' + (r.checked ? ' checked' : '') + ' onchange="importRows[' + idx + '].checked=this.checked; renderImportTable();"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.time) + '"' + timeStyle + ' onchange="importRows[' + idx + '].time=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.lane) + '" style="' + baseInp + ' width:78px; text-align:center;" onchange="importRows[' + idx + '].lane=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.chart) + '" style="' + baseInp + ' width:60px; text-align:center;" onchange="importRows[' + idx + '].chart=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.name) + '"' + nameStyle + ' onchange="importRows[' + idx + '].name=compactPtName(this.value)"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.part) + '" style="' + baseInp + ' width:76px; font-family:\'MS Gothic\',sans-serif;" onchange="importRows[' + idx + '].part=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + escapeHtml(r.tx) + '" style="' + baseInp + ' width:180px;" onchange="importRows[' + idx + '].tx=this.value"></td>' +
-            '<td style="padding:5px 3px;"><input type="text" value="' + r.min + '" style="' + baseInp + ' width:46px; text-align:center;" onchange="importRows[' + idx + '].min=Number(this.value)||30"></td>' +
-          '</tr>';
-        }).join("") + '</tbody></table></div>';
+        '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div>';
     }
-
     async function executeBatchImport() {
-      var targets = importRows.filter(function(r){ return r.checked && compactPtName(r.name); });
+      var targets = importRows.filter(function(r) {
+        return r.checked && compactPtName(r.name);
+      });
       if (!targets.length) return;
       var btn = document.getElementById("exec-import-btn");
-      btn.disabled = true; btn.innerText = "登録中...";
+      btn.disabled = true;
+      btn.innerText = "登録中...";
       var payloads = targets.map(function(r) {
         return {
           date: curDate,
@@ -3186,15 +3236,19 @@
           note: ""
         };
       });
-      var res = await api("/appointments", { method: "POST", body: JSON.stringify(payloads) });
+      var res = await api("/appointments", {
+        method: "POST",
+        body: JSON.stringify(payloads)
+      });
       if (!res.ok) {
         btn.disabled = false;
         return alert("一括登録エラー: " + await res.text());
       }
       document.getElementById("import-modal").style.display = "none";
-      await loadAll();
+      await loadAll(false);
       alert(payloads.length + "件の予約を一括登録しました！");
     }
+
 
 
 
@@ -3572,55 +3626,82 @@
             // ここから a-34
              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-        async function loadAll() {
+    var isLoadingAll = false;
+    var masterLoaded = false;
+
+    async function loadAll(forceMaster) {
+      if (isLoadingAll) return;
+      isLoadingAll = true;
       try {
-        var r3 = await api("/closed_days?select=*");
-        if (r3.ok) {
-          var cd = await r3.json();
-          customClosed = {};
-          cd.forEach(function(item){ customClosed[item.date] = item.is_closed; });
+        if (!masterLoaded || forceMaster) {
+          var r3 = await api("/closed_days?select=date,is_closed");
+          if (r3.ok) {
+            var cd = await r3.json();
+            customClosed = {};
+            cd.forEach(function(item) {
+              Reflect.set(customClosed, item.date, item.is_closed);
+            });
+          }
+          var rS = await api("/staff?select=id,name,role,work_start,work_end");
+          if (rS.ok) staffs = await rS.json();
+          masterLoaded = true;
         }
         if (autoSkipClosedOnBoot && isClosed(curDate)) {
           autoSkipClosedOnBoot = false;
           setToday();
-          return await loadAll();
+          isLoadingAll = false;
+          return await loadAll(false);
         }
         autoSkipClosedOnBoot = false;
 
-        var r1 = await api("/appointments?date=eq." + curDate + "&order=start_time.asc,id.asc");
+        var apptCols = "id,date,start_time,duration,lane,chart_no," +
+          "patient_name,part,treatment,is_brothers,note";
+        var qAppt = "/appointments?select=" + apptCols +
+          "&date=eq." + curDate + "&order=start_time.asc,id.asc";
+        var r1 = await api(qAppt);
         if (!r1.ok) throw new Error(await r1.text());
         appts = await r1.json();
-        var rS = await api("/staff?select=*");
-        if (rS.ok) staffs = await rS.json();
-        var rL = await api("/leaves?date=eq." + curDate);
+
+        var rL = await api("/leaves?select=id,date,name,type&date=eq." + curDate);
         if (rL.ok) dayLeaves = await rL.json();
         var halfClosed = getHalfClosedForDate(curDate, dayLeaves);
-        var r2 = await api("/appointment_configs?date=eq." + curDate);
+
+        var cfgCols = "date,day_memo,dr_slots,dr_slots_pm," +
+          "dh_slots,dh_slots_lunch,dh_slots_pm";
+        var r2 = await api("/appointment_configs?select=" + cfgCols + "&date=eq." + curDate);
         if (r2.ok) {
           var cfgs = await r2.json();
+          var firstCfg = cfgs.at(0);
           var memoEl = document.getElementById("day-memo-input");
           if (memoEl && document.activeElement !== memoEl) {
-            memoEl.value = (cfgs.length && cfgs[0].day_memo) ? cfgs[0].day_memo : "";
+            memoEl.value = (firstCfg && firstCfg.day_memo) ? firstCfg.day_memo : "";
           }
-          if (cfgs.length && (cfgs[0].dr_slots || cfgs[0].dh_slots)) {
+          if (firstCfg && (firstCfg.dr_slots || firstCfg.dh_slots)) {
             manualOverride = true;
-            drSlotsAm = Number(cfgs[0].dr_slots || 3);
-            drSlotsPm = Number(cfgs[0].dr_slots_pm !== undefined && cfgs[0].dr_slots_pm !== null ? cfgs[0].dr_slots_pm : drSlotsAm);
-            dhSlotsAm = Number(cfgs[0].dh_slots || 3);
-            dhSlotsLunch = Number(cfgs[0].dh_slots_lunch !== undefined && cfgs[0].dh_slots_lunch !== null ? cfgs[0].dh_slots_lunch : 3);
-            dhSlotsPm = Number(cfgs[0].dh_slots_pm !== undefined && cfgs[0].dh_slots_pm !== null ? cfgs[0].dh_slots_pm : dhSlotsAm);
+            drSlotsAm = Number(firstCfg.dr_slots || 3);
+            drSlotsPm = Number(firstCfg.dr_slots_pm != null ? firstCfg.dr_slots_pm : drSlotsAm);
+            dhSlotsAm = Number(firstCfg.dh_slots || 3);
+            dhSlotsLunch = Number(firstCfg.dh_slots_lunch != null ? firstCfg.dh_slots_lunch : 3);
+            dhSlotsPm = Number(firstCfg.dh_slots_pm != null ? firstCfg.dh_slots_pm : dhSlotsAm);
           } else {
+
             manualOverride = false;
             var autoAm = calcAutoSlotsForZone("am", curDate, dayLeaves);
             var autoLunch = calcAutoSlotsForZone("lunch", curDate, dayLeaves);
             var autoPm = calcAutoSlotsForZone("pm", curDate, dayLeaves);
-            drSlotsAm = autoAm.dr; drSlotsPm = autoPm.dr;
-            dhSlotsAm = autoAm.dh; dhSlotsLunch = autoLunch.dh; dhSlotsPm = autoPm.dh;
+            drSlotsAm = autoAm.dr;
+            drSlotsPm = autoPm.dr;
+            dhSlotsAm = autoAm.dh;
+            dhSlotsLunch = autoLunch.dh;
+            dhSlotsPm = autoPm.dh;
           }
           if (halfClosed === "AM") {
-            drSlotsAm = 0; dhSlotsAm = 0;
+            drSlotsAm = 0;
+            dhSlotsAm = 0;
           } else if (halfClosed === "PM") {
-            drSlotsPm = 0; dhSlotsLunch = 0; dhSlotsPm = 0;
+            drSlotsPm = 0;
+            dhSlotsLunch = 0;
+            dhSlotsPm = 0;
           }
         }
         renderBoard();
@@ -3628,10 +3709,19 @@
         document.getElementById("status").innerText = "";
       } catch (e) {
         document.getElementById("status").innerText = "通信エラー: " + e.message;
+      } finally {
+        isLoadingAll = false;
       }
     }
-    loadAll();
-    setInterval(loadAll, 8000);
+
+    loadAll(true);
+    setInterval(function() {
+      if (document.hidden) return;
+      loadAll(false);
+    }, 20000);
+    document.addEventListener("visibilitychange", function() {
+      if (!document.hidden) loadAll(true);
+    });
 
 
 
@@ -4176,22 +4266,39 @@
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
 
       var colgroupHtml = hasPriority
-        ? ('<colgroup><col style="width:4.5%;"><col style="width:14.8%;"><col style="width:14.8%;"><col style="width:14.8%;"><col style="width:9.6%;"><col style="width:9.6%;"><col style="width:9.6%;"><col style="width:14.8%;"><col style="width:7.5%;"></colgroup>')
-        : ('<colgroup><col style="width:4.5%;"><col style="width:16.2%;"><col style="width:16.2%;"><col style="width:16.2%;"><col style="width:10.4%;"><col style="width:10.4%;"><col style="width:10.4%;"><col style="width:15.7%;"></colgroup>');
-      var headers = '<tr><th>時間</th><th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th><th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th><th class="th-sq">⚡ ねじ込み</th>' + (hasPriority ? '<th class="th-pr">🚨 最優先</th>' : '') + '</tr>';
+        ? ('<colgroup><col style="width:4.5%;"><col style="width:14.8%;">' +
+           '<col style="width:14.8%;"><col style="width:14.8%;"><col style="width:9.6%;">' +
+           '<col style="width:9.6%;"><col style="width:9.6%;"><col style="width:14.8%;">' +
+           '<col style="width:7.5%;"></colgroup>')
+        : ('<colgroup><col style="width:4.5%;"><col style="width:16.2%;">' +
+           '<col style="width:16.2%;"><col style="width:16.2%;"><col style="width:10.4%;">' +
+           '<col style="width:10.4%;"><col style="width:10.4%;"><col style="width:15.7%;"></colgroup>');
+      var headers = '<tr><th>時間</th><th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th>' +
+        '<th class="th-dr">Dr 3</th><th class="th-dh">DH 1</th><th class="th-dh">DH 2</th>' +
+        '<th class="th-dh">DH 3</th><th class="th-sq">⚡ ねじ込み</th>' +
+        (hasPriority ? '<th class="th-pr">🚨 最優先</th>' : '') + '</tr>';
       var breakRightSpan = hasPriority ? 5 : 4;
       var rowsHtml = slots.map(function(sl, rIdx) {
         if (sl.zone === "break") {
-          var breakVis = appts.filter(function(a){ return a.lane === "VISITOR" && (a.start_time === sl.time || a.start_time === "14:45" || (isSat && a.start_time >= "12:30" && a.start_time < "14:30")); });
-          var visText = breakVis.map(function(v){ return "📦 " + escapeHtml(v.patient_name) + (v.treatment ? "（" + escapeHtml(v.treatment) + "）" : ""); }).join(" / ");
-          return '<tr class="zone-break"><td colspan="4" style="text-align:left; border-right:none;">' + sl.label + (visText ? "　" + visText : "") + '</td><td colspan="' + breakRightSpan + '" style="border-left:none;"></td></tr>';
+          var breakVis = appts.filter(function(a) {
+            return a.lane === "VISITOR" && (a.start_time === sl.time || a.start_time === "14:45" ||
+              (isSat && a.start_time >= "12:30" && a.start_time < "14:30"));
+          });
+          var visText = breakVis.map(function(v) {
+            return "📦 " + escapeHtml(v.patient_name) +
+              (v.treatment ? "（" + escapeHtml(v.treatment) + "）" : "");
+          }).join(" / ");
+          return '<tr class="zone-break"><td colspan="4" style="text-align:left; border-right:none;">' +
+            sl.label + (visText ? "　" + visText : "") +
+            '</td><td colspan="' + breakRightSpan + '" style="border-left:none;"></td></tr>';
         }
+
         var zSlots = getZoneSlots(sl.zone);
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
         var cells = lanes.map(function(lane) {
           var isDr = lane.indexOf("DR") === 0, isDh = lane.indexOf("DH") === 0;
           if (isDr || isDh) {
-            var mapped = cellMap[rIdx + "_" + lane];
+            var mapped = Reflect.get(cellMap, rIdx + "_" + lane);
             if (mapped === "SKIP") return "";
             if (mapped) return '<td rowspan="' + mapped.rowspan + '">' + mapped.html + '</td>';
           }
@@ -4202,7 +4309,9 @@
             if (sl.zone === "lunch" && isDr) laneDisabled = true;
           }
           if (lane === "SQUEEZE" || lane === "PRIORITY") {
-            var cellAppts = appts.filter(function(a){ return a.lane === lane && a.start_time === sl.time; });
+            var cellAppts = appts.filter(function(a) {
+              return a.lane === lane && a.start_time === sl.time;
+            });
             var cCls = (lane === "PRIORITY") ? "appt-pr" : "appt-sq";
             var sqCards = cellAppts.map(function(a) {
               var rawNote = String(a.note || "");
@@ -4210,27 +4319,48 @@
               var isDrDim = rawNote.indexOf("【DR半透明】") !== -1;
               var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
               var txHtml = escapeHtml(a.treatment).replace(/\n/g, " / ");
-              return '<div class="appt-card ' + cCls + (isDrDim ? ' appt-dr-dim' : '') + (isCaution ? ' appt-caution' : '') + '"><div class="appt-head"><span class="appt-title-wrap">' + (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' + escapeHtml(a.patient_name) + '</span></span></div><div class="appt-tx">' + partSpan + txHtml + '</div></div>';
+              return '<div class="appt-card ' + cCls + (isDrDim ? ' appt-dr-dim' : '') +
+                (isCaution ? ' appt-caution' : '') + '"><div class="appt-head"><span class="appt-title-wrap">' +
+                (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' +
+                escapeHtml(a.patient_name) + '</span></span></div><div class="appt-tx">' +
+                partSpan + txHtml + '</div></div>';
             }).join("");
-            var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1) ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
+            var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1)
+              ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
             return '<td>' + innerHtml + '</td>';
           }
+
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
-                var pmVis = appts.filter(function(a){ return a.lane === "VISITOR" && (a.start_time === "14:30" || a.start_time === "14:45"); });
-                var pmVisStr = pmVis.map(function(v){ return "📦 " + escapeHtml(v.patient_name) + (v.treatment ? "（" + escapeHtml(v.treatment) + "）" : ""); }).join(" / ");
-                return '<td colspan="3" rowspan="2" style="background:#e2e8f0; color:#4a5568; font-size:9px; font-weight:bold; text-align:left; padding-left:6px; vertical-align:middle;">昼休憩（14:30〜15:00）' + (pmVisStr ? " " + pmVisStr : "") + '</td>';
+                var pmVis = appts.filter(function(a) {
+                  return a.lane === "VISITOR" && (a.start_time === "14:30" || a.start_time === "14:45");
+                });
+                var pmVisStr = pmVis.map(function(v) {
+                  return "📦 " + escapeHtml(v.patient_name) +
+                    (v.treatment ? "（" + escapeHtml(v.treatment) + "）" : "");
+                }).join(" / ");
+                return '<td colspan="3" rowspan="2" style="background:#e2e8f0; color:#4a5568; ' +
+                  'font-size:9px; font-weight:bold; text-align:left; padding-left:6px; vertical-align:middle;">' +
+                  '昼休憩（14:30〜15:00）' + (pmVisStr ? " " + pmVisStr : "") + '</td>';
               }
               return "";
             }
             if (!isSat && sl.time === "14:45" && isDr) return "";
             if (sl.zone === "lunch" && lane === "DR1") {
-              var lunchVis = appts.filter(function(a){ return a.lane === "VISITOR" && a.start_time === sl.time; });
-              if (lunchVis.length > 0) return '<td class="slot-off" style="padding:1px;">' + lunchVis.map(function(v){ return '<div class="appt-card appt-vis"><div class="appt-head"><span>📦 ' + escapeHtml(v.patient_name) + '</span></div></div>'; }).join("") + '</td>';
+              var lunchVis = appts.filter(function(a) {
+                return a.lane === "VISITOR" && a.start_time === sl.time;
+              });
+              if (lunchVis.length > 0) {
+                return '<td class="slot-off" style="padding:1px;">' + lunchVis.map(function(v) {
+                  return '<div class="appt-card appt-vis"><div class="appt-head"><span>📦 ' +
+                    escapeHtml(v.patient_name) + '</span></div></div>';
+                }).join("") + '</td>';
+              }
               return '<td class="slot-off">昼パート帯</td>';
             }
-            return '<td class="slot-off">' + ((sl.zone === "early") ? "診療前" : ((sl.zone === "lunch" && isDr) ? "昼パート帯" : "休止枠")) + '</td>';
+            var offTxt = (sl.zone === "early") ? "診療前" : ((sl.zone === "lunch" && isDr) ? "昼パート帯" : "休止枠");
+            return '<td class="slot-off">' + offTxt + '</td>';
           }
           return '<td></td>';
         }).join("");
@@ -4238,14 +4368,19 @@
         var lineCls = (sl.time === "12:30" || sl.time === "15:00") ? "line-zone-sep" : ((mmStr === "00") ? "line-00" : "");
         var timeCls = (mmStr === "00") ? "time-00" : (mmStr === "30" ? "time-30" : "time-15");
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
-        return '<tr class="' + [trCls, lineCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
+        return '<tr class="' + new Array(trCls, lineCls).join(" ").trim() + '">' +
+          '<td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
       }).join("");
-      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' + escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) + '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' + (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') + '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div class="ps-footer">Ver.4.13.13　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+      sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' +
+        escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) +
+        '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
+        (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
+        '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
+        '<div class="ps-footer">Ver.4.14.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
 
-      
 
       
       
