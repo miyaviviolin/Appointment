@@ -4071,10 +4071,29 @@
 
 
             // ここから a-34
-             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var isLoadingAll = false;
     var masterLoaded = false;
+    var lastPollSnapshot = "";
+
+    function isAnyModalOpenForPoll() {
+      var ids = new Array(
+        "appt-modal", "search-modal", "reschedule-density-modal",
+        "free-modal", "four-week-modal", "role-modal",
+        "tx-flow-modal", "visitor-modal", "import-modal"
+      );
+      return ids.some(function(id) {
+        var el = document.getElementById(id);
+        return el && el.style.display === "flex";
+      });
+    }
+
+    function isClinicActiveHours() {
+      var now = new Date();
+      var mins = now.getHours() * 60 + now.getMinutes();
+      return mins >= (7 * 60 + 30) && mins <= (20 * 60);
+    }
 
     async function loadAll(forceMaster) {
       if (isLoadingAll) return;
@@ -4107,31 +4126,50 @@
           "&date=eq." + curDate + "&order=start_time.asc,id.asc";
         var r1 = await api(qAppt);
         if (!r1.ok) throw new Error(await r1.text());
-        appts = await r1.json();
-
+        var nextAppts = await r1.json();
         var rL = await api("/leaves?select=id,date,name,type&date=eq." + curDate);
-        if (rL.ok) dayLeaves = await rL.json();
-        var halfClosed = getHalfClosedForDate(curDate, dayLeaves);
+        var nextLeaves = rL.ok ? await rL.json() : dayLeaves;
 
         var cfgCols = "date,day_memo,dr_slots,dr_slots_pm," +
           "dh_slots,dh_slots_lunch,dh_slots_pm";
-        var r2 = await api("/appointment_configs?select=" + cfgCols + "&date=eq." + curDate);
+        var r2 = await api(
+          "/appointment_configs?select=" + cfgCols + "&date=eq." + curDate
+        );
+        var cfgs = r2.ok ? await r2.json() : new Array();
+
+        var snap = JSON.stringify({
+          d: curDate, a: nextAppts, l: nextLeaves, c: cfgs
+        });
+        if (!forceMaster && snap === lastPollSnapshot) {
+          document.getElementById("status").innerText = "";
+          return;
+        }
+        lastPollSnapshot = snap;
+        appts = nextAppts;
+        dayLeaves = nextLeaves;
+        var halfClosed = getHalfClosedForDate(curDate, dayLeaves);
+
         if (r2.ok) {
-          var cfgs = await r2.json();
           var firstCfg = cfgs.at(0);
           var memoEl = document.getElementById("day-memo-input");
           if (memoEl && document.activeElement !== memoEl) {
-            memoEl.value = (firstCfg && firstCfg.day_memo) ? firstCfg.day_memo : "";
+            memoEl.value = (firstCfg && firstCfg.day_memo)
+              ? firstCfg.day_memo : "";
           }
           if (firstCfg && (firstCfg.dr_slots || firstCfg.dh_slots)) {
             manualOverride = true;
             drSlotsAm = Number(firstCfg.dr_slots || 3);
-            drSlotsPm = Number(firstCfg.dr_slots_pm != null ? firstCfg.dr_slots_pm : drSlotsAm);
+            drSlotsPm = Number(
+              firstCfg.dr_slots_pm != null ? firstCfg.dr_slots_pm : drSlotsAm
+            );
             dhSlotsAm = Number(firstCfg.dh_slots || 3);
-            dhSlotsLunch = Number(firstCfg.dh_slots_lunch != null ? firstCfg.dh_slots_lunch : 3);
-            dhSlotsPm = Number(firstCfg.dh_slots_pm != null ? firstCfg.dh_slots_pm : dhSlotsAm);
+            dhSlotsLunch = Number(
+              firstCfg.dh_slots_lunch != null ? firstCfg.dh_slots_lunch : 3
+            );
+            dhSlotsPm = Number(
+              firstCfg.dh_slots_pm != null ? firstCfg.dh_slots_pm : dhSlotsAm
+            );
           } else {
-
             manualOverride = false;
             var autoAm = calcAutoSlotsForZone("am", curDate, dayLeaves);
             var autoLunch = calcAutoSlotsForZone("lunch", curDate, dayLeaves);
@@ -4152,7 +4190,6 @@
           }
         }
         renderBoard();
-        renderWeekHeatmap();
         document.getElementById("status").innerText = "";
       } catch (e) {
         document.getElementById("status").innerText = "通信エラー: " + e.message;
@@ -4164,11 +4201,16 @@
     loadAll(true);
     setInterval(function() {
       if (document.hidden) return;
+      if (isAnyModalOpenForPoll()) return;
+      if (!isClinicActiveHours()) return;
+      if (isClosed(getTodayStr()) && curDate === getTodayStr()) return;
       loadAll(false);
-    }, 20000);
+    }, 45000);
     document.addEventListener("visibilitychange", function() {
-      if (!document.hidden) loadAll(true);
+      if (!document.hidden && !isAnyModalOpenForPoll()) loadAll(true);
     });
+
+
 
 
 
