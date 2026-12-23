@@ -1088,7 +1088,7 @@
       surg: new Array(
         { name: "Ext", min: 30, isExt: true },
         { name: "インプラント1次", min: 30 },
-        { name: "インプー2次", min: 30 },
+        { name: "インプラント2次", min: 30 },
         { name: "トレー用imp", min: 30 },
         { name: "上部構造imp", min: 30 },
         { name: "上部構造set", min: 30 },
@@ -1097,20 +1097,26 @@
         { name: "X-p", min: 30 },
         { name: "sp", min: 10 }
       ),
-
             de: new Array(
-        { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30, needTaigo: true }, { name: "FD-Cimp", min: 30, needTaigo: true },
+        { name: "FD-Cimp", min: 30, needTaigo: true },
+        { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30, needTaigo: true },
         { name: "BT", min: 30, needTaigo: true }, { name: "TF", min: 30 }, { name: "TF（TOP）", min: 30 },
         { name: "完成", min: 30 }, { name: "Adj", min: 30 }, { name: "De新製したい", min: 30 }, { name: "Deハセツ", min: 30 },
         { name: "pick up", min: 10 }, { name: "De返却", min: 10 }
       ),
       tmj: new Array(
-        { name: "顎いたい", min: 30 }, { name: "副子トラブル", min: 15 }, { name: "顎ようす", min: 15 },
-        { name: "副子印象", min: 30 }, { name: "副子set", min: 15 }, { name: "マニピュレーション", min: 30 }
+        { name: "顎いたい", min: 30 },
+        { name: "顎ようす", min: 15 },
+        { name: "副子imp", min: 30 },
+        { name: "副子set", min: 15 },
+        { name: "副子トラブル", min: 15 },
+        { name: "マニピュレーション", min: 30 }
       ),
       wh: new Array(
-        { name: "ホワイトニング内容聞きたい", min: 30 }, { name: "Wトレー用印象", min: 30 },
-        { name: "W開始", min: 30 }, { name: "W確認", min: 30 }
+        { name: "ホワイトニング内容聞きたい", min: 30 },
+        { name: "Wトレー用印象", min: 30 },
+        { name: "W開始", min: 30 },
+        { name: "W確認", min: 30 }
       ),
       short: new Array(
         { name: "Hys処", min: 10 }, { name: "Sp", min: 10 }, { name: "抜糸", min: 10 },
@@ -1146,8 +1152,6 @@
       }
     };
 
-
-      
 
             // ここから a-16
         //●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
@@ -1951,7 +1955,7 @@
       document.getElementById("preset-area").innerHTML =
         '<div class="rct-top-grid">' +
           ib("抜髄", 30, "抜髄", "") +
-          ib("RCT②", 10, "RCT(10)", "") +
+          ib("RCT②", 10, "RCT②(10)", "") +
           ib("できればRCF", 30, "できれば<br>RCF", "rct-rcf-tall") +
           ib("感根処", 30, "感根処", "") +
           ib("RCT", 30, "RCT", "") +
@@ -2036,7 +2040,7 @@
       if (cat === "surg") {
         var leftItems = new Array(
           { idx: 1, lbl: "インプラント1次" },
-          { idx: 2, lbl: "インプー2次" },
+          { idx: 2, lbl: "インプラント2次" },
           { idx: 3, lbl: "トレー用imp" }
         );
         var botItems = new Array(
@@ -2063,13 +2067,42 @@
         return;
       }
 
+      if (cat === "wh") {
+        document.getElementById("preset-area").innerHTML =
+          '<div style="margin-bottom:5px;">' +
+            '<button type="button" class="p-chip" style="width:100%; text-align:center;" onclick="applyPresetObj(\'wh\',0)">ホワイトニング内容聞きたい</button>' +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px;">' +
+            '<button type="button" class="p-chip" style="text-align:center; padding:6px 4px;" onclick="applyPresetObj(\'wh\',1)">Wトレー用印象</button>' +
+            '<button type="button" class="p-chip" style="text-align:center; padding:6px 4px;" onclick="applyPresetObj(\'wh\',2)">W開始</button>' +
+            '<button type="button" class="p-chip" style="text-align:center; padding:6px 4px;" onclick="applyPresetObj(\'wh\',3)">W確認</button>' +
+          '</div>';
+        return;
+      }
+      if (cat === "tmj") {
+        document.getElementById("preset-area").innerHTML =
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">' +
+            '<button type="button" class="p-chip" style="text-align:center;" onclick="applyPresetObj(\'tmj\',0)">顎いたい</button>' +
+            '<button type="button" class="p-chip" style="text-align:center;" onclick="applyPresetObj(\'tmj\',1)">顎ようす(15)</button>' +
+          '</div>' +
+          '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; margin-bottom:5px;">' +
+            '<button type="button" class="p-chip" style="text-align:center; padding:6px 3px;" onclick="applyPresetObj(\'tmj\',2)">副子imp</button>' +
+            '<button type="button" class="p-chip" style="text-align:center; padding:6px 3px;" onclick="applyPresetObj(\'tmj\',3)">副子set(15)</button>' +
+            '<button type="button" class="p-chip" style="text-align:center; padding:6px 3px;" onclick="applyPresetObj(\'tmj\',4)">副子トラブル(15)</button>' +
+          '</div>' +
+          '<div>' +
+            '<button type="button" class="p-chip" style="width:100%; text-align:center;" onclick="applyPresetObj(\'tmj\',5)">マニピュレーション</button>' +
+          '</div>';
+        return;
+      }
+
       if (cat === "dec") {
         var row1 = list.filter(function(p){ return p.row === 1; });
         var row2 = list.filter(function(p){ return p.row === 2; });
         function makeDecBtns(arr) {
           return arr.map(function(p) {
             var realIdx = list.indexOf(p);
-            var lbl = p.name + (p.min ? " (" + p.min + ")" : "");
+            var lbl = p.name + (p.min && p.min !== 30 ? " (" + p.min + ")" : "");
             return '<button type="button" class="p-chip" style="background:#fed7e2; border-color:#fbb6ce; color:#702459;" onclick="applyPresetObj(\'dec\',' + realIdx + ')">' + lbl + '</button>';
           }).join("");
         }
@@ -2092,7 +2125,8 @@
         var st = isGrayOut
           ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;' + extraSt + '" disabled'
           : (extraSt ? ' style="' + extraSt + '"' : '');
-        var lbl = (cat === "de" && dePdCimpMode && p.name === "BT") ? "+BT" : (p.sub ? p.name : (p.name + (p.min ? " (" + p.min + ")" : "")));
+        var showMin = (p.min && (cat === "dh" || p.min !== 30)) ? (" (" + p.min + ")") : "";
+        var lbl = (cat === "de" && dePdCimpMode && p.name === "BT") ? "+BT" : (p.sub ? p.name : (p.name + showMin));
         return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
       }
       var mainBtns = new Array(), subBtns = new Array();
