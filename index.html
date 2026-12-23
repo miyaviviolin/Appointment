@@ -272,6 +272,7 @@
     .dur-row { display: flex; gap: 6px; margin-top: 4px; }
     .dur-btn { flex: 1; padding: 6px; font-size: 12px; font-weight: bold; border-radius: 8px; border: 1px solid #cbd5e0; background: #fff; cursor: pointer; }
     .dur-btn.active { background: #319795; color: #fff; border-color: #285e61; }
+
     .opt-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; font-weight: bold; }
     .opt-chip { display: inline-flex; align-items: center; gap: 5px; background: #fff; padding: 5px 10px; border-radius: 8px; border: 1px solid #cbd5e0; cursor: pointer; }
     .res-item { background: #fff; border: 1px solid #cbd5e0; border-radius: 10px; padding: 8px 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; font-size: 12px; font-weight: bold; }
@@ -326,6 +327,7 @@
     }
   </style>
 </head>
+
 
 
 
@@ -884,6 +886,91 @@
     </div>
   </div>
 
+         <!-- ここから a-14 -->
+   <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+   <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+  <div class="modal" id="role-modal">
+    <div class="modal-body" style="max-width:460px;">
+      <h3 style="margin:0 0 8px; text-align:center; color:#285e61;">⚙️ 医院設定・データ管理</h3>
+      <p style="font-size:11px; color:#4a5568; margin:0 0 10px; text-align:center;">
+        ※「社員DH」「社員DA」「パDH昼」「パ受付」を設定すると、年休カレンダーの予定と連動してDr・DH枠数が自動調整されます
+      </p>
+      <div class="modal-scroll" id="role-list" style="max-height:220px;"></div>
+      <div style="margin-top:10px; padding:9px; background:#fffaf0; border:1.5px solid #fbd38d; border-radius:11px; text-align:center; display:flex; flex-direction:column; gap:7px;">
+        <div style="font-size:11px; font-weight:bold; color:#9c4221;">▼ 分析・データメンテナンス</div>
+        <button type="button" class="btn btn-primary btn-sm" style="width:100%; padding:8px; font-size:12.5px;" onclick="openTxFlowModal()">📊 治療遷移（前回→次回）集計一覧を表示</button>
+        <button type="button" class="btn btn-blue btn-sm" id="move-dr3-btn" style="width:100%; padding:7px; font-size:12px;" onclick="moveTargetDr3ToSqueeze()">🔄 本日以降の平日午後・土曜のDr3予約をねじ込み枠へ一括移動</button>
+        <button type="button" class="btn btn-orange btn-sm" id="clean-space-btn" style="width:100%; padding:7px; font-size:12px;" onclick="cleanupAllPatientNameSpaces()">🧹 登録済み患者氏名のスペースを一括除去する</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('role-modal').style.display='none'; loadAll();">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="tx-flow-modal">
+    <div class="modal-body" style="max-width:680px;">
+      <h3 style="margin:0 0 6px; text-align:center; color:#285e61;">📊 治療遷移（前回 → 次回予約）集計一覧</h3>
+      <div style="font-size:11px; color:#4a5568; text-align:center; margin-bottom:8px;">
+        ※同じカルテ番号で2回以上予約履歴がある患者データを抽出（単発予約・仮IDは除外）
+      </div>
+      <div style="display:flex; gap:6px; margin-bottom:8px;">
+        <input type="text" id="tx-flow-search" placeholder="🔍 前回または次回の処置名で絞り込み..." oninput="renderTxFlowList()" style="padding:7px 10px; font-size:13px;">
+      </div>
+      <div class="modal-scroll" id="tx-flow-list" style="max-height:58vh;"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="width:100%;" onclick="document.getElementById('tx-flow-modal').style.display='none'">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="visitor-modal">
+    <div class="modal-body" style="max-width:440px;">
+      <h3 id="vis-modal-title" style="margin:0 0 10px; text-align:center; color:#553c9a;">📦 訪問客・業者予定の登録</h3>
+      <div class="sec-box">
+        <label class="sec-lbl">① 訪問時間</label>
+        <select id="v-time" style="margin-bottom:10px;"></select>
+        <label class="sec-lbl">② 訪問先・業者名（必須）</label>
+        <div id="vis-frequent-area" class="preset-grid" style="margin-bottom:8px; display:none;"></div>
+        <input type="text" id="v-name" lang="ja" class="ime-ja" placeholder="業者名・来客名を入力（3回以上の登録で自動ボタン化）" oninput="document.getElementById('save-vis-btn').disabled=!this.value.trim()">
+        <label class="sec-lbl" style="margin-top:8px;">③ 用件・メモ（任意）</label>
+        <input type="text" id="v-note" lang="ja" class="ime-ja" placeholder="例：13:00頃、裏口対応など">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="del-vis-btn" style="display:none;">削除</button>
+        <button type="button" class="btn" style="flex:1;" onclick="document.getElementById('visitor-modal').style.display='none'">閉じる</button>
+        <button type="button" class="btn btn-primary" id="save-vis-btn" style="flex:1.5; background:#6b46c1 !important;" disabled>保存する</button>
+      </div>
+    </div>
+  </div>
+
+        <div class="modal" id="import-modal">
+    <div class="modal-body" style="max-width:940px;">
+      <h3 style="margin:0 0 8px; text-align:center; color:#44337a; font-size:18px;">📥 アナログ予約表 一括取り込み</h3>
+      <div class="modal-scroll">
+        <div class="sec-box">
+          <div style="font-size:13px; color:#4a5568; font-weight:bold; margin-bottom:6px;">
+            ① チャットで出力された予約データ（JSON）を下に貼り付けて「解析プレビュー」を押してください（登録先：<span id="imp-target-date" style="color:#2b6cb0; font-size:15px;"></span>）
+          </div>
+          <textarea id="import-json-input" rows="3" style="font-size:13px;" placeholder='ここにデータを貼り付け（例：[{"time":"09:00","lane":"DR1","chart":"4069","name":"竹林奏真","part":"","tx":"CR","min":30}, ...]）'></textarea>
+          <div style="display:flex; gap:8px; margin-top:8px;">
+            <button type="button" class="btn btn-blue" onclick="previewImportData()" style="flex:1; padding:8px 12px; font-size:14px;">🔍 解析プレビュー（IDから氏名自動照合）</button>
+            <button type="button" class="btn btn-sm" style="padding:8px 12px; font-size:13px;" onclick="document.getElementById('import-json-input').value=''; document.getElementById('import-preview-area').innerHTML=''; document.getElementById('exec-import-btn').disabled=true;">クリア</button>
+          </div>
+        </div>
+        <div id="import-preview-area"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn" style="flex:1; padding:10px; font-size:14px;" onclick="document.getElementById('import-modal').style.display='none'">閉じる</button>
+        <button type="button" class="btn btn-primary" id="exec-import-btn" disabled style="flex:1.5; padding:10px; font-size:15px;" onclick="executeBatchImport()">この内容で一括登録する</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-overlay" id="clinic-auth-modal"></div>
+  <div id="print-sheet"></div>
+
+    <script>
 
 
 
