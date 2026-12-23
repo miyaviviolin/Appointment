@@ -2829,60 +2829,6 @@
 
 
 
-          // ここから a-26
-                    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-                    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-          if (laneDisabled) {
-            if (!isSat && sl.time === "14:30" && isDr) {
-              if (lane === "DR1") {
-                var pmBreakVis = appts.filter(function(a){ return a.lane === "VISITOR" && (a.start_time === "14:30" || a.start_time === "14:45"); });
-                var pmVisChips = pmBreakVis.map(function(v) {
-                  return '<span class="break-vis-chip" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' + escapeHtml(v.patient_name) + (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') + '</span>';
-                }).join("");
-                return '<td colspan="3" rowspan="2" style="background:#e2e8f0; color:#4a5568; font-size:11px; font-weight:bold; text-align:left; padding-left:10px; vertical-align:middle; cursor:pointer; border-top:2px solid #94a3b8;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'14:30\')">昼休憩（14:30〜15:00）' + pmVisChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td>';
-              }
-              return "";
-            }
-            if (!isSat && sl.time === "14:45" && isDr) {
-              return "";
-            }
-            if (sl.zone === "lunch" && lane === "DR1") {
-              var lunchVis = appts.filter(function(a){ return a.lane === "VISITOR" && a.start_time === sl.time; });
-              if (lunchVis.length > 0) {
-                var vHtml = lunchVis.map(function(v) {
-                  return '<div class="appt-card appt-vis" style="height:auto; margin-bottom:2px;" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">' +
-                    '<div class="appt-head"><span>📦 ' + escapeHtml(v.patient_name) + '</span></div>' +
-                    (v.treatment ? '<div class="appt-tx" style="font-size:10px;">' + escapeHtml(v.treatment) + '</div>' : '') + '</div>';
-                }).join("");
-                return '<td class="slot-off" style="padding:2px; cursor:pointer;" onclick="openVisitorModal(null,\'' + sl.time + '\')">' + vHtml + '</td>';
-              }
-              return '<td class="slot-off" style="cursor:pointer;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')">昼パート帯（＋訪問客）</td>';
-            }
-            var offLabel = "休止枠";
-            if (sl.zone === "early") offLabel = "診療前";
-            else if (sl.zone === "lunch" && isDr) offLabel = "昼パート帯";
-            else if (halfClosed === "AM" && sl.zone === "am") offLabel = "午前休診";
-            else if (halfClosed === "PM" && (sl.zone === "pm" || sl.zone === "lunch")) offLabel = "午後休診";
-            return '<td class="slot-off" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + '>' + offLabel + '</td>';
-          }
-          var openDhStyle = isImpDhOpen ? ' style="background:#f0fff4; text-align:center; vertical-align:middle;"' : '';
-          var openDhInner = isImpDhOpen ? '<span style="font-size:10px; font-weight:bold; color:#2c7a7b; opacity:0.85;">🦷 DH開放可</span>' : '';
-          return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + openDhStyle + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + openDhInner + '</td>';
-        }).join("");
-        var hrNum = Number(sl.time.slice(0, 2));
-        var mmStr = sl.time.slice(3, 5);
-        var lineCls = (sl.time === "12:30" || sl.time === "15:00") ? "line-zone-sep" : ((mmStr === "00") ? "line-00" : (mmStr === "30" ? "line-30" : "line-15"));
-        var timeCls = (mmStr === "00") ? "time-00" : (mmStr === "30" ? "time-30" : "time-15");
-        var altCls = (hrNum % 2 === 0 && sl.zone !== "early" && sl.zone !== "lunch") ? "hour-alt" : "";
-        var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
-        var rowStyle = (!isSat && sl.time === "14:30") ? ' style="border-top:2px solid #94a3b8;"' : '';
-        return '<tr data-row-time="' + sl.time + '"' + rowStyle + ' class="' + [trCls, lineCls, altCls].join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
-      }).join("");
-      wrap.innerHTML = '<table class="board" id="board-table">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div id="board-overlay"></div>';
-      renderBoardOverlay();
-      scrollToHighlightedAppt();
-    }
-
     function scrollToHighlightedAppt() {
       if (!highlightApptId) return;
       var el = document.querySelector('[data-appt-id="' + highlightApptId + '"]');
@@ -2902,6 +2848,7 @@
       var scrLeft = wrap.scrollLeft;
       ov.style.width = tbl.offsetWidth + "px";
       ov.style.height = tbl.offsetHeight + "px";
+
 
           
 
