@@ -2380,9 +2380,9 @@
 
 
 
-        // ここから a-24
-              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ここから a-24
+              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var draggingApptId = null;
 
     function isDhTreatmentCard(a) {
@@ -2425,13 +2425,16 @@
         body: JSON.stringify({ start_time: newTime, lane: newLane })
       });
       if (!res.ok) return alert("移動エラー: " + await res.text());
-      await loadAll(false);
+      clearDayCache(curDate);
+      await loadAll(false, true);
     }
     async function onDropSlot(ev, baseTime, newLane, rowSpanCount) {
       ev.preventDefault();
       document.body.classList.remove("is-dragging");
       if (ev.currentTarget) ev.currentTarget.classList.remove("drag-over");
-      var id = draggingApptId || Number(ev.dataTransfer ? ev.dataTransfer.getData("text/plain") : 0);
+      var id = draggingApptId || Number(
+        ev.dataTransfer ? ev.dataTransfer.getData("text/plain") : 0
+      );
       draggingApptId = null;
       if (id) await moveApptToSlot(id, baseTime, newLane);
     }
@@ -2444,7 +2447,9 @@
       var rawNote = String(a.note || "");
       var hasRed = rawNote.indexOf("【DH赤帯】") !== -1;
       var hasBlue = rawNote.indexOf("【DH青帯】") !== -1;
-      var cleaned = rawNote.replace(/【DH赤帯】\n?/g, "").replace(/【DH青帯】\n?/g, "").trim();
+      var cleaned = rawNote
+        .replace(/【DH赤帯】\n?/g, "")
+        .replace(/【DH青帯】\n?/g, "").trim();
       var nextTag = "";
       if (!hasRed && !hasBlue) {
         nextTag = "【DH赤帯】";
@@ -2453,8 +2458,11 @@
       } else {
         nextTag = "";
       }
-      var nextNote = nextTag ? (cleaned ? (nextTag + "\n" + cleaned) : nextTag) : cleaned;
+      var nextNote = nextTag
+        ? (cleaned ? (nextTag + "\n" + cleaned) : nextTag)
+        : cleaned;
       a.note = nextNote;
+      clearDayCache(curDate);
       renderBoardOverlay();
       var res = await api("/appointments?id=eq." + id, {
         method: "PATCH",
@@ -2462,20 +2470,24 @@
       });
       if (!res.ok) {
         alert("帯状態保存エラー: " + await res.text());
-        await loadAll(false);
+        await loadAll(false, true);
       }
     }
-
     async function toggleDrDimState(id) {
       var a = appts.find(function(x) { return x.id === id; });
       if (!a) return;
       var ln = String(a.lane || "");
-      if (ln.indexOf("DR") !== 0 && ln !== "SQUEEZE" && ln !== "PRIORITY") return;
+      if (ln.indexOf("DR") !== 0 && ln !== "SQUEEZE" && ln !== "PRIORITY") {
+        return;
+      }
       var rawNote = String(a.note || "");
       var isDim = rawNote.indexOf("【DR半透明】") !== -1;
       var cleaned = rawNote.replace(/【DR半透明】\n?/g, "").trim();
-      var nextNote = isDim ? cleaned : (cleaned ? ("【DR半透明】\n" + cleaned) : "【DR半透明】");
+      var nextNote = isDim
+        ? cleaned
+        : (cleaned ? ("【DR半透明】\n" + cleaned) : "【DR半透明】");
       a.note = nextNote;
+      clearDayCache(curDate);
       if (ln === "SQUEEZE" || ln === "PRIORITY") renderBoard();
       else renderBoardOverlay();
       var res = await api("/appointments?id=eq." + id, {
@@ -2484,7 +2496,7 @@
       });
       if (!res.ok) {
         alert("表示状態保存エラー: " + await res.text());
-        await loadAll(false);
+        await loadAll(false, true);
       }
     }
     function startCardPress(ev, id) {}
@@ -2501,7 +2513,11 @@
       var target = appts.find(function(x) { return x.id === id; });
       var laneStr = target ? String(target.lane || "") : "";
       var isDhCard = isDhTreatmentCard(target);
-      var isDimTarget = (laneStr.indexOf("DR") === 0 || laneStr === "SQUEEZE" || laneStr === "PRIORITY");
+      var isDimTarget = (
+        laneStr.indexOf("DR") === 0 ||
+        laneStr === "SQUEEZE" ||
+        laneStr === "PRIORITY"
+      );
       if (!isDhCard && !isDimTarget) {
         openEditModal(id);
         return;
@@ -2536,130 +2552,12 @@
     function getHalfClosedForDate(ds, leavesArr) {
       var lvs = leavesArr || dayLeaves;
       var hit = lvs.find(function(l) {
-        return l.date === ds && (l.name === "__CLOSED_AM__" || l.name === "__CLOSED_PM__");
+        return l.date === ds &&
+          (l.name === "__CLOSED_AM__" || l.name === "__CLOSED_PM__");
       });
       if (!hit) return "";
       return hit.name === "__CLOSED_AM__" ? "AM" : "PM";
     }
-
-    function isStaffOnLeaveInZone(st, zone, leavesArr) {
-      var lv = (leavesArr || []).find(function(l) { return l.name === st.name; });
-      if (!lv) return false;
-      if (lv.type === "全休") return true;
-      if (zone === "am") return lv.type === "午前休";
-      if (zone === "pm") return lv.type === "午後休";
-      if (zone === "lunch") {
-        var ws = st.work_start ? timeToMin(st.work_start) : (12 * 60 + 30);
-        var we = st.work_end ? timeToMin(st.work_end) : (15 * 60);
-        if (lv.type === "午前休") return we <= 13 * 60 + 30;
-        if (lv.type === "午後休") return ws >= 12 * 60 + 30;
-      }
-      return false;
-    }
-
-    function calcAutoSlotsForZone(zone, targetDs, targetLeaves) {
-      var ds = targetDs || curDate;
-      var lvs = targetLeaves || dayLeaves;
-      var halfClosed = getHalfClosedForDate(ds, lvs);
-      if (halfClosed === "AM" && zone === "am") return { dr: 0, dh: 0 };
-      if (halfClosed === "PM" && (zone === "pm" || zone === "lunch")) return { dr: 0, dh: 0 };
-
-      var isSat = (getDow(ds) === 6);
-
-      if (zone === "lunch") {
-        if (isSat) return { dr: 0, dh: 0 };
-        var lunchDhStaffs = staffs.filter(function(s) { return s.role === "PART_DH_LUNCH"; });
-        var lunchRecStaffs = staffs.filter(function(s) { return s.role === "PART_RECEPT"; });
-        var dhOff = 0, dhPresent = 0;
-        lunchDhStaffs.forEach(function(s) {
-          if (isStaffOnLeaveInZone(s, "lunch", lvs)) dhOff++;
-          else dhPresent++;
-        });
-        if (dhOff >= 2) return { dr: 0, dh: 0 };
-        var recPresent = 0;
-        lunchRecStaffs.forEach(function(s) {
-          if (!isStaffOnLeaveInZone(s, "lunch", lvs)) recPresent++;
-        });
-        var totalPresent = dhPresent + recPresent;
-        return { dr: 0, dh: Math.max(0, totalPresent - 1) };
-      }
-
-      if (!isSat && zone === "am") {
-        return { dr: 3, dh: 3 };
-      }
-      var offCount = 0;
-      lvs.forEach(function(lv) {
-        if (lv.name === "__CLOSED_AM__" || lv.name === "__CLOSED_PM__") return;
-        var st = staffs.find(function(s) { return s.name === lv.name; });
-        if (!st) return;
-        if (st.role !== "DH" && st.role !== "DA_ASSIST") return;
-        var hit = (lv.type === "全休") || (lv.type === "午前休" && zone === "am") || (lv.type === "午後休" && zone === "pm");
-        if (hit) offCount++;
-      });
-      if (offCount === 0) return { dr: 2, dh: 2 };
-      if (offCount === 1) return { dr: 1, dh: 2 };
-      return { dr: 1, dh: 1 };
-    }
-
-    function getZoneSlots(zone) {
-      var halfClosed = getHalfClosedForDate(curDate, dayLeaves);
-      if (halfClosed === "AM" && zone === "am") return { dr: 0, dh: 0 };
-      if (halfClosed === "PM" && (zone === "pm" || zone === "lunch")) return { dr: 0, dh: 0 };
-      if (manualOverride) {
-        if (zone === "pm") return { dr: drSlotsPm, dh: dhSlotsPm };
-        if (zone === "lunch") return { dr: 0, dh: dhSlotsLunch };
-        return { dr: drSlotsAm, dh: dhSlotsAm };
-      }
-      return calcAutoSlotsForZone(zone, curDate, dayLeaves);
-    }
-    function renderBoard() {
-      var dowNames = new Array("日","月","火","水","木","金","土");
-      var dow = getDow(curDate), isSat = (dow === 6), closed = isClosed(curDate);
-      var halfClosed = closed ? "" : getHalfClosedForDate(curDate, dayLeaves);
-      var dowEl = document.getElementById("cur-dow-badge");
-      if (dowEl) {
-        dowEl.innerText = "(" + dowNames.at(dow) + ")";
-        dowEl.className = "date-dow-pill";
-      }
-      var badge = document.getElementById("day-badge");
-      if (closed) {
-        badge.style.display = "inline-block";
-        badge.innerText = "休診日";
-      } else if (halfClosed === "AM") {
-        badge.style.display = "inline-block";
-        badge.innerText = "午前休診";
-      } else if (halfClosed === "PM") {
-        badge.style.display = "inline-block";
-        badge.innerText = "午後休診";
-      } else {
-        badge.style.display = "none";
-      }
-
-      var totalPts = appts.reduce(function(sum, a) {
-        if (a.lane === "VISITOR") return sum;
-        return sum + (a.is_brothers ? 3 : 1);
-      }, 0);
-      document.getElementById("total-pt-badge").innerText = "計" + totalPts + "名";
-
-      var tag = manualOverride ? "(手動)" : "(自動)";
-      document.getElementById("dr-am-btn").innerText = "午前" + drSlotsAm + "枠" + tag;
-      document.getElementById("dr-pm-btn").innerText = "午後" + drSlotsPm + "枠" + tag;
-      document.getElementById("dh-am-btn").innerText = "午前" + dhSlotsAm + "枠" + tag;
-      document.getElementById("dh-lunch-btn").innerText = "昼DH" + dhSlotsLunch + "枠" + tag;
-      document.getElementById("dh-pm-btn").innerText = "午後" + dhSlotsPm + "枠" + tag;
-      document.getElementById("reset-auto-btn").style.display = manualOverride ? "inline-block" : "none";
-
-      var realLeaves = dayLeaves.filter(function(l) { return l.name !== "__CLOSED_AM__" && l.name !== "__CLOSED_PM__"; });
-      var lvBadge = document.getElementById("leave-info-badge");
-      lvBadge.innerHTML = realLeaves.length
-        ? '<span class="leave-badge">年休: ' + realLeaves.map(function(l) { return l.name + "(" + l.type + ")"; }).join(" / ") + '</span>'
-        : '';
-
-      var wrap = document.getElementById("board-wrap");
-      if (closed) {
-        wrap.innerHTML = '<div class="closed-banner">本日は休診日です（' + formatDateWithDow(curDate) + '）</div>';
-        return;
-      }
 
 
 
@@ -4338,6 +4236,14 @@
     var isLoadingAll = false;
     var masterLoaded = false;
     var lastPollSnapshot = "";
+    var dayCacheMap = new Map();
+    var DAY_CACHE_TTL_MS = 180000;
+
+    function clearDayCache(ds) {
+      if (ds) dayCacheMap.delete(ds);
+      else dayCacheMap.clear();
+      lastPollSnapshot = "";
+    }
 
     function isAnyModalOpenForPoll() {
       var ids = new Array(
@@ -4356,8 +4262,52 @@
       var mins = now.getHours() * 60 + now.getMinutes();
       return mins >= (7 * 60 + 30) && mins <= (20 * 60);
     }
-
-    async function loadAll(forceMaster) {
+    function applyDayStateToBoard(ds, nextAppts, nextLeaves, cfgs) {
+      appts = nextAppts;
+      dayLeaves = nextLeaves;
+      var halfClosed = getHalfClosedForDate(ds, dayLeaves);
+      var firstCfg = cfgs.at(0);
+      var memoEl = document.getElementById("day-memo-input");
+      if (memoEl && document.activeElement !== memoEl) {
+        memoEl.value = (firstCfg && firstCfg.day_memo)
+          ? firstCfg.day_memo : "";
+      }
+      if (firstCfg && (firstCfg.dr_slots || firstCfg.dh_slots)) {
+        manualOverride = true;
+        drSlotsAm = Number(firstCfg.dr_slots || 3);
+        drSlotsPm = Number(
+          firstCfg.dr_slots_pm != null ? firstCfg.dr_slots_pm : drSlotsAm
+        );
+        dhSlotsAm = Number(firstCfg.dh_slots || 3);
+        dhSlotsLunch = Number(
+          firstCfg.dh_slots_lunch != null ? firstCfg.dh_slots_lunch : 3
+        );
+        dhSlotsPm = Number(
+          firstCfg.dh_slots_pm != null ? firstCfg.dh_slots_pm : dhSlotsAm
+        );
+      } else {
+        manualOverride = false;
+        var autoAm = calcAutoSlotsForZone("am", ds, dayLeaves);
+        var autoLunch = calcAutoSlotsForZone("lunch", ds, dayLeaves);
+        var autoPm = calcAutoSlotsForZone("pm", ds, dayLeaves);
+        drSlotsAm = autoAm.dr;
+        drSlotsPm = autoPm.dr;
+        dhSlotsAm = autoAm.dh;
+        dhSlotsLunch = autoLunch.dh;
+        dhSlotsPm = autoPm.dh;
+      }
+      if (halfClosed === "AM") {
+        drSlotsAm = 0;
+        dhSlotsAm = 0;
+      } else if (halfClosed === "PM") {
+        drSlotsPm = 0;
+        dhSlotsLunch = 0;
+        dhSlotsPm = 0;
+      }
+      renderBoard();
+      document.getElementById("status").innerText = "";
+    }
+    async function loadAll(forceMaster, bypassCache) {
       if (isLoadingAll) return;
       isLoadingAll = true;
       try {
@@ -4378,10 +4328,18 @@
           autoSkipClosedOnBoot = false;
           setToday();
           isLoadingAll = false;
-          return await loadAll(false);
+          return await loadAll(false, bypassCache);
         }
         autoSkipClosedOnBoot = false;
 
+        var cached = (!forceMaster && !bypassCache)
+          ? dayCacheMap.get(curDate)
+          : null;
+        if (cached && (Date.now() - cached.ts) < DAY_CACHE_TTL_MS) {
+          lastPollSnapshot = cached.snap;
+          applyDayStateToBoard(curDate, cached.appts, cached.leaves, cached.cfgs);
+          return;
+        }
         var apptCols = "id,date,start_time,duration,lane,chart_no," +
           "patient_name,part,treatment,is_brothers,note";
         var qAppt = "/appointments?select=" + apptCols +
@@ -4402,74 +4360,35 @@
         var snap = JSON.stringify({
           d: curDate, a: nextAppts, l: nextLeaves, c: cfgs
         });
+        dayCacheMap.set(curDate, {
+          ts: Date.now(),
+          appts: nextAppts,
+          leaves: nextLeaves,
+          cfgs: cfgs,
+          snap: snap
+        });
         if (!forceMaster && snap === lastPollSnapshot) {
           document.getElementById("status").innerText = "";
           return;
         }
         lastPollSnapshot = snap;
-        appts = nextAppts;
-        dayLeaves = nextLeaves;
-        var halfClosed = getHalfClosedForDate(curDate, dayLeaves);
-
-        if (r2.ok) {
-          var firstCfg = cfgs.at(0);
-          var memoEl = document.getElementById("day-memo-input");
-          if (memoEl && document.activeElement !== memoEl) {
-            memoEl.value = (firstCfg && firstCfg.day_memo)
-              ? firstCfg.day_memo : "";
-          }
-          if (firstCfg && (firstCfg.dr_slots || firstCfg.dh_slots)) {
-            manualOverride = true;
-            drSlotsAm = Number(firstCfg.dr_slots || 3);
-            drSlotsPm = Number(
-              firstCfg.dr_slots_pm != null ? firstCfg.dr_slots_pm : drSlotsAm
-            );
-            dhSlotsAm = Number(firstCfg.dh_slots || 3);
-            dhSlotsLunch = Number(
-              firstCfg.dh_slots_lunch != null ? firstCfg.dh_slots_lunch : 3
-            );
-            dhSlotsPm = Number(
-              firstCfg.dh_slots_pm != null ? firstCfg.dh_slots_pm : dhSlotsAm
-            );
-          } else {
-            manualOverride = false;
-            var autoAm = calcAutoSlotsForZone("am", curDate, dayLeaves);
-            var autoLunch = calcAutoSlotsForZone("lunch", curDate, dayLeaves);
-            var autoPm = calcAutoSlotsForZone("pm", curDate, dayLeaves);
-            drSlotsAm = autoAm.dr;
-            drSlotsPm = autoPm.dr;
-            dhSlotsAm = autoAm.dh;
-            dhSlotsLunch = autoLunch.dh;
-            dhSlotsPm = autoPm.dh;
-          }
-          if (halfClosed === "AM") {
-            drSlotsAm = 0;
-            dhSlotsAm = 0;
-          } else if (halfClosed === "PM") {
-            drSlotsPm = 0;
-            dhSlotsLunch = 0;
-            dhSlotsPm = 0;
-          }
-        }
-        renderBoard();
-        document.getElementById("status").innerText = "";
+        applyDayStateToBoard(curDate, nextAppts, nextLeaves, cfgs);
       } catch (e) {
         document.getElementById("status").innerText = "通信エラー: " + e.message;
       } finally {
         isLoadingAll = false;
       }
     }
-
-    loadAll(true);
+    loadAll(true, true);
     setInterval(function() {
       if (document.hidden) return;
       if (isAnyModalOpenForPoll()) return;
       if (!isClinicActiveHours()) return;
       if (isClosed(getTodayStr()) && curDate === getTodayStr()) return;
-      loadAll(false);
+      loadAll(false, true);
     }, 45000);
     document.addEventListener("visibilitychange", function() {
-      if (!document.hidden && !isAnyModalOpenForPoll()) loadAll(true);
+      if (!document.hidden && !isAnyModalOpenForPoll()) loadAll(true, true);
     });
 
 
@@ -4478,8 +4397,8 @@
 
 
          // ここから a-35
-               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     function syncDateDisplay() {
       var el = document.getElementById("cur-date-text");
       if (el && curDate) el.innerText = curDate.replace(/-/g, "/");
@@ -4513,7 +4432,6 @@
       document.getElementById("big-cal-popup").style.display = "none";
       jumpToDate(ds);
     }
-
     function renderBigCalendar() {
       var pop = document.getElementById("big-cal-popup");
       if (!pop) return;
@@ -4529,9 +4447,12 @@
       }).join("");
 
       for (var i = 0; i < 42; i++) {
-        var cur = new Date(startGrid.getFullYear(), startGrid.getMonth(), startGrid.getDate() + i);
+        var cur = new Date(
+          startGrid.getFullYear(), startGrid.getMonth(), startGrid.getDate() + i
+        );
         var y = cur.getFullYear(), m = cur.getMonth() + 1, day = cur.getDate();
-        var ds = y + "-" + String(m).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+        var ds = y + "-" + String(m).padStart(2, "0") + "-" +
+          String(day).padStart(2, "0");
         var isOther = (m !== calViewMonth);
         var closed = isClosed(ds);
         var dow = cur.getDay();
@@ -4541,13 +4462,17 @@
         else if (dow === 6) cls += " sat-d";
         if (ds === todayStr) cls += " today-d";
         if (ds === curDate) cls += " selected-d";
-        cellsHtml += '<div class="' + cls + '" onclick="pickCalDate(\'' + ds + '\')">' + day + '</div>';
+        cellsHtml += '<div class="' + cls + '" onclick="pickCalDate(\'' +
+          ds + '\')">' + day + '</div>';
       }
       pop.innerHTML =
         '<div class="big-cal-head">' +
-          '<button type="button" class="big-cal-nav" onclick="shiftCalMonth(-1)">◀ 前月</button>' +
-          '<div class="big-cal-title">' + calViewYear + '年 ' + calViewMonth + '月</div>' +
-          '<button type="button" class="big-cal-nav" onclick="shiftCalMonth(1)">翌月 ▶</button>' +
+          '<button type="button" class="big-cal-nav" ' +
+            'onclick="shiftCalMonth(-1)">◀ 前月</button>' +
+          '<div class="big-cal-title">' + calViewYear + '年 ' +
+            calViewMonth + '月</div>' +
+          '<button type="button" class="big-cal-nav" ' +
+            'onclick="shiftCalMonth(1)">翌月 ▶</button>' +
         '</div>' +
         '<div class="big-cal-grid">' + cellsHtml + '</div>' +
         '<div class="big-cal-foot">' +
@@ -4569,6 +4494,7 @@
     });
     async function saveSlotConfig() {
       manualOverride = true;
+      clearDayCache(curDate);
       await api("/appointment_configs?on_conflict=date", {
         method: "POST",
         headers: { "Prefer": "resolution=merge-duplicates" },
@@ -4584,17 +4510,27 @@
       renderBoard();
     }
     async function resetAutoSlots() {
+      clearDayCache(curDate);
       await api("/appointment_configs?date=eq." + curDate, { method: "DELETE" });
-      await loadAll(false);
+      await loadAll(false, true);
     }
     function cycleSlot(role, period) {
-      if (role === "dr" && period === "am") drSlotsAm = (drSlotsAm === 3) ? 2 : (drSlotsAm === 2 ? 1 : 3);
-      if (role === "dr" && period === "pm") drSlotsPm = (drSlotsPm === 3) ? 2 : (drSlotsPm === 2 ? 1 : 3);
-      if (role === "dh" && period === "am") dhSlotsAm = (dhSlotsAm === 3) ? 2 : (dhSlotsAm === 2 ? 1 : 3);
-      if (role === "dh" && period === "lunch") {
-        dhSlotsLunch = (dhSlotsLunch === 3) ? 2 : (dhSlotsLunch === 2 ? 1 : (dhSlotsLunch === 1 ? 0 : 3));
+      if (role === "dr" && period === "am") {
+        drSlotsAm = (drSlotsAm === 3) ? 2 : (drSlotsAm === 2 ? 1 : 3);
       }
-      if (role === "dh" && period === "pm") dhSlotsPm = (dhSlotsPm === 3) ? 2 : (dhSlotsPm === 2 ? 1 : 3);
+      if (role === "dr" && period === "pm") {
+        drSlotsPm = (drSlotsPm === 3) ? 2 : (drSlotsPm === 2 ? 1 : 3);
+      }
+      if (role === "dh" && period === "am") {
+        dhSlotsAm = (dhSlotsAm === 3) ? 2 : (dhSlotsAm === 2 ? 1 : 3);
+      }
+      if (role === "dh" && period === "lunch") {
+        dhSlotsLunch = (dhSlotsLunch === 3)
+          ? 2 : (dhSlotsLunch === 2 ? 1 : (dhSlotsLunch === 1 ? 0 : 3));
+      }
+      if (role === "dh" && period === "pm") {
+        dhSlotsPm = (dhSlotsPm === 3) ? 2 : (dhSlotsPm === 2 ? 1 : 3);
+      }
       saveSlotConfig();
     }
     function shiftDate(days) {
@@ -4640,20 +4576,21 @@
     };
     document.getElementById("open-import-btn").onclick = function() {
       importRows = new Array();
-      document.getElementById("imp-target-date").innerText = formatDateWithDow(curDate);
+      document.getElementById("imp-target-date").innerText =
+        formatDateWithDow(curDate);
       document.getElementById("import-json-input").value = "";
       document.getElementById("import-preview-area").innerHTML = "";
       document.getElementById("exec-import-btn").disabled = true;
       document.getElementById("import-modal").style.display = "flex";
     };
-            
+
       
       
       
       
                // ここから a-36
-               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+               // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     document.getElementById("save-appt-btn").onclick = async function() {
       var isBro = document.getElementById("f-brothers").checked;
       var noteLines = new Array();
@@ -4671,17 +4608,21 @@
         noteLines.push("【横注意】");
       }
 
-      if (editingId && (saveLane.indexOf("DR") === 0 || saveLane === "SQUEEZE" || saveLane === "PRIORITY") && modalDrDimFlag) {
+      if (editingId &&
+          (saveLane.indexOf("DR") === 0 || saveLane === "SQUEEZE" ||
+           saveLane === "PRIORITY") && modalDrDimFlag) {
         noteLines.push("【DR半透明】");
       }
 
-      if (editingId && (saveLane.indexOf("DH") === 0 || saveLane.indexOf("DR") === 0)) {
+      if (editingId &&
+          (saveLane.indexOf("DH") === 0 || saveLane.indexOf("DR") === 0)) {
         if (modalDhRibbon === "RED") noteLines.push("【DH赤帯】");
         else if (modalDhRibbon === "BLUE") noteLines.push("【DH青帯】");
       }
-
       if (selectedDhStaffs.length > 0) {
-        noteLines.push("【担当DH:" + sortDhNames(selectedDhStaffs).join("・") + "】");
+        noteLines.push(
+          "【担当DH:" + sortDhNames(selectedDhStaffs).join("・") + "】"
+        );
       }
 
       if (isBro) {
@@ -4715,35 +4656,47 @@
       }
       var checkList = appts;
       if (targetDate !== curDate) {
-        var rChk = await api("/appointments?select=id,date,start_time,duration,lane,chart_no,patient_name,treatment&date=eq." + targetDate);
+        var rChk = await api(
+          "/appointments?select=id,date,start_time,duration,lane,chart_no," +
+          "patient_name,treatment&date=eq." + targetDate
+        );
         checkList = rChk.ok ? await rChk.json() : new Array();
       }
 
       var normChart = chartVal.toUpperCase();
       var dupSameId = checkList.find(function(x) {
         if (x.id === editingId || x.lane === "VISITOR") return false;
-        return x.start_time === targetTime && String(x.chart_no || "").trim().toUpperCase() === normChart;
+        return x.start_time === targetTime &&
+          String(x.chart_no || "").trim().toUpperCase() === normChart;
       });
       if (dupSameId) {
-        return alert("⚠️ エラー：同じ日時（" + formatDateWithDow(targetDate) + " " + targetTime +
-          "）に、同じID（" + chartVal + "：" + dupSameId.patient_name + " 様）の予約がすでに登録されています。");
+        return alert(
+          "⚠️ エラー：同じ日時（" + formatDateWithDow(targetDate) + " " +
+          targetTime + "）に、同じID（" + chartVal + "：" +
+          dupSameId.patient_name + " 様）の予約がすでに登録されています。"
+        );
       }
 
-      var isDhTx = /メンテ|DH（初回）|F（フッ素）|P検|SRP/.test(txText) || selectedDhStaffs.length > 0;
+      var isDhTx = /メンテ|DH（初回）|F（フッ素）|P検|SRP/.test(txText) ||
+        selectedDhStaffs.length > 0;
       if (isDhTx && saveLane.indexOf("DR") === 0) {
-        var keepInDr = confirm("DH処置が選択されています。選択中のDr枠（" + saveLane +
-          "）にそのまま入れますか？\n（「OK」＝Dr枠に入れる（薄緑表示） ／ 「キャンセル」＝空いているDH枠へ振替）");
+        var keepInDr = confirm(
+          "DH処置が選択されています。選択中のDr枠（" + saveLane +
+          "）にそのまま入れますか？\n" +
+          "（「OK」＝Dr枠に入れる（薄緑表示） ／ 「キャンセル」＝空いているDH枠へ振替）"
+        );
         if (!keepInDr) {
           var freeDh = new Array("DH1", "DH2", "DH3").find(function(ln) {
             return !checkList.some(function(x) {
-              return x.id !== editingId && x.lane === ln && x.start_time === targetTime;
+              return x.id !== editingId && x.lane === ln &&
+                x.start_time === targetTime;
             });
           });
           saveLane = freeDh || "DH1";
         }
       }
-
-      if (saveLane !== "SQUEEZE" && saveLane !== "PRIORITY" && saveLane !== "VISITOR") {
+      if (saveLane !== "SQUEEZE" && saveLane !== "PRIORITY" &&
+          saveLane !== "VISITOR") {
         var newStart = timeToMin(targetTime);
         var newEnd = newStart + Number(selectedDuration || 30);
         var overlaps = checkList.filter(function(x) {
@@ -4754,10 +4707,15 @@
         });
         if (overlaps.length > 0) {
           var ovInfo = overlaps.map(function(o) {
-            return "・" + o.start_time + "〜 " + o.patient_name + "（" + o.treatment + "）";
+            return "・" + o.start_time + "〜 " + o.patient_name +
+              "（" + o.treatment + "）";
           }).join("\n");
-          var ok = confirm("⚠️ 同じ時間帯・枠（" + saveLane + "）にすでに他の予約が入っています。\n\n" +
-            ovInfo + "\n\n強制入力しますか？\n（「OK」＝はい・強制登録してその日に移動 ／ 「キャンセル」＝戻る）");
+          var ok = confirm(
+            "⚠️ 同じ時間帯・枠（" + saveLane +
+            "）にすでに他の予約が入っています。\n\n" + ovInfo +
+            "\n\n強制入力しますか？\n" +
+            "（「OK」＝はい・強制登録してその日に移動 ／ 「キャンセル」＝戻る）"
+          );
           if (!ok) return;
         }
       }
@@ -4783,16 +4741,18 @@
         : await api("/appointments", reqOpt);
       if (!res.ok) return alert("保存エラー: " + await res.text());
       var savedId = editingId;
-
       try {
         var resTxt = await res.text();
         if (resTxt) {
           var savedRows = JSON.parse(resTxt);
-          if (savedRows && savedRows.at(0) && savedRows.at(0).id) savedId = savedRows.at(0).id;
+          if (savedRows && savedRows.at(0) && savedRows.at(0).id) {
+            savedId = savedRows.at(0).id;
+          }
         }
       } catch (e) {}
 
-      if (!editingId && nextApptDraft && nextApptDraft.chair_order && nextApptDraft.source_appt_id) {
+      if (!editingId && nextApptDraft && nextApptDraft.chair_order &&
+          nextApptDraft.source_appt_id) {
         var srcId = nextApptDraft.source_appt_id;
         var srcAppt = appts.find(function(x) { return x.id === srcId; });
         var srcNote = srcAppt ? String(srcAppt.note || "") : "";
@@ -4811,10 +4771,10 @@
           });
         }
       }
-
       var isReturnPt = /^\d+$/.test(chartVal);
       var wasNextAppt = Boolean(!editingId && nextApptDraft);
-      var canChainSrp = wasNextAppt && !nextApptDraft.chair_order && isReturnPt &&
+      var canChainSrp = wasNextAppt && !nextApptDraft.chair_order &&
+        isReturnPt &&
         (txText.indexOf("P検+SRP") !== -1 || nextApptDraft.srp_chain);
 
       if (canChainSrp && confirm("次のSRPも予約しますか？")) {
@@ -4835,13 +4795,15 @@
         updateNextApptBanner();
       }
 
+      clearDayCache(curDate);
+      clearDayCache(targetDate);
       modalDhRibbon = "";
       modalDrDimFlag = false;
       document.getElementById("appt-modal").style.display = "none";
       if (targetDate !== curDate) {
         selectSearchAppt(targetDate, savedId);
       } else {
-        await loadAll(false);
+        await loadAll(false, true);
       }
     };
     document.getElementById("del-appt-btn").onclick = async function() {
@@ -4851,10 +4813,11 @@
         reschedDraft = null;
         updateNextApptBanner();
       }
+      clearDayCache(curDate);
       modalDhRibbon = "";
       modalDrDimFlag = false;
       document.getElementById("appt-modal").style.display = "none";
-      await loadAll(false);
+      await loadAll(false, true);
     };
 
 
@@ -4862,8 +4825,8 @@
 
 
     // ここから a-37
-          // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-          // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+          // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+          // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var editingVisitorId = null;
 
     async function saveDayMemo() {
@@ -4876,6 +4839,7 @@
         payload.dh_slots_lunch = dhSlotsLunch;
         payload.dh_slots_pm = dhSlotsPm;
       }
+      clearDayCache(curDate);
       await api("/appointment_configs?on_conflict=date", {
         method: "POST",
         headers: { "Prefer": "resolution=merge-duplicates" },
@@ -4888,51 +4852,69 @@
       if (!area) return;
       area.style.display = "none";
       area.innerHTML = "";
-      var res = await api("/appointments?lane=eq.VISITOR&select=patient_name,treatment&order=id.desc&limit=500");
+      var res = await api(
+        "/appointments?lane=eq.VISITOR&select=patient_name,treatment" +
+        "&order=id.desc&limit=500"
+      );
       if (!res.ok) return;
       var list = await res.json();
       var stats = {};
       list.forEach(function(item) {
         var nm = String(item.patient_name || "").trim();
         if (!nm) return;
-        if (!stats[nm]) stats[nm] = { count: 0, note: "" };
-        stats[nm].count++;
-        if (!stats[nm].note && item.treatment) stats[nm].note = item.treatment;
+        var curObj = Reflect.get(stats, nm);
+        if (!curObj) {
+          curObj = { count: 0, note: "" };
+          Reflect.set(stats, nm, curObj);
+        }
+        curObj.count++;
+        if (!curObj.note && item.treatment) curObj.note = item.treatment;
       });
-      var frequent = Object.keys(stats).filter(function(k){ return stats[k].count >= 3; })
-        .sort(function(a, b){ return stats[b].count - stats[a].count; });
+      var frequent = Object.keys(stats).filter(function(k) {
+        return Reflect.get(stats, k).count >= 3;
+      }).sort(function(a, b) {
+        return Reflect.get(stats, b).count - Reflect.get(stats, a).count;
+      });
       if (!frequent.length) return;
       area.style.display = "flex";
       area.innerHTML = frequent.map(function(nm) {
         var safeNm = escapeHtml(nm);
         var encNm = encodeURIComponent(nm);
-        var encNt = encodeURIComponent(stats[nm].note || "");
-        return '<button type="button" class="p-chip" style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" onclick="pickVisitorPreset(decodeURIComponent(\'' + encNm + '\'),decodeURIComponent(\'' + encNt + '\'))">📦 ' + safeNm + '</button>';
+        var stObj = Reflect.get(stats, nm);
+        var encNt = encodeURIComponent(stObj.note || "");
+        return '<button type="button" class="p-chip" ' +
+          'style="background:#e9d8fd; border-color:#b794f4; color:#44337a;" ' +
+          'onclick="pickVisitorPreset(decodeURIComponent(\'' + encNm +
+          '\'),decodeURIComponent(\'' + encNt + '\'))">📦 ' +
+          safeNm + '</button>';
       }).join("");
     }
-
-
 
     function openVisitorModal(id, defaultTime) {
       editingVisitorId = id || null;
       var slots = buildTimeSlots(curDate);
       document.getElementById("v-time").innerHTML = slots.map(function(s) {
-        var lbl = (s.zone === "break") ? (s.time + "（昼休憩帯）") : s.time;
+        var lbl = (s.zone === "break")
+          ? (s.time + "（昼休憩帯）")
+          : s.time;
         return '<option value="' + s.time + '">' + lbl + '</option>';
       }).join("");
       var delBtn = document.getElementById("del-vis-btn");
       if (editingVisitorId) {
-        var v = appts.find(function(x){ return x.id === editingVisitorId; });
+        var v = appts.find(function(x) { return x.id === editingVisitorId; });
         if (!v) return;
-        document.getElementById("vis-modal-title").innerText = "📦 訪問客・業者予定の変更（" + formatDateWithDow(curDate) + "）";
+        document.getElementById("vis-modal-title").innerText =
+          "📦 訪問客・業者予定の変更（" + formatDateWithDow(curDate) + "）";
         document.getElementById("v-time").value = v.start_time || "13:00";
         document.getElementById("v-name").value = v.patient_name || "";
         document.getElementById("v-note").value = v.treatment || "";
         document.getElementById("save-vis-btn").disabled = false;
         delBtn.style.display = "inline-block";
       } else {
-        document.getElementById("vis-modal-title").innerText = "📦 訪問客・業者予定の登録（" + formatDateWithDow(curDate) + "）";
-        document.getElementById("v-time").value = defaultTime || (getDow(curDate) === 6 ? "12:30" : "13:00");
+        document.getElementById("vis-modal-title").innerText =
+          "📦 訪問客・業者予定の登録（" + formatDateWithDow(curDate) + "）";
+        document.getElementById("v-time").value =
+          defaultTime || (getDow(curDate) === 6 ? "12:30" : "13:00");
         document.getElementById("v-name").value = "";
         document.getElementById("v-note").value = "";
         document.getElementById("save-vis-btn").disabled = true;
@@ -4966,19 +4948,27 @@
         note: ""
       };
       var res = editingVisitorId
-        ? await api("/appointments?id=eq." + editingVisitorId, { method: "PATCH", body: JSON.stringify(payload) })
-        : await api("/appointments", { method: "POST", body: JSON.stringify(payload) });
+        ? await api("/appointments?id=eq." + editingVisitorId, {
+            method: "PATCH", body: JSON.stringify(payload)
+          })
+        : await api("/appointments", {
+            method: "POST", body: JSON.stringify(payload)
+          });
       if (!res.ok) return alert("保存エラー: " + await res.text());
+      clearDayCache(curDate);
       document.getElementById("visitor-modal").style.display = "none";
-      await loadAll();
+      await loadAll(false, true);
     };
 
     document.getElementById("del-vis-btn").onclick = async function() {
       if (!editingVisitorId || !confirm("この訪問客予定を削除しますか？")) return;
       await api("/appointments?id=eq." + editingVisitorId, { method: "DELETE" });
+      clearDayCache(curDate);
       document.getElementById("visitor-modal").style.display = "none";
-      await loadAll();
+      await loadAll(false, true);
     };
+
+
 
 
 
