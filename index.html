@@ -3901,7 +3901,6 @@
         document.getElementById("f-time").value = prevTime;
       }
     }
-
     function openNewModal(timeStr, laneStr) {
       if (reschedDraft) {
         openReschedTargetModal(timeStr, laneStr);
@@ -3911,6 +3910,10 @@
       if (cBox) cBox.style.display = "none";
       editingId = null;
       proSel = { pre: "", item: "", act: "", opt: "" };
+      rctSel = { pre: "", item: "" };
+      urgentSel = { mid: "", sub: "", detail: "" };
+      deArch = "";
+      dePdCimpMode = false;
       var draft = nextApptDraft;
       var chairOrd = (draft && draft.chair_order) ? draft.chair_order : null;
       var isSrpChain = Boolean(draft && !chairOrd && draft.srp_chain);
@@ -4021,7 +4024,6 @@
         setTimeout(function() { document.getElementById("f-chart").focus(); }, 50);
       }
     }
-
 
 
 
