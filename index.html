@@ -56,6 +56,9 @@
     .btn-danger { background: #feb2b2 !important; color: #742a2a !important; padding: 4px 8px; font-size: 11px; }
     .btn-sm { padding: 4px 7px; font-size: 11px; }
     .btn-top-action { padding: 9px 10px !important; font-size: 13.5px !important; border-radius: 10px !important; font-weight: 900 !important; }
+    .btn-top-refresh { padding: 10px 14px !important; font-size: 14.5px !important; border-radius: 12px !important; font-weight: 900 !important; background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%) !important; color: #1e40af !important; border: 2px solid #3b82f6 !important; border-bottom: 4px solid #1d4ed8 !important; box-shadow: 0 5px 12px rgba(29, 78, 216, 0.28), inset 0 1px 0 #ffffff !important; transform: translateY(-1px); transition: transform 0.08s, box-shadow 0.08s; }
+    .btn-top-refresh:hover { background: linear-gradient(180deg, #ffffff 0%, #bfdbfe 100%) !important; box-shadow: 0 7px 15px rgba(29, 78, 216, 0.36), inset 0 1px 0 #ffffff !important; }
+    .btn-top-refresh:active { transform: translateY(2px); border-bottom-width: 2px !important; box-shadow: 0 2px 5px rgba(29, 78, 216, 0.22) !important; }
     .btn-top-2line { display: inline-flex !important; flex-direction: column; align-items: center; justify-content: center; padding: 3px 10px !important; font-size: 10.5px !important; line-height: 1.15 !important; height: 34px; }
     .date-nav-group { position: relative; display: inline-flex; align-items: center; gap: 6px; background: #ffffff; padding: 4px 8px; border-radius: 13px; border: 2px solid #63b3ed; box-shadow: 0 3px 8px rgba(43, 108, 176, 0.14); }
     .btn-nav-day { position: relative; background: #4299e1 !important; color: #1a365d !important; border: none !important; padding: 7px 14px 7px 18px !important; line-height: 1.15 !important; font-size: 14px !important; font-weight: 900 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: polygon(13px 0%, 100% 0%, 100% 100%, 13px 100%, 0% 50%); z-index: 1; }
@@ -336,8 +339,8 @@
 
 
   <!-- ここから a-8 -->
-    <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
-    <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+    <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+    <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
 <body>
   <div class="box">
     <div class="top-bar">
@@ -357,15 +360,14 @@
         <span id="total-pt-badge" style="font-weight:900; font-size:13.5px; padding:7px 9px; border-radius:10px; background:#ebf8ff; color:#1a365d; border:1.5px solid #90cdf4; white-space:nowrap;">計0名</span>
         <button type="button" class="btn btn-nav-free" id="open-free-btn" style="white-space:nowrap;">空き枠検索</button>
       </div>
-      <div style="display:flex; align-items:center; gap:5px; flex-wrap:nowrap; margin-left:auto;">
+      <div style="display:flex; align-items:center; gap:6px; flex-wrap:nowrap; margin-left:auto;">
         <button type="button" class="btn btn-blue btn-top-action" id="open-search-btn">🔍 患者検索</button>
         <button type="button" class="btn btn-primary btn-top-action" id="new-appt-btn">＋ 新規予約</button>
         <button type="button" class="btn btn-top-action" style="background:#edf2f7; border:1.5px solid #cbd5e0; color:#1a365d;" onclick="printDailyList()">🖨️ 印刷</button>
         <button type="button" class="btn btn-top-action" style="background:#38a169; color:#ffffff; border:1.5px solid #276749;" id="voice-datetime-btn" onclick="startVoiceDateTimeInput()">音声日時入力</button>
-        <button type="button" class="btn btn-top-action" id="open-role-btn">管理・設定</button>
+        <button type="button" class="btn btn-top-refresh" id="manual-refresh-btn" onclick="manualRefreshBoard()">🔄 更新</button>
       </div>
     </div>
-
     <div class="ctrl-bar">
       <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
         <div class="slot-pill">
@@ -390,10 +392,9 @@
 
 
 
-
     <!-- ここから a-9 -->
-        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
-        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
     <div id="voice-live-banner" class="voice-live-banner">
       <span id="voice-live-text">🎤 音声聞き取り中... 日時をお話しください（例：「1月15日の10時半」）</span>
       <button type="button" class="btn btn-sm" style="background:#ffffff; color:#c53030; padding:3px 10px; font-weight:900;"
@@ -411,17 +412,18 @@
       </div>
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
-      <div style="width:165px;"></div>
+      <div style="width:240px;"></div>
       <div class="ver-foot" style="margin:0;">Ver.5.1.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
+        <button type="button" class="btn btn-sm" id="open-role-btn"
+          style="background:#edf2f7; border:1px solid #cbd5e0; color:#2d3748; font-size:11px; padding:3px 8px;">管理・設定</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()"
           style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
       </div>
     </div>
   </div>
-
 
 
 
@@ -2501,6 +2503,10 @@
     }
     function startCardPress(ev, id) {}
     function clearCardPress() {}
+    async function openEditModalWithSync(id) {
+      await syncBeforeAction();
+      openEditModal(id);
+    }
     function handleCardClick(ev, id) {
       ev.stopPropagation();
       if (nextApptDraft) {
@@ -2519,7 +2525,7 @@
         laneStr === "PRIORITY"
       );
       if (!isDhCard && !isDimTarget) {
-        openEditModal(id);
+        openEditModalWithSync(id);
         return;
       }
       var now = Date.now();
@@ -2539,7 +2545,7 @@
         cardTapTimer = null;
         lastCardTapId = null;
         lastCardTapTime = 0;
-        openEditModal(id);
+        openEditModalWithSync(id);
       }, 280);
     }
     async function isCautionPatient(chartNo, ptName) {
@@ -3730,8 +3736,8 @@
 
 
         // ここから a-32
-             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var nextApptDraft = null;
     var reschedDraft = null;
 
@@ -3799,7 +3805,9 @@
         document.getElementById("f-time").value = prevTime;
       }
     }
-    function openNewModal(timeStr, laneStr) {
+
+    async function openNewModal(timeStr, laneStr) {
+      await syncBeforeAction();
       if (reschedDraft) {
         openReschedTargetModal(timeStr, laneStr);
         return;
@@ -3834,10 +3842,13 @@
         }
         if (!proSetItem && prevTx.indexOf("CAD冠") !== -1) proSetItem = "CAD 冠";
       }
+
       var isDhNext = chairOrd
         ? (chairOrd.role === "DH")
         : Boolean(isSrpChain || isMenteNext || isFNext);
-      selectedDhStaffs = (draft && isDhNext) ? (draft.dh_staffs || new Array()).slice() : new Array();
+      selectedDhStaffs = (draft && isDhNext)
+        ? (draft.dh_staffs || new Array()).slice()
+        : new Array();
       modalCautionFlag = draft ? Boolean(draft.caution) : false;
       updateModalCautionBtn();
       modalSideCautionFlag = false;
@@ -3868,6 +3879,7 @@
       } else {
         updateCatTabsLock();
       }
+
       document.getElementById("tx-step-lbl").innerText = chairOrd
         ? "② 診療室からの次回指示（自動入力済・編集可）"
         : (isSrpChain ? "② 連続SRP予約（部位を選んで保存）" : "② 処置内容プリセット（タップで入力）");
@@ -3922,6 +3934,7 @@
         setTimeout(function() { document.getElementById("f-chart").focus(); }, 50);
       }
     }
+
 
 
 
@@ -4238,6 +4251,7 @@
     var lastPollSnapshot = "";
     var dayCacheMap = new Map();
     var DAY_CACHE_TTL_MS = 180000;
+    var ACTION_SYNC_INTERVAL_MS = 20000;
 
     function clearDayCache(ds) {
       if (ds) dayCacheMap.delete(ds);
@@ -4245,6 +4259,40 @@
       lastPollSnapshot = "";
     }
 
+    async function syncBeforeAction() {
+      var cached = dayCacheMap.get(curDate);
+      if (!cached || (Date.now() - cached.ts) >= ACTION_SYNC_INTERVAL_MS) {
+        await loadAll(false, true);
+      }
+    }
+
+    async function manualRefreshBoard() {
+      var btn = document.getElementById("manual-refresh-btn");
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = "🔄 更新中...";
+      }
+      try {
+        clearDayCache(curDate);
+        await loadAll(true, true);
+        var stEl = document.getElementById("status");
+        if (stEl && !stEl.innerText) {
+          stEl.style.color = "#2b6cb0";
+          stEl.innerText = "✔ 最新の予約状況に更新しました";
+          setTimeout(function() {
+            if (stEl.innerText === "✔ 最新の予約状況に更新しました") {
+              stEl.innerText = "";
+              stEl.style.color = "#e53e3e";
+            }
+          }, 2500);
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerText = "🔄 更新";
+        }
+      }
+    }
     function isAnyModalOpenForPoll() {
       var ids = new Array(
         "appt-modal", "search-modal", "reschedule-density-modal",
@@ -4257,11 +4305,6 @@
       });
     }
 
-    function isClinicActiveHours() {
-      var now = new Date();
-      var mins = now.getHours() * 60 + now.getMinutes();
-      return mins >= (7 * 60 + 30) && mins <= (20 * 60);
-    }
     function applyDayStateToBoard(ds, nextAppts, nextLeaves, cfgs) {
       appts = nextAppts;
       dayLeaves = nextLeaves;
@@ -4380,17 +4423,11 @@
       }
     }
     loadAll(true, true);
-    setInterval(function() {
-      if (document.hidden) return;
-      if (isAnyModalOpenForPoll()) return;
-      if (!isClinicActiveHours()) return;
-      if (isClosed(getTodayStr()) && curDate === getTodayStr()) return;
-      loadAll(false, true);
-    }, 45000);
     document.addEventListener("visibilitychange", function() {
-      if (!document.hidden && !isAnyModalOpenForPoll()) loadAll(true, true);
+      if (!document.hidden && !isAnyModalOpenForPoll()) {
+        syncBeforeAction();
+      }
     });
-
 
 
 
