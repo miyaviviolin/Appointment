@@ -5213,7 +5213,23 @@
     // ここから a-38----3
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-
+      function getImplantOpInfoAtForPrint(timeStr, list) {
+        var tMin = timeToMin(timeStr);
+        var src = list || appts;
+        var opAppts = src.filter(function(a) {
+          if (String(a.lane || "").indexOf("DR") !== 0) return false;
+          var tx = String(a.treatment || "");
+          if (tx.indexOf("インプラント1次") === -1 &&
+              tx.indexOf("インプラント2次") === -1) return false;
+          var s = timeToMin(a.start_time);
+          var e = s + Number(a.duration || 30);
+          return tMin >= s && tMin < e;
+        });
+        return {
+          active: opAppts.length > 0,
+          opLanes: opAppts.map(function(a) { return a.lane; })
+        };
+      }
       var colgroupHtml = hasPriority
         ? ('<colgroup><col style="width:4.5%;"><col style="width:14.8%;">' +
            '<col style="width:14.8%;"><col style="width:14.8%;"><col style="width:9.6%;">' +
@@ -5242,7 +5258,7 @@
             '</td><td colspan="' + breakRightSpan + '" style="border-left:none;"></td></tr>';
         }
         var zSlots = getZoneSlots(sl.zone);
-        var impOp = getImplantOpInfoAt(sl.time, appts);
+        var impOp = getImplantOpInfoAtForPrint(sl.time, appts);
         var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
         var cells = lanes.map(function(lane) {
           var isDr = lane.indexOf("DR") === 0, isDh = lane.indexOf("DH") === 0;
@@ -5336,7 +5352,6 @@
         '<div class="ps-footer">Ver.5.1.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
-
 
 
 
