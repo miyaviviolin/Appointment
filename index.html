@@ -1105,6 +1105,7 @@
         { name: "X-p", min: 30 },
         { name: "sp", min: 10 }
       ),
+
             de: new Array(
         { name: "個人トレー用imp", min: 30 },
         { name: "PD-Cimp", min: 30, needTaigo: true },
@@ -1117,7 +1118,7 @@
         { name: "De新製したい", min: 30 },
         { name: "Deハセツ", min: 30 },
         { name: "pick up", min: 10 },
-        { name: "De預（受付0）", min: 10 },
+        { name: "De預", min: 10 },
         { name: "De返却", min: 10 }
       ),
       tmj: new Array(
@@ -1167,6 +1168,7 @@
         }
       }
     };
+
 
 
 
@@ -1800,11 +1802,118 @@
         setTreatmentWithStep(tagTxt);
       } else if (cur.indexOf(tagTxt) === -1) {
         txEl.value = cur + " " + tagTxt;
-        if (txStep === 1) document.getElementById("add-second-tx-btn").style.display = "inline-block";
+        if (txStep === 1) {
+          document.getElementById("add-second-tx-btn").style.display = "inline-block";
+        }
         checkFormReady();
       }
     }
 
+    var pendingCatOptBase = "";
+    function pickCatOpt(optTxt) {
+      var base = pendingCatOptBase || document.getElementById("f-treatment").value.trim();
+      setTreatmentWithStep(optTxt ? (base + " " + optTxt) : base);
+      var optArea = document.getElementById("cat-opt-area");
+      if (optArea) optArea.style.display = "none";
+    }
+
+    function applyPresetObj(cat, idx) {
+      var list = Reflect.get(PRESETS, cat) || new Array();
+      var p = list.at(idx);
+      if (!p) return;
+
+      if (p.sub) {
+        appendSubToTx(p.name);
+        return;
+      }
+
+      if (cat === "de" && p.name === "PD-Cimp") {
+        dePdCimpMode = !dePdCimpMode;
+        pendingCatOptBase = "PD-Cimp";
+        setTreatmentWithStep("PD-Cimp");
+        if (txStep === 1 && !editingId) setDuration(p.min || 30);
+        if (txStep === 1 && !editingId &&
+            document.getElementById("f-lane").value.indexOf("DH") === 0) {
+          document.getElementById("f-lane").value = "DR1";
+        }
+        switchCat("de", null);
+        var optEl = document.getElementById("cat-opt-area");
+        if (optEl) {
+          optEl.style.display = "block";
+          optEl.innerHTML =
+            '<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e0; ' +
+            'display:flex; gap:5px; align-items:center; flex-wrap:wrap;">' +
+              '<span style="font-size:11px; font-weight:bold; color:#4a5568;">対合歯：</span>' +
+              '<button type="button" class="p-chip sub" onclick="pickCatOpt(\'対合歯あり\')">対合歯あり</button>' +
+              '<button type="button" class="p-chip sub" onclick="pickCatOpt(\'対合歯なし\')">対合歯なし</button>' +
+            '</div>';
+        }
+        return;
+      }
+      if (cat === "de" && dePdCimpMode && p.name === "BT") {
+        dePdCimpMode = false;
+        var curTx = document.getElementById("f-treatment").value.trim();
+        var nextTx = curTx ? (curTx + "+BT") : "PD-Cimp+BT";
+        pendingCatOptBase = nextTx;
+        setTreatmentWithStep(nextTx);
+        switchCat("de", null);
+        return;
+      }
+
+      if (cat === "de") dePdCimpMode = false;
+
+      var isImp1st = (cat === "surg" && p.name === "インプラント1次");
+      if (typeof syncImplant1stOptionUI === "function") {
+        syncImplant1stOptionUI(isImp1st);
+      }
+
+      pendingCatOptBase = p.name;
+      setTreatmentWithStep(p.name);
+
+      if (txStep === 1 && !editingId) {
+        setDuration(isImp1st ? 90 : (p.min || 30));
+        var laneEl = document.getElementById("f-lane");
+        if (p.dh) {
+          if (laneEl && laneEl.value.indexOf("DH") !== 0 &&
+              laneEl.value !== "SQUEEZE" && laneEl.value !== "PRIORITY") {
+            laneEl.value = "DH1";
+          }
+        } else if (laneEl && laneEl.value.indexOf("DH") === 0) {
+          laneEl.value = "DR1";
+        }
+      }
+
+      if (cat === "dh") {
+        renderDhStaffPicker(true);
+      }
+
+      var optArea = document.getElementById("cat-opt-area");
+      if (optArea) {
+        if (p.needTaigo) {
+          optArea.style.display = "block";
+          optArea.innerHTML =
+            '<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e0; ' +
+            'display:flex; gap:5px; align-items:center; flex-wrap:wrap;">' +
+              '<span style="font-size:11px; font-weight:bold; color:#4a5568;">対合歯：</span>' +
+              '<button type="button" class="p-chip sub" onclick="pickCatOpt(\'対合歯あり\')">対合歯あり</button>' +
+              '<button type="button" class="p-chip sub" onclick="pickCatOpt(\'対合歯なし\')">対合歯なし</button>' +
+            '</div>';
+        } else if (p.isExt) {
+          optArea.style.display = "block";
+          optArea.innerHTML =
+            '<div style="margin-top:6px; padding-top:6px; border-top:1px dashed #cbd5e0; ' +
+            'display:flex; gap:5px; align-items:center; flex-wrap:wrap;">' +
+              '<span style="font-size:11px; font-weight:bold; color:#4a5568;">詳細：</span>' +
+              '<button type="button" class="p-chip sub" onclick="pickCatOpt(\'埋伏\')">埋伏</button>' +
+              '<button type="button" class="p-chip sub" onclick="pickCatOpt(\'残根\')">残根</button>' +
+              '<button type="button" class="p-chip sub" onclick="pickCatOpt(\'乳歯\')">乳歯</button>' +
+            '</div>';
+        } else {
+          optArea.style.display = "none";
+          optArea.innerHTML = "";
+        }
+      }
+    }
     function renderUrgentMatrix() {
       var directItems = [
         { name: "ハレ", min: 15 },
@@ -1943,6 +2052,7 @@
           '</div>' +
         '</div>';
     }
+
     function pickDhStaff(name) {
       if (!name) {
         selectedDhStaffs = new Array();
@@ -2003,6 +2113,7 @@
       }
       renderRctMatrix();
     }
+
     function isSrpChainActive() {
       return Boolean(!editingId && nextApptDraft && nextApptDraft.srp_chain);
     }
@@ -2054,7 +2165,7 @@
           var st = isGray
             ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;' + (extraGapStyle || "") + '" disabled'
             : (extraGapStyle ? (' style="' + extraGapStyle + '"') : "");
-          var showMin = (p.min && p.min !== 30 && p.name.indexOf("0）") === -1) ? (" (" + p.min + ")") : "";
+          var showMin = (p.min && p.min !== 30) ? (" (" + p.min + ")") : "";
           var lbl = (dePdCimpMode && p.name === "BT") ? "+BT" : (p.name + showMin);
           return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'de\',' + idx + ')">' + lbl + '</button>';
         }
@@ -2070,18 +2181,19 @@
           makeDeBtn(6, "") +
           makeDeBtn(7, "") +
           makeDeBtn(8, "") +
-          makeDeBtn(9, "") +
         '</div>';
-        var row3Html = '<div class="preset-grid">' +
-          makeDeBtn(10, "") +
-          makeDeBtn(11, "") +
-          makeDeBtn(12, "") +
+        var row3Html = '<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px;">' +
+          makeDeBtn(9, "width:100%; text-align:center; padding:5px 2px;") +
+          makeDeBtn(10, "width:100%; text-align:center; padding:5px 2px;") +
+          makeDeBtn(11, "width:100%; text-align:center; padding:5px 2px;") +
+          makeDeBtn(12, "width:100%; text-align:center; padding:5px 2px;") +
         '</div>';
         document.getElementById("preset-area").innerHTML =
           row1Html + row2Html + row3Html +
           '<div id="cat-opt-area" style="display:none;"></div>';
         return;
       }
+
       if (cat === "surg") {
         var leftItems = new Array(
           { idx: 1, lbl: "インプラント1次" },
@@ -2124,6 +2236,7 @@
           '</div>';
         return;
       }
+
       if (cat === "tmj") {
         document.getElementById("preset-area").innerHTML =
           '<div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">' +
@@ -2156,6 +2269,7 @@
           '<div class="preset-grid" style="padding-top:6px; border-top:1px dashed #fbb6ce;">' + makeDecBtns(row2) + '</div>';
         return;
       }
+
       var optHolder = (cat === "surg" || cat === "de") ? '<div id="cat-opt-area" style="display:none;"></div>' : '';
       var dhPickerHolder = (cat === "dh") ? '<div id="dh-staff-picker" style="display:none;"></div>' : '';
       var srpLock = isSrpChainActive();
