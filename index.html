@@ -1667,36 +1667,67 @@
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     function renderProMatrix() {
       function b(col, val, lbl) {
-        var act = (proSel[col] === val) ? " active" : "";
-        return '<button type="button" class="pro-btn' + act + '" onclick="pickPro(\'' + col + '\',\'' + val + '\')">' + (lbl || val) + '</button>';
+        var cur = Reflect.get(proSel, col) || "";
+        var isAct = false;
+        if (col === "item" && (val === "ファイバーコア" || val === "Tec")) {
+          isAct = cur.split("+").indexOf(val) !== -1;
+        } else {
+          isAct = (cur === val);
+        }
+        var act = isAct ? " active" : "";
+        return '<button type="button" class="pro-btn' + act +
+          '" onclick="pickPro(\'' + col + '\',\'' + val + '\')">' +
+          (lbl || val) + '</button>';
       }
       document.getElementById("preset-area").innerHTML =
         '<div class="pro-matrix">' +
-          '<div class="pro-col">' + b("pre","除去して","除去して") + b("pre","形成して","形成して") + b("pre","","―") + '</div>' +
+          '<div class="pro-col">' + b("pre","除去して","除去して") +
+            b("pre","形成して","形成して") + b("pre","","―") + '</div>' +
           '<div class="pro-col">' +
-            '<div class="pro-subrow">' + b("item","CAD In","CAD In") + b("item","CAD 冠","CAD 冠") + '</div>' +
-            '<div class="pro-subrow">' + b("item","In","In") + b("item","冠","冠") + '</div>' +
+            '<div class="pro-subrow">' + b("item","CAD In","CAD In") +
+              b("item","CAD 冠","CAD 冠") + '</div>' +
+            '<div class="pro-subrow">' + b("item","In","In") +
+              b("item","冠","冠") + '</div>' +
             b("item","ファイバーコア","ファイバーコア") +
             b("item","Tec","Tec") +
             b("item","Br","Br") +
             b("item","前ソ","前ソ") +
           '</div>' +
-          '<div class="pro-col">' + b("act","imp","imp") + b("act","Set","Set") + '</div>' +
-          '<div class="pro-col">' + b("opt","生活歯","生活歯") + b("opt","","―") + '</div>' +
+          '<div class="pro-col">' + b("act","imp","imp") +
+            b("act","Set","Set") + '</div>' +
+          '<div class="pro-col">' + b("opt","生活歯","生活歯") +
+            b("opt","","―") + '</div>' +
         '</div>';
     }
     function pickPro(col, val) {
-      proSel[col] = (proSel[col] === val && val !== "") ? "" : val;
-      var parts = [];
+      var cur = Reflect.get(proSel, col) || "";
+      if (col === "item" && (val === "ファイバーコア" || val === "Tec")) {
+        var list = cur ? cur.split("+").filter(function(x) {
+          return x === "ファイバーコア" || x === "Tec";
+        }) : new Array();
+        var idx = list.indexOf(val);
+        if (idx !== -1) list.splice(idx, 1);
+        else list.push(val);
+        var ordered = new Array("ファイバーコア", "Tec").filter(function(k) {
+          return list.indexOf(k) !== -1;
+        });
+        Reflect.set(proSel, col, ordered.join("+"));
+      } else {
+        Reflect.set(proSel, col, (cur === val && val !== "") ? "" : val);
+      }
+      var parts = new Array();
       if (proSel.pre) parts.push(proSel.pre);
       if (proSel.item) parts.push(proSel.item);
       if (proSel.act) parts.push(proSel.act);
       if (proSel.opt) parts.push(proSel.opt);
       setTreatmentWithStep(parts.join(" "));
       if (txStep === 1) setDuration(30);
-      if (document.getElementById("f-lane").value.indexOf("DH") === 0) document.getElementById("f-lane").value = "DR1";
+      if (document.getElementById("f-lane").value.indexOf("DH") === 0) {
+        document.getElementById("f-lane").value = "DR1";
+      }
       renderProMatrix();
     }
+
 
       
         // ここから a-22-1
