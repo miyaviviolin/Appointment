@@ -886,6 +886,9 @@
     </div>
   </div>
 
+
+
+  
          <!-- ここから a-14 -->
    <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
    <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
@@ -1098,11 +1101,19 @@
         { name: "sp", min: 10 }
       ),
             de: new Array(
+        { name: "個人トレー用imp", min: 30 },
+        { name: "PD-Cimp", min: 30, needTaigo: true },
         { name: "FD-Cimp", min: 30, needTaigo: true },
-        { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30, needTaigo: true },
-        { name: "BT", min: 30, needTaigo: true }, { name: "TF", min: 30 }, { name: "TF（TOP）", min: 30 },
-        { name: "完成", min: 30 }, { name: "Adj", min: 30 }, { name: "De新製したい", min: 30 }, { name: "Deハセツ", min: 30 },
-        { name: "pick up", min: 10 }, { name: "De返却", min: 10 }
+        { name: "BT", min: 30, needTaigo: true },
+        { name: "TF", min: 30 },
+        { name: "TF（TOP）", min: 30 },
+        { name: "完成", min: 30 },
+        { name: "Adj", min: 30 },
+        { name: "De新製したい", min: 30 },
+        { name: "Deハセツ", min: 30 },
+        { name: "pick up", min: 10 },
+        { name: "De預（受付0）", min: 10 },
+        { name: "De返却", min: 10 }
       ),
       tmj: new Array(
         { name: "顎いたい", min: 30 },
@@ -1151,6 +1162,7 @@
         }
       }
     };
+
 
 
             // ここから a-16
@@ -2026,17 +2038,51 @@
       if (cat === "rct") { renderRctMatrix(); return; }
       if (cat === "urgent") { renderUrgentMatrix(); return; }
       var list = (Reflect.get(PRESETS, cat) || new Array()).slice();
-      var topHtml = "";
       if (cat === "de") {
         var arches = new Array("上顎", "下顎", "上下顎");
-        topHtml = '<div style="display:flex; gap:5px; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed #cbd5e0;">' +
+        var archBarHtml = '<div style="display:flex; gap:5px; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed #cbd5e0;">' +
           arches.map(function(a) {
             var act = (deArch === a) ? ' style="background:#2b6cb0; color:#fff; border-color:#1a365d;"' : '';
             return '<button type="button" class="p-chip"' + act + ' onclick="setDeArch(\'' + a + '\')">' + a + '</button>';
           }).join("") +
           '<button type="button" class="p-chip sub" onclick="setDeArch(\'\')">指定なし</button></div>';
+        function makeDeBtn(idx, extraGapStyle) {
+          var p = list.at(idx);
+          if (!p) return "";
+          var isGray = (dePdCimpMode && p.name !== "PD-Cimp" && p.name !== "BT");
+          var isPdAct = (dePdCimpMode && p.name === "PD-Cimp");
+          var cls = "p-chip" + (isPdAct ? " active-chip" : "");
+          var st = isGray
+            ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;' + (extraGapStyle || "") + '" disabled'
+            : (extraGapStyle ? (' style="' + extraGapStyle + '"') : "");
+          var showMin = (p.min && p.min !== 30 && p.name.indexOf("0）") === -1) ? (" (" + p.min + ")") : "";
+          var lbl = (dePdCimpMode && p.name === "BT") ? "+BT" : (p.name + showMin);
+          return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'de\',' + idx + ')">' + lbl + '</button>';
+        }
+        var row1Html = '<div class="preset-grid" style="margin-bottom:6px;">' +
+          makeDeBtn(0, "margin-right:8px;") +
+          makeDeBtn(1, "") +
+          makeDeBtn(2, "margin-right:8px;") +
+          makeDeBtn(3, "") +
+        '</div>';
+        var row2Html = '<div class="preset-grid" style="margin-bottom:6px;">' +
+          makeDeBtn(4, "") +
+          makeDeBtn(5, "margin-right:8px;") +
+          makeDeBtn(6, "") +
+          makeDeBtn(7, "") +
+          makeDeBtn(8, "") +
+          makeDeBtn(9, "") +
+        '</div>';
+        var row3Html = '<div class="preset-grid">' +
+          makeDeBtn(10, "") +
+          makeDeBtn(11, "") +
+          makeDeBtn(12, "") +
+        '</div>';
+        document.getElementById("preset-area").innerHTML =
+          archBarHtml + row1Html + row2Html + row3Html +
+          '<div id="cat-opt-area" style="display:none;"></div>';
+        return;
       }
-
       if (cat === "surg") {
         var leftItems = new Array(
           { idx: 1, lbl: "インプラント1次" },
@@ -2141,7 +2187,7 @@
           : 'display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; padding-top:7px; border-top:1px dashed #fbd38d;';
         subHtml = '<div style="' + subGridStyle + '">' + subBtns.join("") + '</div>';
       }
-      document.getElementById("preset-area").innerHTML = topHtml + '<div class="preset-grid">' + mainBtns.join("") + '</div>' + subHtml + optHolder + dhPickerHolder;
+      document.getElementById("preset-area").innerHTML = '<div class="preset-grid">' + mainBtns.join("") + '</div>' + subHtml + optHolder + dhPickerHolder;
 
       if (cat === "dh" && (selectedDhStaffs.length > 0 || srpLock)) {
         renderDhStaffPicker(true);
