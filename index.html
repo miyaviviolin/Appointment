@@ -236,9 +236,16 @@
     .zone-minor { background: #ffffff; border: 1px solid #bee3f8; border-radius: 10px; padding: 8px; margin-bottom: 8px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.03); }
     .zone-free { background: #fffbeb; border: 1.5px solid #fbd38d; border-radius: 10px; padding: 8px; }
     .zone-free textarea { background: #ffffff !important; box-shadow: inset 1px 1px 4px rgba(0,0,0,0.08) !important; border: 1px solid #f6ad55 !important; }
-    .tab-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 0; }
-    .tab-btn { padding: 5px 9px; font-size: 11px; font-weight: bold; border-radius: 8px; border: 1px solid #cbd5e0; background: #fff; cursor: pointer; }
+    .tab-row { display: grid; grid-template-columns: 1.35fr 0.85fr 0.85fr 0.95fr 0.8fr; grid-template-rows: 1fr 1fr; gap: 4px; margin-bottom: 0; }
+    .tab-btn { padding: 6px 4px; font-size: 11.5px; font-weight: bold; border-radius: 8px; border: 1px solid #cbd5e0; background: #fff; cursor: pointer; text-align: center; white-space: nowrap; }
     .tab-btn.active { background: #2b6cb0; color: #fff; border-color: #2b6cb0; }
+    .tab-btn.no-round { border-radius: 0 !important; }
+    .tab-btn.tab-dh-tall { grid-column: 5; grid-row: 1 / 3; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; }
+    .surg-top-split { display: grid; grid-template-columns: 1.35fr 1fr; gap: 6px; margin-bottom: 6px; }
+    .surg-left-col { display: flex; flex-direction: column; gap: 5px; }
+    .surg-ext-big { display: flex; align-items: center; justify-content: center; font-size: 18px !important; font-weight: 900 !important; border-radius: 4px !important; width: 100%; height: 100%; }
+    .surg-bottom-grid { display: grid; grid-template-columns: 1.25fr 1.15fr 0.85fr; gap: 5px; }
+    .surg-bottom-grid .p-chip { width: 100%; text-align: center; padding: 6px 3px; }
     .preset-grid { display: flex; flex-wrap: wrap; gap: 5px; }
     .p-chip { padding: 5px 9px; font-size: 12px; font-weight: bold; border-radius: 8px; border: 1px solid #bee3f8; background: #ebf8ff; color: #2b6cb0; cursor: pointer; }
     .p-chip.dh { border-color: #b2f5ea; background: #e6fffa; color: #285e61; }
@@ -311,6 +318,7 @@
     }
   </style>
 </head>
+
 
 
 
@@ -515,16 +523,16 @@
           <div class="zone-major">
             <div style="font-size:10px; font-weight:bold; color:#4a5568; margin-bottom:4px;">▼ 大項目（カテゴリ）</div>
             <div class="tab-row" id="cat-tabs">
-              <button type="button" class="tab-btn active" id="tab-dh" onclick="switchCat('dh', this)">🦷 DH処置</button>
-              <button type="button" class="tab-btn" id="tab-pro" onclick="switchCat('pro', this)">👑 補綴・印象</button>
-              <button type="button" class="tab-btn" id="tab-rct" onclick="switchCat('rct', this)">🩺 根治・充填</button>
-              <button type="button" class="tab-btn" id="tab-surg" onclick="switchCat('surg', this)">🔪 外科</button>
-              <button type="button" class="tab-btn" id="tab-de" onclick="switchCat('de', this)">😁 義歯</button>
-              <button type="button" class="tab-btn" id="tab-tmj" onclick="switchCat('tmj', this)">🦴 TMJ</button>
-              <button type="button" class="tab-btn" id="tab-wh" onclick="switchCat('wh', this)">✨ W</button>
-              <button type="button" class="tab-btn" id="tab-urgent" onclick="switchCat('urgent', this)">🚨 急患</button>
-              <button type="button" class="tab-btn" id="tab-short" onclick="switchCat('short', this)">⏱️ 短時間</button>
-              <button type="button" class="tab-btn" id="tab-dec" style="display:none; border-color:#fbb6ce;" onclick="switchCat('dec', this)">🍼 乳歯処置</button>
+              <button type="button" class="tab-btn active" id="tab-pro" onclick="switchCat('pro', this)">補綴・imp</button>
+              <button type="button" class="tab-btn" id="tab-de" onclick="switchCat('de', this)">義歯</button>
+              <button type="button" class="tab-btn no-round" id="tab-surg" onclick="switchCat('surg', this)">外科</button>
+              <button type="button" class="tab-btn" id="tab-urgent" onclick="switchCat('urgent', this)">急患</button>
+              <button type="button" class="tab-btn tab-dh-tall" id="tab-dh" onclick="switchCat('dh', this)">DH</button>
+              <button type="button" class="tab-btn" id="tab-rct" onclick="switchCat('rct', this)">RCT・充填</button>
+              <button type="button" class="tab-btn" id="tab-wh" onclick="switchCat('wh', this)">W</button>
+              <button type="button" class="tab-btn no-round" id="tab-tmj" onclick="switchCat('tmj', this)">TMJ</button>
+              <button type="button" class="tab-btn" id="tab-short" onclick="switchCat('short', this)">短時間</button>
+              <button type="button" class="tab-btn" id="tab-dec" style="display:none; grid-column: 1 / -1; border-color:#fbb6ce;" onclick="switchCat('dec', this)">🍼 乳歯処置</button>
             </div>
           </div>
 
@@ -538,6 +546,8 @@
             <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
           </div>
         </div>
+
+
 
 
 
@@ -1049,45 +1059,52 @@
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var PRESETS = {
-      dh: [
+      dh: new Array(
         { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
         { name: "DH（初回）", min: 60, dh: true }, { name: "DH（初回）", min: 45, dh: true }, { name: "F（フッ素）", min: 30, dh: true }, { name: "P検+SRP", min: 30, dh: true },
         { name: "SRP", min: 30, dh: true },
         { name: "+Sp", sub: true }, { name: "+F", sub: true }, { name: "+Hys", sub: true }, { name: "+シーラント", sub: true },
         { name: "+X-p(D)", sub: true }, { name: "+X-p(P)", sub: true }, { name: "+PDadj", sub: true }, { name: "+FDadj", sub: true }
-      ],
-      rct: [
+      ),
+      rct: new Array(
         { name: "抜髄", min: 30 }, { name: "除去・抜髄", min: 30 }, { name: "感根処", min: 30 },
         { name: "RCT", min: 30 }, { name: "RCT②", min: 10 }, { name: "できればRCF", min: 30 },
         { name: "CR", min: 30 }, { name: "C処", min: 30 }, { name: "ムシバ", min: 30 }, { name: "治療", min: 30 },
         { name: "+Xp説明", sub: true }, { name: "+シンマ有", sub: true }
-      ],
-      surg: [
-        { name: "Ext", min: 30, isExt: true }, { name: "インプラント1次", min: 30 }, { name: "インプラント2次", min: 30 },
-        { name: "トレー用印象", min: 30 }, { name: "上部構造印象", min: 30 }, { name: "上部構造set", min: 30 },
-        { name: "10N確認", min: 30 }, { name: "オーバーホール", min: 30 }, { name: "X-p", min: 30 }, { name: "sp", min: 10 }
-      ],
+      ),
+      surg: new Array(
+        { name: "Ext", min: 30, isExt: true },
+        { name: "インプラント1次", min: 30 },
+        { name: "インプー2次", min: 30 },
+        { name: "トレー用imp", min: 30 },
+        { name: "上部構造imp", min: 30 },
+        { name: "上部構造set", min: 30 },
+        { name: "10N", min: 30 },
+        { name: "オーバーホール", min: 30 },
+        { name: "X-p", min: 30 },
+        { name: "sp", min: 10 }
+      ),
 
-            de: [
+            de: new Array(
         { name: "個人トレー用imp", min: 30 }, { name: "PD-Cimp", min: 30, needTaigo: true }, { name: "FD-Cimp", min: 30, needTaigo: true },
         { name: "BT", min: 30, needTaigo: true }, { name: "TF", min: 30 }, { name: "TF（TOP）", min: 30 },
         { name: "完成", min: 30 }, { name: "Adj", min: 30 }, { name: "De新製したい", min: 30 }, { name: "Deハセツ", min: 30 },
         { name: "pick up", min: 10 }, { name: "De返却", min: 10 }
-      ],
-      tmj: [
+      ),
+      tmj: new Array(
         { name: "顎いたい", min: 30 }, { name: "副子トラブル", min: 15 }, { name: "顎ようす", min: 15 },
         { name: "副子印象", min: 30 }, { name: "副子set", min: 15 }, { name: "マニピュレーション", min: 30 }
-      ],
-      wh: [
+      ),
+      wh: new Array(
         { name: "ホワイトニング内容聞きたい", min: 30 }, { name: "Wトレー用印象", min: 30 },
         { name: "W開始", min: 30 }, { name: "W確認", min: 30 }
-      ],
-      short: [
+      ),
+      short: new Array(
         { name: "Hys処", min: 10 }, { name: "Sp", min: 10 }, { name: "抜糸", min: 10 },
         { name: "RCT②", min: 10 }, { name: "ようす", min: 10 }, { name: "カクニン", min: 10 },
         { name: "pick up", min: 10 }, { name: "De返却", min: 10 }
-      ],
-            dec: [
+      ),
+            dec: new Array(
         { name: "生切", min: 30, dec: true, row: 1 },
         { name: "RCT②", min: 10, dec: true, row: 1 },
         { name: "根充", min: 30, dec: true, row: 1 },
@@ -1097,7 +1114,7 @@
         { name: "抜いてほしい", min: 30, dec: true, row: 2 },
         { name: "グラグラ", min: 15, dec: true, row: 2 },
         { name: "変なところに生えてきた", min: 30, dec: true, row: 2 }
-      ]
+      )
     };
 
           var URGENT_TREE = {
@@ -1115,6 +1132,7 @@
         }
       }
     };
+
 
       
 
@@ -1844,7 +1862,7 @@
      // ここから a-22-2
            // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
            // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-    var DH_ORDER = ["菊永", "姫子松", "山下", "大西", "寺田", "矢形", "中村"];
+    var DH_ORDER = new Array("菊永", "姫子松", "山下", "大西", "寺田", "矢形", "中村");
     function sortDhNames(arr) {
       return arr.slice().sort(function(a, b) {
         var ia = DH_ORDER.findIndex(function(k){ return a.indexOf(k) === 0; });
@@ -1863,7 +1881,7 @@
         box.innerHTML = "";
         return;
       }
-      var dhRoles = ["DH", "PART_DH", "PART_DH_LUNCH", "PART_DH_AM"];
+      var dhRoles = new Array("DH", "PART_DH", "PART_DH_LUNCH", "PART_DH_AM");
       var dhList = staffs.filter(function(s){ return dhRoles.indexOf(s.role) !== -1; });
       dhList.sort(function(a, b) {
         var ia = DH_ORDER.findIndex(function(k){ return a.name.indexOf(k) === 0; });
@@ -1893,9 +1911,10 @@
           '</div>' +
         '</div>';
     }
+
     function pickDhStaff(name) {
       if (!name) {
-        selectedDhStaffs = [];
+        selectedDhStaffs = new Array();
       } else {
         var idx = selectedDhStaffs.indexOf(name);
         if (idx === -1) selectedDhStaffs.push(name);
@@ -1941,16 +1960,46 @@
       if (cat === "pro") { renderProMatrix(); return; }
       if (cat === "urgent") { renderUrgentMatrix(); return; }
 
-      var list = (PRESETS[cat] || []).slice();
+      var list = (Reflect.get(PRESETS, cat) || new Array()).slice();
       var topHtml = "";
       if (cat === "de") {
-        var arches = ["上顎", "下顎", "上下顎"];
+        var arches = new Array("上顎", "下顎", "上下顎");
         topHtml = '<div style="display:flex; gap:5px; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed #cbd5e0;">' +
           arches.map(function(a) {
             var act = (deArch === a) ? ' style="background:#2b6cb0; color:#fff; border-color:#1a365d;"' : '';
             return '<button type="button" class="p-chip"' + act + ' onclick="setDeArch(\'' + a + '\')">' + a + '</button>';
           }).join("") +
           '<button type="button" class="p-chip sub" onclick="setDeArch(\'\')">指定なし</button></div>';
+      }
+
+      if (cat === "surg") {
+        var leftItems = new Array(
+          { idx: 1, lbl: "インプラント1次" },
+          { idx: 2, lbl: "インプー2次" },
+          { idx: 3, lbl: "トレー用imp" }
+        );
+        var botItems = new Array(
+          { idx: 4, lbl: "上部構造imp" },
+          { idx: 5, lbl: "上部構造set" },
+          { idx: 6, lbl: "10N" },
+          { idx: 7, lbl: "オーバーホール" },
+          { idx: 8, lbl: "X-p" },
+          { idx: 9, lbl: "sp(10)" }
+        );
+        var leftHtml = leftItems.map(function(it) {
+          return '<button type="button" class="p-chip" style="width:100%; text-align:center;" onclick="applyPresetObj(\'surg\',' + it.idx + ')">' + it.lbl + '</button>';
+        }).join("");
+        var botHtml = botItems.map(function(it) {
+          return '<button type="button" class="p-chip" onclick="applyPresetObj(\'surg\',' + it.idx + ')">' + it.lbl + '</button>';
+        }).join("");
+        document.getElementById("preset-area").innerHTML =
+          '<div class="surg-top-split">' +
+            '<div class="surg-left-col">' + leftHtml + '</div>' +
+            '<div><button type="button" class="p-chip surg-ext-big" onclick="applyPresetObj(\'surg\',0)">Ext</button></div>' +
+          '</div>' +
+          '<div class="surg-bottom-grid">' + botHtml + '</div>' +
+          '<div id="cat-opt-area" style="display:none;"></div>';
+        return;
       }
 
       if (cat === "dec") {
@@ -1986,7 +2035,7 @@
         var lbl = (cat === "de" && dePdCimpMode && p.name === "BT") ? "+BT" : (p.sub ? p.name : (p.name + (p.min ? " (" + p.min + ")" : "")));
         return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
       }
-      var mainBtns = [], subBtns = [];
+      var mainBtns = new Array(), subBtns = new Array();
       list.forEach(function(p, idx) {
         if (p.sub) subBtns.push(makePresetBtn(p, idx, subBtns.length >= 0));
         else mainBtns.push(makePresetBtn(p, idx, false));
@@ -2004,82 +2053,8 @@
         renderDhStaffPicker(true);
       }
     }
-    switchCat("dh", document.querySelector(".tab-btn"));
-    function applyPresetObj(cat, idx) {
-      var list = (PRESETS[cat] || []).slice();
-      var p = list[idx];
-      if (!p) return;
+    switchCat("pro", document.getElementById("tab-pro"));
 
-      if (cat === "de") {
-        if (p.name === "PD-Cimp") {
-          dePdCimpMode = true;
-          switchCat("de", null);
-        } else if (dePdCimpMode && p.name === "BT") {
-          appendSubToTx("+BT");
-          return;
-        } else {
-          dePdCimpMode = false;
-        }
-      }
-
-      var optBox = document.getElementById("cat-opt-area");
-      if (optBox) {
-        if (cat === "surg" && p.isExt) {
-          optBox.style.display = "block";
-          optBox.innerHTML = '<div style="margin-top:7px; padding:6px 8px; background:#fffaf0; border:1px solid #fbd38d; border-radius:8px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
-            '<span style="font-size:11px; font-weight:bold; color:#c05621;">▼ Ext追加オプション：</span>' +
-            '<button type="button" class="p-chip sub" style="font-size:12px; padding:5px 10px;" onclick="appendSubToTx(\'+切開\')">＋ 切開</button>' +
-            '<button type="button" class="p-chip sub" style="font-size:12px; padding:5px 10px;" onclick="appendSubToTx(\'+剥離\')">＋ 剥離</button>' +
-            '<button type="button" class="p-chip sub" style="font-size:12px; padding:5px 10px;" onclick="appendSubToTx(\'+全部\')">＋ 全部</button></div>';
-        } else if (cat === "de" && p.needTaigo) {
-          optBox.style.display = "block";
-          optBox.innerHTML = '<div style="margin-top:7px; padding:6px 8px; background:#fffaf0; border:1px solid #fbd38d; border-radius:8px; display:flex; align-items:center; gap:8px;">' +
-            '<span style="font-size:11px; font-weight:bold; color:#c05621;">▼ 義歯追加オプション：</span>' +
-            '<button type="button" class="p-chip sub" style="font-size:12px; padding:5px 10px;" onclick="appendSubToTx(\'+対合imp\')">＋ 対合imp</button></div>';
-        } else {
-          optBox.style.display = "none";
-          optBox.innerHTML = "";
-        }
-      }
-
-      if (cat === "dh") {
-        if (p.dh && p.name !== "DH（初回）") {
-          renderDhStaffPicker(true);
-        } else if (p.dh && p.name === "DH（初回）") {
-          selectedDhStaffs = [];
-          renderDhStaffPicker(false);
-        }
-      }
-
-      var txEl = document.getElementById("f-treatment");
-      if (p.sub) {
-        var cur = txEl.value.trim();
-        txEl.value = cur ? (cur + " " + p.name) : p.name;
-        if (p.name === "+シーラント") {
-          document.getElementById("f-brothers").checked = false;
-          document.getElementById("brothers-box").style.display = "none";
-        }
-        if (txStep === 1 && txEl.value.trim()) document.getElementById("add-second-tx-btn").style.display = "inline-block";
-        checkFormReady();
-      } else {
-        var txName = (cat === "de" && deArch) ? (deArch + " " + p.name) : p.name;
-        setTreatmentWithStep(txName);
-        var isImp1st = (cat === "surg" && p.name === "インプラント1次");
-        if (typeof syncImplant1stOptionUI === "function") syncImplant1stOptionUI(isImp1st);
-        if (isImp1st) {
-          if ([60, 90, 120, 150].indexOf(selectedDuration) === -1) setDuration(60);
-        } else if (txStep === 1 && !editingId && p.min) {
-          setDuration(p.min);
-        }
-        var hasMente = document.getElementById("f-treatment").value.indexOf("メンテ") !== -1;
-        var curLane = document.getElementById("f-lane").value;
-        if ((p.dh || hasMente) && curLane.indexOf("DR") === 0) {
-          document.getElementById("f-lane").value = "DH1";
-        } else if (!p.dh && !hasMente && txStep === 1 && !editingId && curLane.indexOf("DH") === 0) {
-          document.getElementById("f-lane").value = "DR1";
-        }
-      }
-    }
 
 
 
