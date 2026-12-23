@@ -237,6 +237,9 @@
     .zone-minor-head { display: flex; justify-content: space-between; align-items: center; min-height: 22px; margin-bottom: 5px; gap: 6px; }
     .zone-free { background: #fffbeb; border: 1.5px solid #fbd38d; border-radius: 10px; padding: 8px; }
     .zone-free textarea { background: #ffffff !important; box-shadow: inset 1px 1px 4px rgba(0,0,0,0.08) !important; border: 1px solid #f6ad55 !important; }
+    .arch-region-btn { border-radius: 0 !important; border: 1px solid #90cdf4 !important; border-bottom: 2.5px solid #4299e1 !important; background: linear-gradient(180deg, #ffffff 0%, #ebf8ff 100%) !important; color: #1a365d !important; font-weight: 900 !important; box-shadow: 0 2px 4px rgba(43,108,176,0.14) !important; transition: transform 0.06s, box-shadow 0.06s; }
+    .arch-region-btn:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(43,108,176,0.16) !important; border-bottom-width: 1px !important; }
+    .arch-region-btn.active-arch { background: linear-gradient(180deg, #3182ce 0%, #2b6cb0 100%) !important; color: #ffffff !important; border-color: #1a365d !important; border-bottom: 2.5px solid #1a365d !important; box-shadow: inset 0 1px 2px rgba(255,255,255,0.25), 0 2px 4px rgba(43,108,176,0.3) !important; }
     .tab-row { display: grid; grid-template-columns: 1.35fr 0.85fr 0.85fr 0.95fr 0.8fr; grid-template-rows: 1fr 1fr; gap: 5px; margin-bottom: 0; }
     .tab-btn { padding: 6px 4px; font-size: 11.5px; font-weight: bold; border-radius: 8px; border: 1px solid #cbd5e0; border-bottom: 2.5px solid #94a3b8; background: linear-gradient(180deg, #ffffff 0%, #edf2f7 100%); box-shadow: 0 2px 4px rgba(0,0,0,0.1); cursor: pointer; text-align: center; white-space: nowrap; transition: transform 0.06s, box-shadow 0.06s; }
     .tab-btn:active { transform: translateY(1px); box-shadow: 0 1px 2px rgba(0,0,0,0.12); border-bottom-width: 1px; }
@@ -504,20 +507,23 @@
                 <button type="button" class="btn btn-sm" id="imp-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="setToothChartMode('imp')">🔩 インプラント</button>
               </div>
             </div>
-            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:3px; flex-shrink:0;">
-              <button type="button" class="btn btn-sm arch-region-btn" data-arch="右上" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('右上')">右上</button>
-              <button type="button" class="btn btn-sm arch-region-btn" data-arch="上前" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('上前')">上前</button>
-              <button type="button" class="btn btn-sm arch-region-btn" data-arch="左上" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('左上')">左上</button>
-              <button type="button" class="btn btn-sm arch-region-btn" data-arch="右下" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('右下')">右下</button>
-              <button type="button" class="btn btn-sm arch-region-btn" data-arch="下前" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('下前')">下前</button>
-              <button type="button" class="btn btn-sm arch-region-btn" data-arch="左下" style="padding:3px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('左下')">左下</button>
+            <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; flex-shrink:0;">
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="右上" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('右上')">右上</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="上前" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('上前')">上前</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="左上" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('左上')">左上</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="右下" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('右下')">右下</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="下前" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('下前')">下前</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="左下" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('左下')">左下</button>
             </div>
           </div>
-          <div style="display:flex; justify-content:flex-end; gap:4px; flex-wrap:wrap; margin-bottom:5px;">
-            <button type="button" class="btn btn-sm arch-region-btn" data-arch="全顎" style="padding:2px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('全顎')">全顎</button>
-            <button type="button" class="btn btn-sm arch-region-btn" data-arch="上顎" style="padding:2px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('上顎')">上顎</button>
-            <button type="button" class="btn btn-sm arch-region-btn" data-arch="下顎" style="padding:2px 7px; font-size:11px; background:#ebf8ff; border:1px solid #90cdf4; color:#1a365d;" onclick="setWholeArch('下顎')">下顎</button>
-            <button type="button" class="btn btn-sm" style="padding:2px 7px; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; color:#c53030;" onclick="clearTeeth()">クリア</button>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap; margin-bottom:6px;">
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="全顎" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('全顎')">全顎</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="上顎" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('上顎')">上顎</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="下顎" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('下顎')">下顎</button>
+              <button type="button" class="btn btn-sm arch-region-btn" data-arch="上下顎" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('上下顎')">上下顎</button>
+            </div>
+            <button type="button" class="btn btn-sm" style="padding:3px 7px; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; color:#c53030;" onclick="clearTeeth()">クリア</button>
           </div>
           <div class="dental-grid" id="upper-teeth"></div>
           <div class="dental-grid" id="lower-teeth"></div>
@@ -558,7 +564,6 @@
             <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
           </div>
         </div>
-
 
 
 
@@ -1471,7 +1476,7 @@
       txStep = 2;
       lastAppliedPartPrefix = "";
       currentSegmentHasTx = false;
-      selectedTeeth = [];
+      selectedTeeth = new Array();
       wholeArchLabel = "";
       proSel = { pre: "", item: "", act: "", opt: "" };
       urgentSel = { mid: "", sub: "", detail: "" };
@@ -1515,7 +1520,6 @@
       if (typeof updateSelectedTxBadge === "function") updateSelectedTxBadge();
       if (typeof checkFormReady === "function") checkFormReady();
     }
-
     function toggleTooth(code) {
       maybeRollToNextPartSegment();
       wholeArchLabel = "";
@@ -1527,13 +1531,13 @@
     }
     function setWholeArch(lbl) {
       maybeRollToNextPartSegment();
-      selectedTeeth = [];
+      selectedTeeth = new Array();
       wholeArchLabel = (wholeArchLabel === lbl) ? "" : lbl;
       updatePartPreview();
       syncPartToTreatment();
     }
     function clearTeeth() {
-      selectedTeeth = [];
+      selectedTeeth = new Array();
       wholeArchLabel = "";
       updatePartPreview();
       syncPartToTreatment();
@@ -1542,12 +1546,12 @@
       if (wholeArchLabel) return wholeArchLabel;
       if (selectedTeeth.length === 0) return "";
       var orderMap = { E:5, D:4, C:3, B:2, A:1, "8":8, "7":7, "6":6, "5":5, "4":4, "3":3, "2":2, "1":1 };
-      var groups = { UR: [], UL: [], LR: [], LL: [] };
-      selectedTeeth.forEach(function(c) { groups[c.slice(0,2)].push(c.slice(2)); });
-      groups.UR.sort(function(a,b){ return (orderMap[b]||0) - (orderMap[a]||0); });
-      groups.UL.sort(function(a,b){ return (orderMap[a]||0) - (orderMap[b]||0); });
-      groups.LR.sort(function(a,b){ return (orderMap[b]||0) - (orderMap[a]||0); });
-      groups.LL.sort(function(a,b){ return (orderMap[a]||0) - (orderMap[b]||0); });
+      var groups = { UR: new Array(), UL: new Array(), LR: new Array(), LL: new Array() };
+      selectedTeeth.forEach(function(c) { Reflect.get(groups, c.slice(0,2)).push(c.slice(2)); });
+      groups.UR.sort(function(a,b){ return (Reflect.get(orderMap, b)||0) - (Reflect.get(orderMap, a)||0); });
+      groups.UL.sort(function(a,b){ return (Reflect.get(orderMap, a)||0) - (Reflect.get(orderMap, b)||0); });
+      groups.LR.sort(function(a,b){ return (Reflect.get(orderMap, b)||0) - (Reflect.get(orderMap, a)||0); });
+      groups.LL.sort(function(a,b){ return (Reflect.get(orderMap, a)||0) - (Reflect.get(orderMap, b)||0); });
       function fmt(arr, prefix) {
         if (!isImplantMode) return arr.join("");
         return arr.map(function(n){ return prefix + n; }).join("・");
@@ -1564,7 +1568,7 @@
         return "┣" + ulS + "/" + llS;
       }
 
-      var out = [];
+      var out = new Array();
       if (hasUR && hasUL) out.push(urS + "┻" + ulS);
       else {
         if (hasUR) out.push(urS + "┘");
@@ -1585,12 +1589,11 @@
       document.querySelectorAll(".arch-region-btn").forEach(function(b) {
         var aLbl = b.getAttribute("data-arch");
         var isAct = (wholeArchLabel === aLbl);
-        b.style.background = isAct ? "#2b6cb0" : "#ebf8ff";
-        b.style.color = isAct ? "#ffffff" : "#1a365d";
-        b.style.borderColor = isAct ? "#1a365d" : "#90cdf4";
+        b.classList.toggle("active-arch", isAct);
       });
       document.getElementById("part-preview").innerText = formatTeethLabel() || "なし";
     }
+
 
 
       
@@ -2027,7 +2030,7 @@
       currentCat = cat;
       updateCatTabsLock();
       var headRight = document.getElementById("minor-head-right");
-      if (headRight && cat !== "rct") headRight.innerHTML = "";
+      if (headRight && cat !== "rct" && cat !== "de") headRight.innerHTML = "";
       if (cat !== "de") dePdCimpMode = false;
       if (btnEl) {
         document.querySelectorAll(".tab-btn").forEach(function(b){ b.classList.remove("active"); b.style.background = ""; b.style.color = ""; });
@@ -2039,13 +2042,9 @@
       if (cat === "urgent") { renderUrgentMatrix(); return; }
       var list = (Reflect.get(PRESETS, cat) || new Array()).slice();
       if (cat === "de") {
-        var arches = new Array("上顎", "下顎", "上下顎");
-        var archBarHtml = '<div style="display:flex; gap:5px; margin-bottom:7px; padding-bottom:6px; border-bottom:1px dashed #cbd5e0;">' +
-          arches.map(function(a) {
-            var act = (deArch === a) ? ' style="background:#2b6cb0; color:#fff; border-color:#1a365d;"' : '';
-            return '<button type="button" class="p-chip"' + act + ' onclick="setDeArch(\'' + a + '\')">' + a + '</button>';
-          }).join("") +
-          '<button type="button" class="p-chip sub" onclick="setDeArch(\'\')">指定なし</button></div>';
+        if (headRight) {
+          headRight.innerHTML = '<button type="button" class="p-chip sub" style="padding:2px 8px; font-size:10.5px;" onclick="setDeArch(\'\')">指定なし</button>';
+        }
         function makeDeBtn(idx, extraGapStyle) {
           var p = list.at(idx);
           if (!p) return "";
@@ -2079,7 +2078,7 @@
           makeDeBtn(12, "") +
         '</div>';
         document.getElementById("preset-area").innerHTML =
-          archBarHtml + row1Html + row2Html + row3Html +
+          row1Html + row2Html + row3Html +
           '<div id="cat-opt-area" style="display:none;"></div>';
         return;
       }
@@ -2194,6 +2193,7 @@
       }
     }
     switchCat("pro", document.getElementById("tab-pro"));
+
 
 
 
