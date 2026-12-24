@@ -212,9 +212,9 @@
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100; }
-    #appt-modal { justify-content: center; padding: 10px; background: rgba(0,0,0,0.38); }
-    #appt-modal .modal-body { width: 96vw; max-width: 900px; max-height: 95vh; padding: 12px 15px; }
-    .appt-2col-grid { display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 10px; align-items: start; }
+    #appt-modal { justify-content: center; padding: 8px; background: rgba(0,0,0,0.38); }
+    #appt-modal .modal-body { width: 97vw; max-width: 980px; max-height: 95vh; padding: 12px 14px; }
+    .appt-2col-grid { display: grid; grid-template-columns: 0.85fr 1.25fr; gap: 10px; align-items: start; }
     @media (max-width: 780px) { .appt-2col-grid { grid-template-columns: 1fr; } }
     .appt-col-pane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
     .existing-next-box { background: #fff5f5; border: 2px solid #fc8181; border-radius: 10px; padding: 7px 9px; }
@@ -617,6 +617,7 @@
         <button type="button" class="btn btn-primary" id="save-appt-btn" disabled style="flex:1.5;">保存する</button>
       </div>
     </div>
+  </div>
   <script>
     (function mountLeftDurBox() {
       var slot = document.getElementById("left-dur-opt-slot");
@@ -631,6 +632,7 @@
             '<button type="button" class="dur-btn" data-min="45" onclick="setDuration(45)">45分</button>' +
             '<button type="button" class="dur-btn" data-min="60" onclick="setDuration(60)">60分</button>' +
           '</div>' +
+
           '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; width:100%;">' +
             '<div id="special-chk-col" style="display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0;">' +
               '<label class="opt-chip" style="margin:0; padding:4px 9px; font-size:12px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">' +
