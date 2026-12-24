@@ -212,30 +212,26 @@
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100; }
-    #appt-modal { justify-content: center; padding: 6px; background: rgba(0,0,0,0.38); }
-    #appt-modal .modal-body { width: 98vw; max-width: 1200px; max-height: 96vh; padding: 10px 12px; }
-    .appt-2col-grid { display: grid; grid-template-columns: 0.68fr 1.32fr; gap: 8px; align-items: start; width: 100%; }
-    @media (max-width: 780px) { .appt-2col-grid { grid-template-columns: 1fr; } }
-    .appt-col-pane { display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow: hidden; }
-    .existing-next-box { background: #fff5f5; border: 2px solid #fc8181; border-radius: 10px; padding: 6px 8px; }
-    .existing-next-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #feb2b2; border-radius: 7px; padding: 4px 7px; margin-top: 4px; font-size: 11.5px; font-weight: 900; color: #1a365d; cursor: pointer; }
+    #appt-modal { justify-content: center; padding: 12px; background: rgba(0,0,0,0.38); }
+    #appt-modal .modal-body { width: 100%; max-width: 560px; max-height: 94vh; padding: 14px 16px; }
+    .existing-next-box { background: #fff5f5; border: 2px solid #fc8181; border-radius: 10px; padding: 7px 9px; margin-bottom: 8px; }
+    .existing-next-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #ffffff; border: 1px solid #feb2b2; border-radius: 7px; padding: 4px 8px; margin-top: 4px; font-size: 12px; font-weight: 900; color: #1a365d; cursor: pointer; }
     .existing-next-item:hover { background: #fffaf0; border-color: #dd6b20; }
     .modal-body { width: 100%; max-width: 640px; max-height: 92vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 20px; padding: 16px; box-shadow: 8px 8px 16px #9fb8b3; }
-    .modal-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding-right: 2px; min-height: 0; }
+    .modal-scroll { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
     .modal-footer { display: flex; gap: 8px; padding-top: 8px; margin-top: 6px; border-top: 1px solid #cbd5e0; flex-shrink: 0; }
-    input[type="text"], input[type="password"], input[type="date"], select, textarea { width: 100%; padding: 6px 8px; border: none; border-radius: 9px; background: #e6f4f1; box-shadow: inset 2px 2px 5px #c4dad5, inset -2px -2px 5px #ffffff; font-size: 13px; color: #2d3748; font-family: inherit; }
+    input[type="text"], input[type="password"], input[type="date"], select, textarea { width: 100%; padding: 7px 9px; border: none; border-radius: 9px; background: #e6f4f1; box-shadow: inset 2px 2px 5px #c4dad5, inset -2px -2px 5px #ffffff; font-size: 13.5px; color: #2d3748; font-family: inherit; }
     textarea { resize: none; line-height: 1.35; }
     .ime-ja { ime-mode: active; }
-    .sec-box { background: #f0f9f7; border-radius: 11px; padding: 7px 9px; margin-bottom: 0; border: 1px solid #cbd5e0; min-width: 0; }
-    .sec-lbl { font-size: 11.5px; font-weight: bold; color: #285e61; margin-bottom: 4px; display: block; }
-    .dental-grid { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 1.5px; margin-bottom: 4px; }
-    .dental-grid.dec-mode { grid-template-columns: repeat(10, minmax(0, 1fr)); }
-    .tooth-btn { padding: 4px 0; font-size: 10.5px; font-weight: bold; border: 1px solid #cbd5e0; background: #fff; border-radius: 4px; cursor: pointer; text-align: center; min-width: 0; }
+    .sec-box { background: #f0f9f7; border-radius: 11px; padding: 8px 10px; margin-bottom: 8px; border: 1px solid #cbd5e0; }
+    .sec-lbl { font-size: 11.5px; font-weight: bold; color: #285e61; margin-bottom: 5px; display: block; }
+    .dental-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin-bottom: 5px; }
+    .dental-grid.dec-mode { grid-template-columns: repeat(10, 1fr); }
+    .tooth-btn { padding: 4px 0; font-size: 11px; font-weight: bold; border: 1px solid #cbd5e0; background: #fff; border-radius: 5px; cursor: pointer; text-align: center; }
     .tooth-btn.active { background: #319795; color: #fff; border-color: #285e61; }
     .tooth-mid { border-right: 2px solid #2d3748 !important; }
     .auth-overlay { position: fixed; inset: 0; background: rgba(26, 54, 93, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
     .auth-box { width: 100%; max-width: 380px; background: #e6f4f1; border-radius: 22px; padding: 22px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); text-align: center; }
-
 
 
 
@@ -421,7 +417,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.1.7　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.1.8　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -434,7 +430,6 @@
   </div>
 
 
-
     
 
   <!-- ここから a-10 -->
@@ -442,7 +437,7 @@
   <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
   <div class="modal" id="appt-modal">
     <div class="modal-body">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; flex-wrap:wrap; flex-shrink:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; flex-shrink:0;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <h3 id="modal-title" style="margin:0; color:#285e61; font-size:17px;">予約の登録</h3>
           <div id="modal-edit-actions" style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -458,74 +453,67 @@
           style="background:#fff; border:1.5px solid #cbd5e0; color:#4a5568; padding:4px 9px;"
           onclick="toggleModalCaution()">⚠️ 要注意：OFF</button>
       </div>
+      <div id="selected-tx-summary" style="background:#ebf8ff; border:1.5px solid #63b3ed; color:#1a365d; padding:5px 9px; border-radius:9px; font-size:12.5px; font-weight:900; margin-bottom:8px; flex-shrink:0; display:flex; align-items:center; gap:6px;">
+        <span style="background:#2b6cb0; color:#fff; font-size:10.5px; padding:1px 6px; border-radius:5px; flex-shrink:0;">選択中</span>
+        <span id="selected-tx-summary-text" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">未選択</span>
+        <button type="button" id="clear-selected-tx-btn" style="display:none; background:#2b6cb0; color:#fff; border:none; border-radius:6px; padding:2px 8px; font-size:11px; font-weight:900; cursor:pointer; flex-shrink:0;" onclick="clearSelectedTx()">選択解除</button>
+      </div>
       <div class="modal-scroll">
-        <div class="appt-2col-grid">
-          <div class="appt-col-pane">
-            <div id="chair-order-box" style="display:none; background:#fffaf0; border:2px solid #ed8936; border-radius:10px; padding:7px 9px; box-shadow:0 2px 6px rgba(221,107,32,0.18);">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px;">
-                <span id="chair-order-title" style="font-size:12px; font-weight:900; color:#c05621;">📋 診療室からの次回指示</span>
-                <span id="chair-order-status" style="font-size:10.5px; font-weight:900; padding:1px 7px; border-radius:5px; background:#dd6b20; color:#fff;">未予約</span>
-              </div>
-              <div id="chair-order-detail" style="font-size:12.5px; font-weight:900; color:#1a365d; margin-bottom:4px; line-height:1.35; white-space:pre-line;"></div>
-              <div id="chair-order-explain" style="display:none; font-size:11.5px; color:#744210; background:#fefcbf; border:1px solid #f6e05e; border-radius:6px; padding:4px 7px; margin-bottom:5px;"></div>
-              <button type="button" id="chair-order-apply-btn" class="btn btn-orange btn-sm" style="width:100%; padding:5px 10px; font-size:12.5px; font-weight:900;" onclick="startNextApptFromChairOrder()">＋ この指示で次回予約を入れる</button>
-            </div>
-
-            <div id="existing-next-box" class="existing-next-box" style="display:none;">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
-                <span style="font-size:11.5px; font-weight:900; color:#c53030;">📅 すでに登録済みの次回予約（重複注意）</span>
-                <span id="existing-next-cnt" style="font-size:10.5px; font-weight:900; background:#e53e3e; color:#fff; padding:1px 6px; border-radius:5px;">1件</span>
-              </div>
-              <div id="existing-next-list"></div>
-            </div>
-            <div class="sec-box">
-              <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-                <div style="flex:1.15; min-width:125px;">
-                  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-                    <label class="sec-lbl" style="margin:0;">ID（英数4桁）</label>
-                    <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:10px; background:#feebc8; color:#744210;" onclick="setTempNewChartId()">初診仮ID</button>
-                  </div>
-                  <input type="text" id="f-chart" maxlength="4" autocapitalize="off" placeholder="例：1234 / xxxx" oninput="onChartInput(this, 'f-name')">
-                </div>
-                <div style="flex:2; min-width:155px;">
-                  <label class="sec-lbl" style="margin-bottom:4px;">患者氏名（数字IDで自動呼出・必須）</label>
-                  <input type="text" id="f-name" lang="ja" inputmode="text" autocapitalize="off" class="ime-ja" placeholder="数字ID入力で自動表示 / 初診は手入力" oninput="checkFormReady()">
-                </div>
-              </div>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <div style="flex:1.25; min-width:125px;">
-                  <label class="sec-lbl" style="margin-bottom:4px;">予約日</label>
-                  <input type="date" id="f-date" onchange="onModalDateChange()">
-                </div>
-                <div style="flex:1; min-width:105px;">
-                  <label class="sec-lbl" style="margin-bottom:4px;">担当枠（レーン）</label>
-                  <select id="f-lane">
-                    <option value="DR1">Dr 1</option>
-                    <option value="DR2">Dr 2</option>
-                    <option value="DR3">Dr 3</option>
-                    <option value="DH1">DH 1</option>
-                    <option value="DH2">DH 2</option>
-                    <option value="DH3">DH 3</option>
-                    <option value="SQUEEZE">⚡ ねじ込み枠</option>
-                    <option value="PRIORITY">🚨 最優先枠</option>
-                  </select>
-                </div>
-                <div style="flex:0.85; min-width:90px;">
-                  <label class="sec-lbl" style="margin-bottom:4px;">開始時間</label>
-                  <select id="f-time"></select>
-                </div>
-              </div>
-            </div>
-
-            <div id="left-dur-opt-slot"></div>
+        <div id="chair-order-box" style="display:none; background:#fffaf0; border:2px solid #ed8936; border-radius:10px; padding:8px 10px; margin-bottom:8px; box-shadow:0 2px 6px rgba(221,107,32,0.18);">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:4px;">
+            <span id="chair-order-title" style="font-size:12px; font-weight:900; color:#c05621;">📋 診療室からの次回指示</span>
+            <span id="chair-order-status" style="font-size:10.5px; font-weight:900; padding:1px 7px; border-radius:5px; background:#dd6b20; color:#fff;">未予約</span>
           </div>
-
-          <div class="appt-col-pane">
-            <div id="selected-tx-summary" style="background:#ebf8ff; border:1.5px solid #63b3ed; color:#1a365d; padding:5px 8px; border-radius:9px; font-size:12.5px; font-weight:900; display:flex; align-items:center; gap:6px;">
-              <span style="background:#2b6cb0; color:#fff; font-size:10.5px; padding:1px 6px; border-radius:5px; flex-shrink:0;">選択中</span>
-              <span id="selected-tx-summary-text" style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">未選択</span>
-              <button type="button" id="clear-selected-tx-btn" style="display:none; background:#2b6cb0; color:#fff; border:none; border-radius:6px; padding:2px 8px; font-size:11px; font-weight:900; cursor:pointer; flex-shrink:0;" onclick="clearSelectedTx()">選択解除</button>
+          <div id="chair-order-detail" style="font-size:13px; font-weight:900; color:#1a365d; margin-bottom:5px; line-height:1.35; white-space:pre-line;"></div>
+          <div id="chair-order-explain" style="display:none; font-size:11.5px; color:#744210; background:#fefcbf; border:1px solid #f6e05e; border-radius:6px; padding:4px 7px; margin-bottom:6px;"></div>
+          <button type="button" id="chair-order-apply-btn" class="btn btn-orange btn-sm" style="width:100%; padding:6px 10px; font-size:12.5px; font-weight:900;" onclick="startNextApptFromChairOrder()">＋ この指示で次回予約を入れる</button>
+        </div>
+        <div id="existing-next-box" class="existing-next-box" style="display:none;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+            <span style="font-size:11.5px; font-weight:900; color:#c53030;">📅 すでに登録済みの次回予約（重複注意）</span>
+            <span id="existing-next-cnt" style="font-size:10.5px; font-weight:900; background:#e53e3e; color:#fff; padding:1px 6px; border-radius:5px;">1件</span>
+          </div>
+          <div id="existing-next-list"></div>
+        </div>
+        <div class="sec-box">
+          <div style="display:flex; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+            <div style="flex:1.15; min-width:130px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+                <label class="sec-lbl" style="margin:0;">ID（英数4桁）</label>
+                <button type="button" class="btn btn-sm" style="padding:2px 6px; font-size:10px; background:#feebc8; color:#744210;" onclick="setTempNewChartId()">初診仮ID</button>
+              </div>
+              <input type="text" id="f-chart" maxlength="4" autocapitalize="off" placeholder="例：1234 / xxxx" oninput="onChartInput(this, 'f-name')">
             </div>
+            <div style="flex:2; min-width:165px;">
+              <label class="sec-lbl" style="margin-bottom:4px;">患者氏名（数字IDで自動呼出・必須）</label>
+              <input type="text" id="f-name" lang="ja" inputmode="text" autocapitalize="off" class="ime-ja" placeholder="数字ID入力で自動表示 / 初診は手入力" oninput="checkFormReady()">
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <div style="flex:1.25; min-width:130px;">
+              <label class="sec-lbl" style="margin-bottom:4px;">予約日</label>
+              <input type="date" id="f-date" onchange="onModalDateChange()">
+            </div>
+            <div style="flex:1; min-width:110px;">
+              <label class="sec-lbl" style="margin-bottom:4px;">担当枠（レーン）</label>
+              <select id="f-lane">
+                <option value="DR1">Dr 1</option>
+                <option value="DR2">Dr 2</option>
+                <option value="DR3">Dr 3</option>
+                <option value="DH1">DH 1</option>
+                <option value="DH2">DH 2</option>
+                <option value="DH3">DH 3</option>
+                <option value="SQUEEZE">⚡ ねじ込み枠</option>
+                <option value="PRIORITY">🚨 最優先枠</option>
+              </select>
+            </div>
+            <div style="flex:0.85; min-width:95px;">
+              <label class="sec-lbl" style="margin-bottom:4px;">開始時間</label>
+              <select id="f-time"></select>
+            </div>
+          </div>
+        </div>
+
 
 
 
@@ -606,6 +594,44 @@
                 <!-- ここから a-12 -->
         <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
         <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+        <div class="sec-box">
+          <span class="sec-lbl">③ 所要時間・特別オプション</span>
+          <div class="dur-row" id="dur-btn-row">
+            <button type="button" class="dur-btn" data-min="10" onclick="setDuration(10)">10分</button>
+            <button type="button" class="dur-btn" data-min="15" onclick="setDuration(15)">15分</button>
+            <button type="button" class="dur-btn active" data-min="30" onclick="setDuration(30)">30分</button>
+            <button type="button" class="dur-btn" data-min="45" onclick="setDuration(45)">45分</button>
+            <button type="button" class="dur-btn" data-min="60" onclick="setDuration(60)">60分</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; width:100%;">
+            <div id="special-chk-col" style="display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0;">
+              <label class="opt-chip" style="margin:0; padding:4px 9px; font-size:12px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">
+                <input type="checkbox" id="f-brothers" style="width:14px; height:14px; margin:0;" onchange="onBrothersChange()">3きょうだいF（縦60分枠）
+              </label>
+              <label class="opt-chip" style="margin:0; padding:4px 9px; font-size:12px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">
+                <input type="checkbox" id="f-squeeze-chk" style="width:14px; height:14px; margin:0;" onchange="onSqueezeChange()">⚡ ねじ込み枠に入れる
+              </label>
+            </div>
+            <button type="button" id="f-side-caution-btn" onclick="toggleModalSideCaution()"
+              style="width:58px; height:58px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:10px; border:2px solid #2b6cb0; background:#90cdf4; color:#1a365d; font-size:11.5px; font-weight:900; line-height:1.2; cursor:pointer; padding:2px; box-shadow:0 2px 4px rgba(0,0,0,0.08); margin-left:auto;">
+              <span>横注意</span><span>OFF</span>
+            </button>
+          </div>
+          <div id="brothers-box" style="display:none; margin-top:8px; padding:8px; background:#fff5f7; border:1px solid #fbb6ce; border-radius:9px;">
+            <div style="font-size:11.5px; font-weight:bold; color:#b83280; margin-bottom:6px;">残り2人分の情報を入力してください</div>
+            <div style="display:flex; gap:6px; margin-bottom:6px;">
+              <input type="text" id="f-chart2" maxlength="4" inputmode="numeric" placeholder="2人目 カルテNo" oninput="onChartInput(this, 'f-name2')" style="flex:1;">
+              <input type="text" id="f-name2" lang="ja" class="ime-ja" placeholder="2人目 患者氏名" style="flex:2;">
+            </div>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="f-chart3" maxlength="4" inputmode="numeric" placeholder="3人目 カルテNo" oninput="onChartInput(this, 'f-name3')" style="flex:1;">
+              <input type="text" id="f-name3" lang="ja" class="ime-ja" placeholder="3人目 患者氏名" style="flex:2;">
+            </div>
+          </div>
+          <div style="margin-top:8px;">
+            <label class="sec-lbl" style="margin-bottom:4px;">備考メモ（注意点など）</label>
+            <input type="text" id="f-note" lang="ja" class="ime-ja" placeholder="例：60分指示など">
+          </div>
         </div>
       </div>
 
@@ -615,53 +641,7 @@
         <button type="button" class="btn btn-primary" id="save-appt-btn" disabled style="flex:1.5;">保存する</button>
       </div>
     </div>
-  <script>
-    (function mountLeftDurBox() {
-      var slot = document.getElementById("left-dur-opt-slot");
-      if (!slot) return;
-      slot.innerHTML =
-        '<div class="sec-box">' +
-          '<span class="sec-lbl">③ 所要時間・特別オプション</span>' +
-          '<div class="dur-row" id="dur-btn-row">' +
-            '<button type="button" class="dur-btn" data-min="10" onclick="setDuration(10)">10分</button>' +
-            '<button type="button" class="dur-btn" data-min="15" onclick="setDuration(15)">15分</button>' +
-            '<button type="button" class="dur-btn active" data-min="30" onclick="setDuration(30)">30分</button>' +
-            '<button type="button" class="dur-btn" data-min="45" onclick="setDuration(45)">45分</button>' +
-            '<button type="button" class="dur-btn" data-min="60" onclick="setDuration(60)">60分</button>' +
-          '</div>' +
-
-          '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; width:100%;">' +
-            '<div id="special-chk-col" style="display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0;">' +
-              '<label class="opt-chip" style="margin:0; padding:4px 9px; font-size:12px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">' +
-                '<input type="checkbox" id="f-brothers" style="width:14px; height:14px; margin:0;" onchange="onBrothersChange()">3きょうだいF（縦60分枠）' +
-              '</label>' +
-              '<label class="opt-chip" style="margin:0; padding:4px 9px; font-size:12px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;">' +
-                '<input type="checkbox" id="f-squeeze-chk" style="width:14px; height:14px; margin:0;" onchange="onSqueezeChange()">⚡ ねじ込み枠に入れる' +
-              '</label>' +
-            '</div>' +
-            '<button type="button" id="f-side-caution-btn" onclick="toggleModalSideCaution()" ' +
-              'style="width:58px; height:58px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:10px; border:2px solid #2b6cb0; background:#90cdf4; color:#1a365d; font-size:11.5px; font-weight:900; line-height:1.2; cursor:pointer; padding:2px; box-shadow:0 2px 4px rgba(0,0,0,0.08); margin-left:auto;">' +
-              '<span>横注意</span><span>OFF</span>' +
-            '</button>' +
-          '</div>' +
-          '<div id="brothers-box" style="display:none; margin-top:6px; padding:7px; background:#fff5f7; border:1px solid #fbb6ce; border-radius:9px;">' +
-            '<div style="font-size:11.5px; font-weight:bold; color:#b83280; margin-bottom:5px;">残り2人分の情報を入力してください</div>' +
-            '<div style="display:flex; gap:6px; margin-bottom:5px;">' +
-              '<input type="text" id="f-chart2" maxlength="4" inputmode="numeric" placeholder="2人目 カルテNo" oninput="onChartInput(this, \'f-name2\')" style="flex:1;">' +
-              '<input type="text" id="f-name2" lang="ja" class="ime-ja" placeholder="2人目 患者氏名" style="flex:2;">' +
-            '</div>' +
-            '<div style="display:flex; gap:6px;">' +
-              '<input type="text" id="f-chart3" maxlength="4" inputmode="numeric" placeholder="3人目 カルテNo" oninput="onChartInput(this, \'f-name3\')" style="flex:1;">' +
-              '<input type="text" id="f-name3" lang="ja" class="ime-ja" placeholder="3人目 患者氏名" style="flex:2;">' +
-            '</div>' +
-          '</div>' +
-          '<div style="margin-top:6px;">' +
-            '<label class="sec-lbl" style="margin-bottom:3px;">備考メモ（注意点など）</label>' +
-            '<input type="text" id="f-note" lang="ja" class="ime-ja" placeholder="例：60分指示など">' +
-          '</div>' +
-        '</div>';
-    })();
-  </script>
+  </div>
 
 
 
@@ -5452,8 +5432,8 @@
 
 
     // ここから a-38----3
-    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
       function getImplantOpInfoAtForPrint(timeStr, list) {
         var tMin = timeToMin(timeStr);
         var src = list || appts;
@@ -5590,10 +5570,9 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.1.7　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.1.8　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
-
 
 
 
