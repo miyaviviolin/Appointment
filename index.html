@@ -399,21 +399,21 @@
       <span id="voice-live-text">🎤 音声聞き取り中... 日時をお話しください（例：「1月15日の10時半」）</span>
       <button type="button" class="btn btn-sm" style="background:#ffffff; color:#c53030; padding:3px 10px; font-weight:900;"
         onclick="stopVoiceDateTimeInput()">✕ 停止</button>
-    </div>
+    </div><!-- close voice-live-banner -->
     <div id="next-appt-banner" style="display:none; align-items:center; justify-content:center; gap:10px; background:#fffaf0; border:2px solid #dd6b20; color:#7b341e; padding:5px 12px; border-radius:10px; font-size:13px; font-weight:bold; margin-bottom:5px; flex-shrink:0;">
       <span id="next-appt-banner-text"></span>
       <button type="button" class="btn btn-sm" style="background:#fed7d7; color:#742a2a; padding:2px 8px;"
         onclick="clearNextApptDraft()">✕ 解除</button>
-    </div>
+    </div><!-- close next-appt-banner -->
     <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
     <div class="main-split">
       <div class="left-pane">
         <div class="board-wrap" id="board-wrap"></div>
-      </div>
-    </div>
+      </div><!-- close left-pane -->
+    </div><!-- close main-split -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.1.8　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.1.9　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -421,9 +421,10 @@
           style="background:#edf2f7; border:1px solid #cbd5e0; color:#2d3748; font-size:11px; padding:3px 8px;">管理・設定</button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()"
           style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
-      </div>
-    </div>
-  </div>
+      </div><!-- close footer-btns -->
+    </div><!-- close footer-bar -->
+  </div><!-- close box -->
+
 
 
 
@@ -1086,16 +1087,30 @@
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var PRESETS = {
       dh: new Array(
-        { name: "メンテ", min: 30, dh: true }, { name: "メンテ", min: 45, dh: true }, { name: "メンテ", min: 60, dh: true },
-        { name: "DH（初回）", min: 60, dh: true }, { name: "DH（初回）", min: 45, dh: true }, { name: "F（フッ素）", min: 30, dh: true }, { name: "P検+SRP", min: 30, dh: true },
+        { name: "メンテ", min: 30, dh: true },
+        { name: "メンテ", min: 45, dh: true },
+        { name: "メンテ", min: 60, dh: true },
+        { name: "DH（初回）", min: 60, dh: true },
+        { name: "DH（初回）", min: 45, dh: true },
+        { name: "F", min: 30, dh: true },
+        { name: "P検+SRP", min: 30, dh: true },
         { name: "SRP", min: 30, dh: true },
-        { name: "+Sp", sub: true }, { name: "+F", sub: true }, { name: "+Hys", sub: true }, { name: "+シーラント", sub: true },
-        { name: "+X-p(D)", sub: true }, { name: "+X-p(P)", sub: true }, { name: "+PDadj", sub: true }, { name: "+FDadj", sub: true }
+        { name: "ブラッシング", min: 30, dh: true },
+        { name: "+Sp", sub: true },
+        { name: "+F", sub: true },
+        { name: "+Hys", sub: true },
+        { name: "+シーラント", sub: true },
+        { name: "+X-p(D)", sub: true },
+        { name: "+X-p(P)", sub: true },
+        { name: "+PDadj", sub: true },
+        { name: "+FDadj", sub: true }
       ),
       rct: new Array(
-        { name: "抜髄", min: 30 }, { name: "除去・抜髄", min: 30 }, { name: "感根処", min: 30 },
-        { name: "RCT", min: 30 }, { name: "RCT②", min: 10 }, { name: "できればRCF", min: 30 },
-        { name: "CR", min: 30 }, { name: "C処", min: 30 }, { name: "ムシバ", min: 30 }, { name: "治療", min: 30 },
+        { name: "抜髄", min: 30 }, { name: "除去・抜髄", min: 30 },
+        { name: "感根処", min: 30 }, { name: "RCT", min: 30 },
+        { name: "RCT②", min: 10 }, { name: "できればRCF", min: 30 },
+        { name: "CR", min: 30 }, { name: "C処", min: 30 },
+        { name: "ムシバ", min: 30 }, { name: "治療", min: 30 },
         { name: "+Xp説明", sub: true }, { name: "+シンマ有", sub: true }
       ),
       surg: new Array(
@@ -1112,7 +1127,7 @@
         { name: "インプラント相談", min: 30 },
         { name: "シムプラント説明", min: 30 }
       ),
-            de: new Array(
+      de: new Array(
         { name: "個人トレー用imp", min: 30 },
         { name: "PD-Cimp", min: 30, needTaigo: true },
         { name: "FD-Cimp", min: 30, needTaigo: true },
@@ -1142,11 +1157,12 @@
         { name: "W確認", min: 30 }
       ),
       short: new Array(
-        { name: "Hys処", min: 10 }, { name: "Sp", min: 10 }, { name: "抜糸", min: 10 },
-        { name: "RCT②", min: 10 }, { name: "ようす", min: 10 }, { name: "カクニン", min: 10 },
+        { name: "Hys処", min: 10 }, { name: "Sp", min: 10 },
+        { name: "抜糸", min: 10 }, { name: "RCT②", min: 10 },
+        { name: "ようす", min: 10 }, { name: "カクニン", min: 10 },
         { name: "pick up", min: 10 }, { name: "De返却", min: 10 }
       ),
-            dec: new Array(
+      dec: new Array(
         { name: "生切", min: 30, dec: true, row: 1 },
         { name: "RCT②", min: 10, dec: true, row: 1 },
         { name: "根充", min: 30, dec: true, row: 1 },
@@ -1159,21 +1175,22 @@
       )
     };
 
-          var URGENT_TREE = {
+    var URGENT_TREE = {
       "みてほしい": { min: 30, subs: { "むしば": null, "義歯": null, "咬合": null, "粘膜系": null, "全体": null } },
       "検診": { min: 30, subs: { "のみ": null, "ひっかかった": null } },
       "相談": { min: 30, subs: { "矯正": null, "義歯": null, "治療全般": null } },
       "トラブル": {
         min: 15,
         subs: {
-          "折れた": ["歯", "義歯", "その他"],
-          "欠けた": ["歯", "義歯", "副子", "その他"],
-          "割れた": ["歯", "義歯", "副子", "その他"],
-          "抜けた・外れた": ["歯", "人工歯", "補綴物", "ワイヤー", "その他（矯正系）"],
-          "とれた": ["仮着中", "Tec", "金属", "詰め物", "差し歯", "歯？"]
+          "折れた": new Array("歯", "義歯", "その他"),
+          "欠けた": new Array("歯", "義歯", "副子", "その他"),
+          "割れた": new Array("歯", "義歯", "副子", "その他"),
+          "抜けた・外れた": new Array("歯", "人工歯", "補綴物", "ワイヤー", "その他（矯正系）"),
+          "とれた": new Array("仮着中", "Tec", "金属", "詰め物", "差し歯", "歯？")
         }
       }
     };
+
 
 
 
@@ -1606,8 +1623,8 @@
 
       
         // ここから a-20
-             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+             // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var CAT_NAMES = {
       dh: "DH処置", pro: "補綴・印象", rct: "根治・充填", surg: "外科",
       de: "義歯", tmj: "TMJ", wh: "W", urgent: "急患", short: "短時間", dec: "乳歯処置"
@@ -1616,8 +1633,9 @@
     function detectCatFromTreatment(txStr, laneStr) {
       var t = String(txStr || "");
       if (!t) return (String(laneStr || "").indexOf("DH") === 0) ? "dh" : "pro";
-      if (/メンテ|DH（初回）|F（フッ素）|P検|SRP|ブラッシング/.test(t)) return "dh";
-      if (/CAD|ファイバーコア|Tec|TEk|Br|前ソ|\bIn\b|冠|imp|Set|set/i.test(t) && !/個人トレー|PD-Cimp|FD-Cimp|BT|TF|義歯|インプラント|副子|Wトレー/.test(t)) return "pro";
+      if (/メンテ|DH（初回）|F（フッ素）|(?:^|\s)F(?:\s|$)|P検|SRP|ブラッシング/.test(t)) return "dh";
+      if (/CAD|ファイバーコア|Tec|TEk|Br|前ソ|\bIn\b|冠|imp|Set|set/i.test(t) &&
+          !/個人トレー|PD-Cimp|FD-Cimp|BT|TF|義歯|インプラント|副子|Wトレー/.test(t)) return "pro";
       if (/抜髄|感根処|RCT|RCF|CR|C処|ムシバ/.test(t)) return "rct";
       if (/Ext|抜歯|インプラント|10N|オーバーホール|X-p/.test(t)) return "surg";
       if (/個人トレー|PD-Cimp|FD-Cimp|BT|TF|完成|Adj|De新製|Deハセツ/.test(t)) return "de";
@@ -1627,7 +1645,6 @@
       if (/Hys処|Sp|sp|抜糸|ようす|カクニン/.test(t)) return "short";
       return (String(laneStr || "").indexOf("DH") === 0) ? "dh" : "pro";
     }
-
     function updateSelectedTxBadge() {
       var box = document.getElementById("selected-tx-summary");
       var txtEl = document.getElementById("selected-tx-summary-text");
@@ -1646,7 +1663,7 @@
         if (clrBtn) clrBtn.style.display = "none";
         return;
       }
-      var catLabel = CAT_NAMES[currentCat] || "";
+      var catLabel = Reflect.get(CAT_NAMES, currentCat) || "";
       txtEl.innerText = (catLabel ? (catLabel + "　") : "") + txVal;
       box.style.background = "#ebf8ff";
       box.style.borderColor = "#3182ce";
@@ -1669,7 +1686,6 @@
       updateSelectedTxBadge();
       checkFormReady();
     }
-
     function setTreatmentWithStep(txt) {
       var txEl = document.getElementById("f-treatment");
       var curPart = formatTeethLabel();
@@ -1714,7 +1730,6 @@
       updateSelectedTxBadge();
       checkFormReady();
     }
-
 
 
 
@@ -2405,7 +2420,7 @@
       var tx = String(a.treatment || "");
       var nt = String(a.note || "");
       if (nt.indexOf("【担当DH:") !== -1) return true;
-      return /メンテ|DH（初回）|F（フッ素）|P検|SRP/.test(tx);
+      return /メンテ|DH（初回）|F（フッ素）|(?:^|\s)F(?:\s|$)|P検|SRP|ブラッシング/.test(tx);
     }
 
     function onDragStartAppt(ev, id) {
@@ -2628,6 +2643,7 @@
       if (zone === "lunch") return { dr: 0, dh: dhSlotsLunch };
       return { dr: drSlotsAm, dh: dhSlotsAm };
     }
+
 
 
 
@@ -4967,7 +4983,7 @@
         );
       }
 
-      var isDhTx = /メンテ|DH（初回）|F（フッ素）|P検|SRP/.test(txText) ||
+      var isDhTx = /メンテ|DH（初回）|F（フッ素）|(?:^|\s)F(?:\s|$)|P検|SRP|ブラッシング/.test(txText) ||
         selectedDhStaffs.length > 0;
       if (isDhTx && saveLane.indexOf("DR") === 0) {
         var keepInDr = confirm(
@@ -5109,7 +5125,6 @@
       } else if (wasNextAppt) {
         clearNextApptDraft();
       }
-
       if (reschedDraft) {
         reschedDraft = null;
         updateNextApptBanner();
@@ -5323,7 +5338,7 @@
       var dhName = dhMatch ? dhMatch.at(1) : "";
       var showAsDh = isDhTreatmentCard(a);
       var drColorCls = "appt-dr" + (isSideCaution ? " appt-dr-side" : "") + (isDrDim ? " appt-dr-dim" : "");
-      var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? "appt-dh appt-dh-blue" : "appt-dh");
+      var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? " appt-dh appt-dh-blue" : "appt-dh");
       var baseColorCls = a.is_brothers ? "appt-bro" : (showAsDh ? dhColorCls : drColorCls);
       var cardCls = "appt-card " + baseColorCls + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "");
       var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
@@ -5355,6 +5370,7 @@
       }
       if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
       if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
+
 
       
 
@@ -5405,8 +5421,8 @@
 
 
     // ここから a-38----3
-    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
       function getImplantOpInfoAtForPrint(timeStr, list) {
         var tMin = timeToMin(timeStr);
         var src = list || appts;
@@ -5543,7 +5559,7 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.1.8　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.1.9　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
