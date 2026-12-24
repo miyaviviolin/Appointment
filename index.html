@@ -413,7 +413,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.1.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.1.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -424,7 +424,6 @@
       </div>
     </div>
   </div>
-
 
 
   <!-- ここから a-10 -->
@@ -2390,6 +2389,7 @@
       if (!a) return false;
       var ln = String(a.lane || "");
       if (ln.indexOf("DH") === 0) return true;
+      if (ln.indexOf("DR") === 0) return false;
       var tx = String(a.treatment || "");
       var nt = String(a.note || "");
       if (nt.indexOf("【担当DH:") !== -1) return true;
@@ -3856,11 +3856,17 @@
           "）｜希望の空き枠をクリックすると日時変更されます";
         bar.style.display = "flex";
       } else if (nextApptDraft) {
-        var headLabel = nextApptDraft.chair_order
-          ? "📤 次回指示連動待機中："
+        var ordObj = nextApptDraft.chair_order;
+        var headLabel = ordObj
+          ? (ordObj.isSecond ? "📤 次回指示（2件目）待機中：" : "📤 次回指示連動待機中：")
           : (nextApptDraft.srp_chain ? "📋 連続SRP予約待機中：" : "📋 次回予約待機中：");
+        var ordInfo = ordObj
+          ? ("【" + (ordObj.role === "DH" ? "DH枠" : "Dr枠") + "/" +
+             ordObj.duration + "分 " + ordObj.tx + "】 ")
+          : "";
         txt.innerText = headLabel + nextApptDraft.chart_no + " " +
-          nextApptDraft.patient_name + " 様（希望の空き枠をクリックすると内容が自動入力されます）";
+          nextApptDraft.patient_name + " 様 " + ordInfo +
+          "（希望の空き枠をクリックすると内容が自動入力されます）";
         bar.style.display = "flex";
       } else {
         bar.style.display = "none";
@@ -3910,7 +3916,6 @@
         document.getElementById("f-time").value = prevTime;
       }
     }
-
     async function openNewModal(timeStr, laneStr) {
       await syncBeforeAction();
       if (reschedDraft) {
@@ -3984,14 +3989,16 @@
       } else {
         updateCatTabsLock();
       }
-
       document.getElementById("tx-step-lbl").innerText = chairOrd
-        ? "② 診療室からの次回指示（自動入力済・編集可）"
+        ? (chairOrd.isSecond
+            ? "② 診療室からの次回指示【2件目】（自動入力済・編集可）"
+            : "② 診療室からの次回指示（自動入力済・編集可）")
         : (isSrpChain ? "② 連続SRP予約（部位を選んで保存）" : "② 処置内容プリセット（タップで入力）");
       document.getElementById("add-second-tx-btn").style.display = "none";
       document.getElementById("modal-title").innerText =
-        (chairOrd ? "次回指示からの予約登録（" :
-          (isSrpChain ? "連続SRP予約の登録（" : (draft ? "次回予約の登録（" : "新規予約の登録（"))) +
+        (chairOrd
+          ? (chairOrd.isSecond ? "次回指示【2件目】の予約登録（" : "次回指示からの予約登録（")
+          : (isSrpChain ? "連続SRP予約の登録（" : (draft ? "次回予約の登録（" : "新規予約の登録（"))) +
         formatDateWithDow(curDate) + "）";
       document.getElementById("f-next-appt-btn").style.display = "none";
       document.getElementById("f-reschedule-btn").style.display = "none";
@@ -4044,6 +4051,7 @@
 
 
 
+
     // ここから a-33
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
@@ -4051,6 +4059,7 @@
     var modalDhRibbon = "";
     var modalDrDimFlag = false;
     var currentModalChairOrder = null;
+    var currentModalChairOrder2 = null;
 
     function findPairedSameDayDhAppt(srcId, srcDate, chartNo, ptName) {
       var srcObj = appts.find(function(x) { return x.id === srcId; });
@@ -4082,6 +4091,20 @@
       };
     }
 
+    function parseChairOrder2FromNote(rawNote) {
+      var txt = String(rawNote || "");
+      var m = txt.match(/【次回指示2(済?):(DR|DH)\/(\d+)分】([^\n（]+)/);
+      if (!m) return null;
+      return {
+        isDone: m.at(1) === "済",
+        role: m.at(2),
+        duration: Number(m.at(3) || 30),
+        tx: String(m.at(4) || "").trim(),
+        explain: "",
+        rawTag: m.at(0)
+      };
+    }
+
     function startNextApptFromChairOrder() {
       if (!currentModalChairOrder) return;
       var chart = document.getElementById("f-chart").value.trim();
@@ -4103,13 +4126,25 @@
           role: currentModalChairOrder.role,
           duration: currentModalChairOrder.duration,
           tx: currentModalChairOrder.tx,
-          explain: currentModalChairOrder.explain
-        }
+          explain: currentModalChairOrder.explain,
+          isSecond: false
+        },
+        chair_order_2: currentModalChairOrder2
+          ? {
+              role: currentModalChairOrder2.role,
+              duration: currentModalChairOrder2.duration,
+              tx: currentModalChairOrder2.tx,
+              explain: "",
+              isSecond: true
+            }
+          : null
       };
       updateNextApptBanner();
-      if (pairedDh) {
-        var bTxt = document.getElementById("next-appt-banner-text");
-        if (bTxt) {
+      var bTxt = document.getElementById("next-appt-banner-text");
+      if (bTxt) {
+        if (currentModalChairOrder2) {
+          bTxt.innerText += " ｜ ※確定後、続けて2件目（" + currentModalChairOrder2.tx + "）の予約待機に入ります";
+        } else if (pairedDh) {
           bTxt.innerText += " ｜ ※確定後、同日 " + pairedDh.start_time + " のDH予約画面も続けて開きます";
         }
       }
@@ -4117,6 +4152,10 @@
     }
 
     function startNextApptFromCurrent() {
+      if (currentModalChairOrder) {
+        startNextApptFromChairOrder();
+        return;
+      }
       var chart = document.getElementById("f-chart").value.trim();
       var name = document.getElementById("f-name").value.trim();
       if (!chart && !name) return;
@@ -4271,7 +4310,9 @@
       selectedDhStaffs = new Array();
       var rawNoteStr = String(a.note || "");
       currentModalChairOrder = parseChairOrderFromNote(rawNoteStr);
+      currentModalChairOrder2 = parseChairOrder2FromNote(rawNoteStr);
       var cBox = document.getElementById("chair-order-box");
+      var nextBtnEl = document.getElementById("f-next-appt-btn");
       if (cBox) {
         if (currentModalChairOrder) {
           cBox.style.display = "block";
@@ -4283,8 +4324,12 @@
             stEl.style.background = currentModalChairOrder.isDone ? "#718096" : "#dd6b20";
           }
           var roleTxt = currentModalChairOrder.role === "DH" ? "DH枠" : "Dr枠";
-          document.getElementById("chair-order-detail").innerText =
-            "【" + roleTxt + " ／ " + currentModalChairOrder.duration + "分】 " + currentModalChairOrder.tx;
+          var detailLine = "【" + roleTxt + " ／ " + currentModalChairOrder.duration + "分】 " + currentModalChairOrder.tx;
+          if (currentModalChairOrder2) {
+            var r2Txt = currentModalChairOrder2.role === "DH" ? "DH枠" : "Dr枠";
+            detailLine += "\n【2件目：" + r2Txt + " ／ " + currentModalChairOrder2.duration + "分】 " + currentModalChairOrder2.tx;
+          }
+          document.getElementById("chair-order-detail").innerText = detailLine;
           var exEl = document.getElementById("chair-order-explain");
           if (currentModalChairOrder.explain) {
             exEl.style.display = "block";
@@ -4294,12 +4339,22 @@
           }
           var apBtn = document.getElementById("chair-order-apply-btn");
           if (apBtn) {
-            apBtn.innerText = currentModalChairOrder.isDone
-              ? "＋ もう一度この指示で次回予約を入れる"
-              : "＋ この指示で次回予約を入れる";
+            if (currentModalChairOrder2) {
+              apBtn.innerText = "＋ 2件の指示を順番に予約する";
+            } else {
+              apBtn.innerText = currentModalChairOrder.isDone
+                ? "＋ もう一度この指示で次回予約を入れる"
+                : "＋ この指示で次回予約を入れる";
+            }
+          }
+          if (nextBtnEl) {
+            nextBtnEl.innerText = currentModalChairOrder2
+              ? "＋ 次回予約へ（2件連続）"
+              : "＋ 次回予約へ（指示反映）";
           }
         } else {
           cBox.style.display = "none";
+          if (nextBtnEl) nextBtnEl.innerText = "＋ 次回予約へ";
         }
       }
       modalCautionFlag = (rawNoteStr.indexOf("【要注意】") !== -1);
@@ -4322,7 +4377,7 @@
       txStep = 1; firstTxLine = ""; currentSegmentHasTx = Boolean(a.treatment);
       document.getElementById("tx-step-lbl").innerText = "② 処置内容プリセット（タップで入力）";
       document.getElementById("modal-title").innerText = "予約内容の変更・削除";
-      document.getElementById("f-next-appt-btn").style.display = "inline-block";
+      if (nextBtnEl) nextBtnEl.style.display = "inline-block";
       document.getElementById("f-reschedule-btn").style.display = "inline-block";
       document.getElementById("del-appt-btn").style.display = "inline-block";
       var targetDs = a.date || curDate;
@@ -4345,6 +4400,8 @@
         if (ln.indexOf("【DH青帯】") === 0) return;
         if (ln.indexOf("【次回指示:") === 0) return;
         if (ln.indexOf("【次回指示済:") === 0) return;
+        if (ln.indexOf("【次回指示2:") === 0) return;
+        if (ln.indexOf("【次回指示2済:") === 0) return;
         if (ln.indexOf("【診療記録】") === 0) return;
         if (ln.indexOf("② ") === 0) {
           var p2 = ln.slice(2).split(" ");
@@ -4819,6 +4876,8 @@
           String(origObj.note).split("\n").forEach(function(ln) {
             if (ln.indexOf("【次回指示:") === 0 ||
                 ln.indexOf("【次回指示済:") === 0 ||
+                ln.indexOf("【次回指示2:") === 0 ||
+                ln.indexOf("【次回指示2済:") === 0 ||
                 ln.indexOf("【診療記録】") === 0) {
               noteLines.push(ln);
             }
@@ -4931,6 +4990,7 @@
       if (!editingId && nextApptDraft && nextApptDraft.chair_order &&
           nextApptDraft.source_appt_id) {
         var srcId = nextApptDraft.source_appt_id;
+        var isSecOrd = Boolean(nextApptDraft.chair_order.isSecond);
         var srcAppt = appts.find(function(x) { return x.id === srcId; });
         var srcNote = srcAppt ? String(srcAppt.note || "") : "";
         if (!srcNote) {
@@ -4940,25 +5000,51 @@
             if (sRows && sRows.at(0)) srcNote = String(sRows.at(0).note || "");
           }
         }
-        if (srcNote && srcNote.indexOf("【次回指示:") !== -1) {
-          var doneNote = srcNote.replace(/【次回指示:/g, "【次回指示済:");
-          await api("/appointments?id=eq." + srcId, {
-            method: "PATCH",
-            body: JSON.stringify({ note: doneNote })
-          });
+        if (srcNote) {
+          var doneNote = isSecOrd
+            ? srcNote.replace(/【次回指示2:/g, "【次回指示2済:")
+            : srcNote.replace(/【次回指示:/g, "【次回指示済:");
+          if (doneNote !== srcNote) {
+            await api("/appointments?id=eq." + srcId, {
+              method: "PATCH",
+              body: JSON.stringify({ note: doneNote })
+            });
+          }
         }
       }
       var isReturnPt = /^\d+$/.test(chartVal);
       var wasNextAppt = Boolean(!editingId && nextApptDraft);
-      var pairedDhId = (wasNextAppt && nextApptDraft.paired_dh_appt_id)
+      var nextQueuedOrd2 = (wasNextAppt && nextApptDraft.chair_order_2)
+        ? nextApptDraft.chair_order_2 : null;
+      var pairedDhId = (wasNextAppt && !nextQueuedOrd2 && nextApptDraft.paired_dh_appt_id)
         ? nextApptDraft.paired_dh_appt_id : null;
-      var pairedDhDate = (wasNextAppt && nextApptDraft.paired_dh_date)
+      var pairedDhDate = (wasNextAppt && !nextQueuedOrd2 && nextApptDraft.paired_dh_date)
         ? nextApptDraft.paired_dh_date : "";
       var canChainSrp = wasNextAppt && !nextApptDraft.chair_order &&
         isReturnPt &&
         (txText.indexOf("P検+SRP") !== -1 || nextApptDraft.srp_chain);
 
-      if (canChainSrp && confirm("次のSRPも予約しますか？")) {
+      if (nextQueuedOrd2) {
+        nextApptDraft = {
+          chart_no: nextApptDraft.chart_no,
+          patient_name: nextApptDraft.patient_name,
+          prev_tx: txText,
+          caution: nextApptDraft.caution,
+          dh_staffs: (nextApptDraft.dh_staffs || new Array()).slice(),
+          source_appt_id: nextApptDraft.source_appt_id,
+          paired_dh_appt_id: nextApptDraft.paired_dh_appt_id,
+          paired_dh_date: nextApptDraft.paired_dh_date,
+          chair_order: nextQueuedOrd2,
+          chair_order_2: null
+        };
+        updateNextApptBanner();
+        if (nextApptDraft.paired_dh_appt_id) {
+          var bTxt2 = document.getElementById("next-appt-banner-text");
+          if (bTxt2) {
+            bTxt2.innerText += " ｜ ※2件目確定後、同日のDH予約画面も続けて開きます";
+          }
+        }
+      } else if (canChainSrp && confirm("次のSRPも予約しますか？")) {
         nextApptDraft = {
           chart_no: chartVal,
           patient_name: nameVal,
@@ -5018,6 +5104,7 @@
       document.getElementById("appt-modal").style.display = "none";
       await loadAll(false, true);
     };
+
 
 
 
@@ -5403,9 +5490,10 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.1.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.1.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
+
 
 
 
