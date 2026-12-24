@@ -413,7 +413,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.1.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.1.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -424,7 +424,6 @@
       </div>
     </div>
   </div>
-
 
 
 
@@ -4046,12 +4045,28 @@
 
 
     // ここから a-33
-          // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-          // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+          // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+          // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var reschedWeekOffset = 0;
     var modalDhRibbon = "";
     var modalDrDimFlag = false;
     var currentModalChairOrder = null;
+
+    function findPairedSameDayDhAppt(srcId, srcDate, chartNo, ptName) {
+      var srcObj = appts.find(function(x) { return x.id === srcId; });
+      if (srcObj && isDhTreatmentCard(srcObj)) return null;
+      var normChart = String(chartNo || "").trim().toUpperCase();
+      var normName = compactPtName(ptName);
+      return appts.find(function(x) {
+        if (x.id === srcId || x.lane === "VISITOR") return false;
+        if (x.date !== srcDate) return false;
+        if (!isDhTreatmentCard(x)) return false;
+        var xc = String(x.chart_no || "").trim().toUpperCase();
+        var xn = compactPtName(x.patient_name);
+        if (normChart && /^\d+$/.test(normChart) && xc === normChart) return true;
+        return Boolean(normName && xn === normName);
+      }) || null;
+    }
 
     function parseChairOrderFromNote(rawNote) {
       var txt = String(rawNote || "");
@@ -4072,6 +4087,8 @@
       var chart = document.getElementById("f-chart").value.trim();
       var name = document.getElementById("f-name").value.trim();
       if (!chart && !name) return;
+      var srcDate = document.getElementById("f-date").value || curDate;
+      var pairedDh = findPairedSameDayDhAppt(editingId, srcDate, chart, name);
       reschedDraft = null;
       nextApptDraft = {
         chart_no: chart,
@@ -4080,6 +4097,8 @@
         caution: modalCautionFlag,
         dh_staffs: selectedDhStaffs.slice(),
         source_appt_id: editingId,
+        paired_dh_appt_id: pairedDh ? pairedDh.id : null,
+        paired_dh_date: pairedDh ? pairedDh.date : "",
         chair_order: {
           role: currentModalChairOrder.role,
           duration: currentModalChairOrder.duration,
@@ -4088,6 +4107,12 @@
         }
       };
       updateNextApptBanner();
+      if (pairedDh) {
+        var bTxt = document.getElementById("next-appt-banner-text");
+        if (bTxt) {
+          bTxt.innerText += " ｜ ※確定後、同日 " + pairedDh.start_time + " のDH予約画面も続けて開きます";
+        }
+      }
       document.getElementById("appt-modal").style.display = "none";
     }
 
@@ -4095,6 +4120,8 @@
       var chart = document.getElementById("f-chart").value.trim();
       var name = document.getElementById("f-name").value.trim();
       if (!chart && !name) return;
+      var srcDate = document.getElementById("f-date").value || curDate;
+      var pairedDh = findPairedSameDayDhAppt(editingId, srcDate, chart, name);
       reschedDraft = null;
       nextApptDraft = {
         chart_no: chart,
@@ -4102,6 +4129,8 @@
         prev_tx: document.getElementById("f-treatment").value.trim(),
         caution: modalCautionFlag,
         dh_staffs: selectedDhStaffs.slice(),
+        paired_dh_appt_id: pairedDh ? pairedDh.id : null,
+        paired_dh_date: pairedDh ? pairedDh.date : "",
         is_brothers: document.getElementById("f-brothers").checked,
         chart2: document.getElementById("f-chart2").value.trim(),
         name2: document.getElementById("f-name2").value.trim(),
@@ -4109,6 +4138,12 @@
         name3: document.getElementById("f-name3").value.trim()
       };
       updateNextApptBanner();
+      if (pairedDh) {
+        var bTxt = document.getElementById("next-appt-banner-text");
+        if (bTxt) {
+          bTxt.innerText += " ｜ ※確定後、同日 " + pairedDh.start_time + " のDH予約画面も続けて開きます";
+        }
+      }
       document.getElementById("appt-modal").style.display = "none";
     }
     async function renderReschedDensityHeatmap() {
@@ -4893,7 +4928,6 @@
           }
         }
       } catch (e) {}
-
       if (!editingId && nextApptDraft && nextApptDraft.chair_order &&
           nextApptDraft.source_appt_id) {
         var srcId = nextApptDraft.source_appt_id;
@@ -4916,6 +4950,10 @@
       }
       var isReturnPt = /^\d+$/.test(chartVal);
       var wasNextAppt = Boolean(!editingId && nextApptDraft);
+      var pairedDhId = (wasNextAppt && nextApptDraft.paired_dh_appt_id)
+        ? nextApptDraft.paired_dh_appt_id : null;
+      var pairedDhDate = (wasNextAppt && nextApptDraft.paired_dh_date)
+        ? nextApptDraft.paired_dh_date : "";
       var canChainSrp = wasNextAppt && !nextApptDraft.chair_order &&
         isReturnPt &&
         (txText.indexOf("P検+SRP") !== -1 || nextApptDraft.srp_chain);
@@ -4937,12 +4975,30 @@
         reschedDraft = null;
         updateNextApptBanner();
       }
-
       clearDayCache(curDate);
       clearDayCache(targetDate);
+      if (pairedDhDate) clearDayCache(pairedDhDate);
       modalDhRibbon = "";
       modalDrDimFlag = false;
       document.getElementById("appt-modal").style.display = "none";
+
+      if (pairedDhId && pairedDhDate) {
+        curDate = pairedDhDate;
+        var cEl2 = document.getElementById("cur-date");
+        if (cEl2) cEl2.value = curDate;
+        if (typeof syncDateDisplay === "function") syncDateDisplay();
+        await loadAll(false, true);
+        var dhApptObj = appts.find(function(x) { return x.id === pairedDhId; });
+        if (dhApptObj) {
+          openEditModal(pairedDhId);
+          var mTitleEl = document.getElementById("modal-title");
+          if (mTitleEl) {
+            mTitleEl.innerText = "🦷 続けて同日のDH予約確認・次回予約";
+          }
+          return;
+        }
+      }
+
       if (targetDate !== curDate) {
         selectSearchAppt(targetDate, savedId);
       } else {
@@ -4962,8 +5018,6 @@
       document.getElementById("appt-modal").style.display = "none";
       await loadAll(false, true);
     };
-
-
 
 
 
@@ -5349,7 +5403,7 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.1.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.1.4　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
