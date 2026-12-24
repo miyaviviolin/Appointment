@@ -413,7 +413,7 @@
     </div>
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.1.7　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.1.8　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -1108,9 +1108,10 @@
         { name: "10N", min: 30 },
         { name: "オーバーホール", min: 30 },
         { name: "X-p", min: 30 },
-        { name: "sp", min: 10 }
+        { name: "sp", min: 10 },
+        { name: "インプラント相談", min: 30 },
+        { name: "シムプラント説明", min: 30 }
       ),
-
             de: new Array(
         { name: "個人トレー用imp", min: 30 },
         { name: "PD-Cimp", min: 30, needTaigo: true },
@@ -2005,9 +2006,12 @@
     }
 
 
-     // ここから a-22-2
-           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+
+
+
+           // ここから a-22-2
+           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var DH_ORDER = new Array("菊永", "姫子松", "山下", "大西", "寺田", "矢形", "中村");
     function sortDhNames(arr) {
       return arr.slice().sort(function(a, b) {
@@ -2070,7 +2074,6 @@
       renderDhStaffPicker(true);
     }
     var dePdCimpMode = false;
-
     function renderRctMatrix() {
       var preAct = (rctSel.pre === "除去") ? " active-chip" : "";
       var headRight = document.getElementById("minor-head-right");
@@ -2198,7 +2201,6 @@
           '<div id="cat-opt-area" style="display:none;"></div>';
         return;
       }
-
       if (cat === "surg") {
         var leftItems = new Array(
           { idx: 1, lbl: "インプラント1次" },
@@ -2213,6 +2215,11 @@
           { idx: 8, lbl: "X-p" },
           { idx: 9, lbl: "sp(10)" }
         );
+        var impConsultRow =
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-top:5px;">' +
+            '<button type="button" class="p-chip" style="width:100%; text-align:center; padding:6px 3px;" onclick="applyPresetObj(\'surg\',10)">インプラント相談</button>' +
+            '<button type="button" class="p-chip" style="width:100%; text-align:center; padding:6px 3px;" onclick="applyPresetObj(\'surg\',11)">シムプラント説明</button>' +
+          '</div>';
         var leftHtml = leftItems.map(function(it) {
           return '<button type="button" class="p-chip" style="width:100%; text-align:center;" onclick="applyPresetObj(\'surg\',' + it.idx + ')">' + it.lbl + '</button>';
         }).join("");
@@ -2225,6 +2232,7 @@
             '<div><button type="button" class="p-chip surg-ext-big" onclick="applyPresetObj(\'surg\',0)">Ext</button></div>' +
           '</div>' +
           '<div class="surg-bottom-grid">' + botHtml + '</div>' +
+          impConsultRow +
           '<div id="cat-opt-area" style="display:none;"></div>';
         return;
       }
@@ -2258,7 +2266,6 @@
           '</div>';
         return;
       }
-
       if (cat === "dec") {
         var row1 = list.filter(function(p){ return p.row === 1; });
         var row2 = list.filter(function(p){ return p.row === 2; });
@@ -5398,8 +5405,8 @@
 
 
     // ここから a-38----3
-    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
       function getImplantOpInfoAtForPrint(timeStr, list) {
         var tMin = timeToMin(timeStr);
         var src = list || appts;
@@ -5536,7 +5543,7 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.1.7　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.1.8　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
