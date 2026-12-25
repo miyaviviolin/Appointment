@@ -419,7 +419,7 @@
     </div><!-- close main-split -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.3.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.3.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -554,7 +554,50 @@
             <div class="dental-grid" id="lower-teeth"></div>
             <div style="font-size:13px; font-weight:bold; color:#2b6cb0;">選択部位：<span id="part-preview" class="dental-sym" style="font-size:15px;">なし</span></div>
           </div><!-- close part-sec-box -->
+          <div class="sec-box">
+            <span class="sec-lbl">③ 所要時間・特別オプション</span>
+            <div class="dur-row" id="dur-btn-row">
+              <button type="button" class="dur-btn" data-min="10" onclick="setDuration(10)">10分</button>
+              <button type="button" class="dur-btn" data-min="15" onclick="setDuration(15)">15分</button>
+              <button type="button" class="dur-btn active" data-min="30" onclick="setDuration(30)">30分</button>
+              <button type="button" class="dur-btn" data-min="45" onclick="setDuration(45)">45分</button>
+              <button type="button" class="dur-btn" data-min="60" onclick="setDuration(60)">60分</button>
+            </div><!-- close dur-btn-row -->
+
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; width:100%;">
+              <div id="special-chk-col" style="display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0;">
+                <label class="opt-chip" style="margin:0; padding:5px 10px; font-size:12.5px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" id="f-brothers" style="width:14px; height:14px; margin:0;" onchange="onBrothersChange()">3きょうだいF（縦60分枠）</label>
+                <label class="opt-chip" style="margin:0; padding:5px 10px; font-size:12.5px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" id="f-squeeze-chk" style="width:14px; height:14px; margin:0;" onchange="onSqueezeChange()">⚡ ねじ込み枠に入れる</label>
+              </div><!-- close special-chk-col -->
+              <button type="button" id="f-side-caution-btn" onclick="toggleModalSideCaution()" style="width:62px; height:62px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:10px; border:2px solid #2b6cb0; background:#90cdf4; color:#1a365d; font-size:12px; font-weight:900; line-height:1.2; cursor:pointer; padding:2px; box-shadow:0 2px 4px rgba(0,0,0,0.08); margin-left:auto;"><span>横注意</span><span>OFF</span></button>
+            </div><!-- close special-opt-row -->
+
+            <div id="brothers-box" style="display:none; margin-top:8px; padding:8px; background:#fff5f7; border:1px solid #fbb6ce; border-radius:10px;">
+              <div style="font-size:12px; font-weight:bold; color:#b83280; margin-bottom:6px;">残り2人分の情報を入力してください</div>
+              <div style="display:flex; gap:6px; margin-bottom:6px;">
+                <input type="text" id="f-chart2" maxlength="4" inputmode="numeric" placeholder="2人目 カルテNo" oninput="onChartInput(this, 'f-name2')" style="flex:1;">
+                <input type="text" id="f-name2" lang="ja" class="ime-ja" placeholder="2人目 患者氏名" style="flex:2;">
+              </div><!-- close bro2-row -->
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="f-chart3" maxlength="4" inputmode="numeric" placeholder="3人目 カルテNo" oninput="onChartInput(this, 'f-name3')" style="flex:1;">
+                <input type="text" id="f-name3" lang="ja" class="ime-ja" placeholder="3人目 患者氏名" style="flex:2;">
+              </div><!-- close bro3-row -->
+            </div><!-- close brothers-box -->
+
+            <div style="margin-top:8px;">
+              <label class="sec-lbl">備考メモ（注意点など）</label>
+              <input type="text" id="f-note" lang="ja" class="ime-ja" placeholder="例：60分指示など">
+            </div><!-- close note-field -->
+          </div><!-- close opt-sec-box -->
         </div><!-- close appt-left-col -->
+
+
+
+
+
+                <!-- ここから a-12 -->
+        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
         <div class="appt-col" id="appt-right-col">
           <div class="sec-box">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
@@ -577,7 +620,6 @@
                 <button type="button" class="tab-btn" id="tab-dec" style="display:none; grid-column: 1 / -1; border-color:#fbb6ce;" onclick="switchCat('dec', this)">🍼 乳歯処置</button>
               </div><!-- close cat-tabs -->
             </div><!-- close zone-major -->
-
             <div class="zone-minor">
               <div class="zone-minor-head">
                 <div style="font-size:10px; font-weight:bold; color:#2b6cb0;">▼ 中項目（処置メニュー選択）</div>
@@ -591,48 +633,6 @@
               <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
             </div><!-- close zone-free -->
           </div><!-- close tx-sec-box -->
-
-
-
-
-
-                <!-- ここから a-12 -->
-        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
-        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
-          <div class="sec-box">
-            <span class="sec-lbl">③ 所要時間・特別オプション</span>
-            <div class="dur-row" id="dur-btn-row">
-              <button type="button" class="dur-btn" data-min="10" onclick="setDuration(10)">10分</button>
-              <button type="button" class="dur-btn" data-min="15" onclick="setDuration(15)">15分</button>
-              <button type="button" class="dur-btn active" data-min="30" onclick="setDuration(30)">30分</button>
-              <button type="button" class="dur-btn" data-min="45" onclick="setDuration(45)">45分</button>
-              <button type="button" class="dur-btn" data-min="60" onclick="setDuration(60)">60分</button>
-            </div><!-- close dur-btn-row -->
-
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; width:100%;">
-              <div id="special-chk-col" style="display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0;">
-                <label class="opt-chip" style="margin:0; padding:5px 10px; font-size:12.5px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" id="f-brothers" style="width:14px; height:14px; margin:0;" onchange="onBrothersChange()">3きょうだいF（縦60分枠）</label>
-                <label class="opt-chip" style="margin:0; padding:5px 10px; font-size:12.5px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" id="f-squeeze-chk" style="width:14px; height:14px; margin:0;" onchange="onSqueezeChange()">⚡ ねじ込み枠に入れる</label>
-              </div><!-- close special-chk-col -->
-              <button type="button" id="f-side-caution-btn" onclick="toggleModalSideCaution()" style="width:62px; height:62px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:10px; border:2px solid #2b6cb0; background:#90cdf4; color:#1a365d; font-size:12px; font-weight:900; line-height:1.2; cursor:pointer; padding:2px; box-shadow:0 2px 4px rgba(0,0,0,0.08); margin-left:auto;"><span>横注意</span><span>OFF</span></button>
-            </div><!-- close special-opt-row -->
-            <div id="brothers-box" style="display:none; margin-top:8px; padding:8px; background:#fff5f7; border:1px solid #fbb6ce; border-radius:10px;">
-              <div style="font-size:12px; font-weight:bold; color:#b83280; margin-bottom:6px;">残り2人分の情報を入力してください</div>
-              <div style="display:flex; gap:6px; margin-bottom:6px;">
-                <input type="text" id="f-chart2" maxlength="4" inputmode="numeric" placeholder="2人目 カルテNo" oninput="onChartInput(this, 'f-name2')" style="flex:1;">
-                <input type="text" id="f-name2" lang="ja" class="ime-ja" placeholder="2人目 患者氏名" style="flex:2;">
-              </div><!-- close bro2-row -->
-              <div style="display:flex; gap:6px;">
-                <input type="text" id="f-chart3" maxlength="4" inputmode="numeric" placeholder="3人目 カルテNo" oninput="onChartInput(this, 'f-name3')" style="flex:1;">
-                <input type="text" id="f-name3" lang="ja" class="ime-ja" placeholder="3人目 患者氏名" style="flex:2;">
-              </div><!-- close bro3-row -->
-            </div><!-- close brothers-box -->
-
-            <div style="margin-top:8px;">
-              <label class="sec-lbl">備考メモ（注意点など）</label>
-              <input type="text" id="f-note" lang="ja" class="ime-ja" placeholder="例：60分指示など">
-            </div><!-- close note-field -->
-          </div><!-- close opt-sec-box -->
         </div><!-- close appt-right-col -->
       </div><!-- close modal-scroll-appt-2col-grid -->
 
@@ -643,7 +643,6 @@
       </div><!-- close modal-footer -->
     </div><!-- close modal-body -->
   </div><!-- close appt-modal -->
-
 
 
 
@@ -5620,7 +5619,7 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.3.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.3.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
