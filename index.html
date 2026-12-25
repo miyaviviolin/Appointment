@@ -413,7 +413,7 @@
     </div><!-- close main-split -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.1.9　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.2.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -424,6 +424,8 @@
       </div><!-- close footer-btns -->
     </div><!-- close footer-bar -->
   </div><!-- close box -->
+
+
 
 
 
@@ -638,21 +640,21 @@
                 onclick="searchPatients()" style="white-space:nowrap;">
           検索
         </button>
-      </div>
+      </div><!-- close search-input-row -->
       <div class="modal-scroll" id="pt-search-results"
            style="max-height:320px;">
         <p style="text-align:center; font-size:12px; color:#718096;">
           名前やカルテ番号を入力して検索してください
         </p>
-      </div>
+      </div><!-- close pt-search-results -->
       <div class="modal-footer">
         <button type="button" class="btn" style="width:100%;"
                 onclick="document.getElementById('search-modal').style.display='none'">
           閉じる
         </button>
-      </div>
-    </div>
-  </div>
+      </div><!-- close search-footer -->
+    </div><!-- close search-modal-body -->
+  </div><!-- close search-modal -->
 
   <div class="modal" id="reschedule-density-modal">
     <div class="modal-body" style="max-width:560px;">
@@ -673,7 +675,7 @@
         </strong>
         <button type="button" class="btn btn-sm" id="resched-next-btn"
                 onclick="shiftReschedWeek(1)">次の週 ▶</button>
-      </div>
+      </div><!-- close week-nav -->
       <div class="week-dual" id="resched-week-grid"
            style="height:330px; min-height:330px;"></div>
       <div style="display:flex; justify-content:center; gap:8px;
@@ -690,7 +692,7 @@
         <span><i style="display:inline-block;width:9px;height:9px;
                         background:#1a365d;"></i>満</span>
         <span style="color:#dd6b20;">※日付をタップで移動</span>
-      </div>
+      </div><!-- close density-legend -->
 
       <div class="modal-footer">
         <button type="button" class="btn" style="flex:1;"
@@ -701,31 +703,35 @@
                 onclick="document.getElementById('reschedule-density-modal').style.display='none'">
           閉じる
         </button>
-      </div>
-    </div>
-  </div>
+      </div><!-- close resched-footer -->
+    </div><!-- close resched-modal-body -->
+  </div><!-- close reschedule-density-modal -->
 
-    <div class="modal" id="free-modal">
+  <div class="modal" id="free-modal">
     <div class="modal-body" style="max-width:520px;">
       <div style="display:flex; justify-content:space-between; align-items:center;
                   margin-bottom:10px; gap:8px;">
-        <div style="width:84px;"></div>
+        <div style="width:110px;"></div>
         <h3 style="margin:0; text-align:center; color:#c05621;">
           ⚡ 最も近い空き枠検索
         </h3>
-        <button type="button" class="btn btn-blue btn-sm"
-                style="padding:5px 10px; font-weight:900; white-space:nowrap;"
+        <button type="button" class="btn btn-blue"
+                style="padding:8px 14px; font-size:14px; font-weight:900;
+                       border-radius:11px; white-space:nowrap;"
                 onclick="openFourWeekDensityModal()">📊 4週表示</button>
-      </div>
+      </div><!-- close free-header -->
       <div class="modal-scroll">
         <div class="sec-box">
           <label class="sec-lbl">① 希望の担当枠</label>
-          <div class="dur-row" style="margin-bottom:10px;">
+          <div style="display:flex; justify-content:center; gap:24px;
+                      margin:4px 0 12px;">
             <button type="button" class="dur-btn active" id="free-type-dr"
-                    onclick="setFreeType('DR')">👨‍⚕️ Dr枠</button>
+                    style="flex:0 0 110px; padding:8px 0; font-size:13.5px;"
+                    onclick="setFreeType('DR')">Dr枠</button>
             <button type="button" class="dur-btn" id="free-type-dh"
-                    onclick="setFreeType('DH')">🦷 DH枠</button>
-          </div>
+                    style="flex:0 0 110px; padding:8px 0; font-size:13.5px;"
+                    onclick="setFreeType('DH')">DH枠</button>
+          </div><!-- close free-type-row -->
 
           <div style="display:flex; justify-content:space-between;
                       align-items:center; margin-bottom:6px;">
@@ -735,7 +741,8 @@
             <button type="button" class="btn btn-sm"
                     style="padding:2px 7px; font-size:10px;"
                     onclick="clearFreeMatrix()">選択クリア</button>
-          </div>
+          </div><!-- close free-matrix-head -->
+
           <table class="free-matrix">
             <thead>
               <tr>
@@ -765,7 +772,6 @@
                 <td class="fm-cell" data-key="6_AM"
                     onclick="toggleFreeCell(this)">―</td>
               </tr>
-
               <tr>
                 <td class="fm-label" onclick="toggleFreeBand('PM1')">
                   午後〜17時<br><span style="font-size:9px; font-weight:normal;">
@@ -812,13 +818,13 @@
                 ③ 検索開始日（指定日以降から検索）
               </label>
               <span id="free-start-date-badge"
-                    style="font-size:12px; font-weight:900; color:#2b6cb0;
-                           background:#ebf8ff; border:1px solid #90cdf4;
-                           padding:2px 8px; border-radius:7px;">本日以降</span>
-            </div>
-            <div style="display:flex; gap:6px; align-items:center;">
+                    style="font-size:13px; font-weight:900; color:#1a365d;
+                           border-bottom:2px solid #63b3ed;
+                           padding:1px 2px;">本日以降</span>
+            </div><!-- close free-date-head -->
+            <div style="display:flex; gap:8px; align-items:center;">
               <button type="button" class="btn btn-blue"
-                      style="flex:1; padding:8px 10px; font-size:13px;"
+                      style="width:auto; padding:8px 14px; font-size:13px;"
                       onclick="toggleFreeCalendar()">
                 📅 指定日（以降）カレンダー表示
               </button>
@@ -826,27 +832,29 @@
                       style="display:none; padding:8px 10px; font-size:12px;
                              background:#edf2f7;"
                       onclick="resetFreeStartDate()">本日に戻す</button>
-            </div>
+            </div><!-- close free-date-btns -->
             <div id="free-cal-box"
                  style="display:none; margin-top:8px; background:#ffffff;
                         border:2px solid #3182ce; border-radius:14px;
                         padding:10px;"></div>
-          </div>
-        </div>
+          </div><!-- close free-date-sec -->
+        </div><!-- close free-sec-box -->
         <div id="free-result-box" style="margin-bottom:6px;"></div>
-      </div>
+      </div><!-- close free-modal-scroll -->
       <div class="modal-footer">
-        <button type="button" class="btn" style="flex:1;"
+        <button type="button" class="btn"
+                style="flex:0.75; padding:13px 8px; font-size:14px;"
                 onclick="document.getElementById('free-modal').style.display='none'">
           閉じる
         </button>
         <button type="button" class="btn btn-orange" id="exec-free-search-btn"
-                style="flex:1.5;" onclick="findNearestFreeSlot()">
+                style="flex:2.25; padding:13px 12px; font-size:14.5px; font-weight:900;"
+                onclick="findNearestFreeSlot()">
           空き枠を検索して移動
         </button>
-      </div>
-    </div>
-  </div>
+      </div><!-- close free-footer -->
+    </div><!-- close free-modal-body -->
+  </div><!-- close free-modal -->
 
   <div class="modal" id="four-week-modal">
     <div class="modal-body" style="max-width:600px;">
@@ -862,10 +870,10 @@
           </strong>
           <button type="button" class="btn btn-week-this"
                   onclick="resetFourWeek()">今週</button>
-        </div>
+        </div><!-- close fw-title-wrap -->
         <button type="button" class="btn btn-sm" id="fw-next-btn"
                 onclick="shiftFourWeek(1)">次の週 ▶</button>
-      </div>
+      </div><!-- close fw-week-nav -->
       <div class="week-dual" id="fw-week-grid"
            style="height:410px; min-height:410px;"></div>
       <div style="display:flex; justify-content:center; align-items:center;
@@ -885,7 +893,7 @@
                         background:#2b6cb0;"></i>多</span>
         <span><i style="display:inline-block;width:9px;height:9px;
                         background:#1a365d;"></i>満</span>
-      </div>
+      </div><!-- close fw-legend -->
       <div class="modal-footer">
         <button type="button" class="btn" style="flex:1;"
                 onclick="backToFreeFromFourWeek()">空き枠検索に戻る</button>
@@ -893,9 +901,11 @@
                 onclick="document.getElementById('four-week-modal').style.display='none'">
           閉じる
         </button>
-      </div>
-    </div>
-  </div>
+      </div><!-- close fw-footer -->
+    </div><!-- close four-week-modal-body -->
+  </div><!-- close four-week-modal -->
+
+
 
 
 
@@ -5510,6 +5520,7 @@
               ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
             return '<td>' + innerHtml + '</td>';
           }
+
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
@@ -5559,7 +5570,7 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.1.9　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.2.0　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
