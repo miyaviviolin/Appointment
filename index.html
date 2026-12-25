@@ -413,7 +413,7 @@
     </div><!-- close main-split -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.2.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.2.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -3399,6 +3399,20 @@
       });
     }
 
+    async function fetchAllPagedRows(basePath) {
+      var all = new Array(), offset = 0, step = 1000;
+      while (true) {
+        var sep = basePath.indexOf("?") === -1 ? "?" : "&";
+        var res = await api(basePath + sep + "limit=" + step + "&offset=" + offset);
+        if (!res.ok) break;
+        var chunk = await res.json();
+        all = all.concat(chunk);
+        if (chunk.length < step) break;
+        offset += step;
+      }
+      return all;
+    }
+
     async function findNearestFreeSlot() {
       var selectedKeys = Array.from(document.querySelectorAll(".fm-cell.active")).map(function(c) {
         return c.getAttribute("data-key");
@@ -3408,13 +3422,16 @@
       var today = getTodayStr();
       var searchStart = (freeStartDate && freeStartDate > today) ? freeStartDate : today;
       var endDs = addDaysStr(searchStart, 45);
-      var r1 = await api("/appointments?select=date,start_time,duration,lane&date=gte." + searchStart + "&date=lte." + endDs + "&limit=10000");
-      var allAppts = r1.ok ? await r1.json() : new Array();
-      var r2 = await api("/leaves?select=date,name,type&date=gte." + searchStart + "&date=lte." + endDs + "&limit=2000");
-      var allLeaves = r2.ok ? await r2.json() : new Array();
+      var allAppts = await fetchAllPagedRows(
+        "/appointments?select=id,date,start_time,duration,lane&date=gte." + searchStart + "&date=lte." + endDs + "&order=id.asc"
+      );
+      var allLeaves = await fetchAllPagedRows(
+        "/leaves?select=id,date,name,type&date=gte." + searchStart + "&date=lte." + endDs + "&order=id.asc"
+      );
       var cfgCols = "date,dr_slots,dr_slots_pm,dh_slots,dh_slots_lunch,dh_slots_pm";
-      var r3 = await api("/appointment_configs?select=" + cfgCols + "&date=gte." + searchStart + "&date=lte." + endDs + "&limit=2000");
-      var allCfgs = r3.ok ? await r3.json() : new Array();
+      var allCfgs = await fetchAllPagedRows(
+        "/appointment_configs?select=" + cfgCols + "&date=gte." + searchStart + "&date=lte." + endDs + "&order=date.asc"
+      );
 
       var dStr = searchStart;
       for (var i = 0; i < 45; i++) {
@@ -3442,7 +3459,6 @@
               }
               if (selectedKeys.indexOf(slotKey) === -1) continue;
             }
-
 
 
 
@@ -5581,7 +5597,7 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.2.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.2.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
