@@ -424,7 +424,7 @@
     </div><!-- close main-split -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.3.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.3.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -435,6 +435,7 @@
       </div><!-- close footer-btns -->
     </div><!-- close footer-bar -->
   </div><!-- close box -->
+
 
 
 
@@ -2215,36 +2216,48 @@
         if (headRight) {
           headRight.innerHTML = '<button type="button" class="p-chip sub" style="padding:2px 8px; font-size:10.5px;" onclick="setDeArch(\'\')">指定なし</button>';
         }
-        function makeDeBtn(idx, extraCls, extraStyle) {
+        function makeDeBtn(idx, isTall, customStyle) {
           var p = list.at(idx);
           if (!p) return "";
           var isGray = (dePdCimpMode && p.name !== "PD-Cimp" && p.name !== "BT");
           var isPdAct = (dePdCimpMode && p.name === "PD-Cimp");
-          var favCls = (p.name === "PD-Cimp" || p.name === "完成" || p.name === "Adj") ? " btn-fav" : "";
-          var cls = "p-chip" + favCls + (isPdAct ? " active-chip" : "") + (extraCls ? (" " + extraCls) : "");
-          var st = isGray
-            ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;' + (extraStyle || "") + '" disabled'
-            : (extraStyle ? (' style="' + extraStyle + '"') : "");
+          var isFav = (p.name === "PD-Cimp" || p.name === "完成" || p.name === "Adj");
+          var cls = "p-chip" + (isPdAct ? " active-chip" : "");
+          var stArr = new Array();
+          if (isTall) {
+            stArr.push("min-height:44px; display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.2; width:100%; padding:5px 3px;");
+          } else {
+            stArr.push("width:100%; text-align:left; padding:6px 8px;");
+          }
+          if (isFav && !isPdAct) {
+            stArr.push("border:2px solid #4299e1; background:#f5faff; font-weight:900;");
+          }
+          if (isGray) {
+            stArr.push("opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;");
+          }
+          if (customStyle) stArr.push(customStyle);
+          var disAttr = isGray ? " disabled" : "";
           var showMin = (p.min && p.min !== 30) ? (" (" + p.min + ")") : "";
           var lbl = (dePdCimpMode && p.name === "BT") ? "+BT" : (p.name + showMin);
-          return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'de\',' + idx + ')">' + lbl + '</button>';
+          return '<button type="button" class="' + cls + '" style="' + stArr.join(" ") + '"' + disAttr +
+            ' onclick="applyPresetObj(\'de\',' + idx + ')">' + lbl + '</button>';
         }
-        var rowTop = '<div style="margin-bottom:5px;">' + makeDeBtn(0, "", "width:100%; text-align:left;") + '</div>';
-        var rowGrid = '<div class="de-4col-grid" style="margin-bottom:8px;">' +
-          '<div class="de-col-stack">' + makeDeBtn(1, "sq-tall-btn", "") + makeDeBtn(2, "sq-tall-btn", "") + '</div>' +
-          '<div>' + makeDeBtn(3, "sq-tall-btn", "") + '</div>' +
-          '<div class="de-col-stack">' + makeDeBtn(4, "sq-tall-btn", "") + makeDeBtn(5, "sq-tall-btn", "") + '</div>' +
-          '<div>' + makeDeBtn(6, "sq-tall-btn", "") + '</div>' +
+        var rowTop = '<div style="margin-bottom:6px;">' + makeDeBtn(0, false, "") + '</div>';
+        var rowGrid = '<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px; align-items:center; margin-bottom:10px;">' +
+          '<div style="display:flex; flex-direction:column; gap:5px;">' + makeDeBtn(1, true, "") + makeDeBtn(2, true, "") + '</div>' +
+          '<div>' + makeDeBtn(3, true, "") + '</div>' +
+          '<div style="display:flex; flex-direction:column; gap:5px;">' + makeDeBtn(4, true, "") + makeDeBtn(5, true, "") + '</div>' +
+          '<div>' + makeDeBtn(6, true, "") + '</div>' +
         '</div>';
-        var rowBot = '<div style="display:flex; flex-direction:column; gap:5px; margin-bottom:7px;">' +
-          '<div style="width:55%;">' + makeDeBtn(7, "", "width:100%; text-align:left;") + '</div>' +
-          '<div style="width:78%;">' + makeDeBtn(10, "", "width:100%; text-align:left;") + '</div>' +
-          '<div style="width:55%;">' + makeDeBtn(12, "", "width:100%; text-align:left;") + '</div>' +
+        var rowBot = '<div style="display:flex; flex-direction:column; gap:5px; margin-bottom:8px;">' +
+          '<div style="width:55%;">' + makeDeBtn(7, false, "") + '</div>' +
+          '<div style="width:78%;">' + makeDeBtn(10, false, "") + '</div>' +
+          '<div style="width:55%;">' + makeDeBtn(12, false, "") + '</div>' +
         '</div>';
-        var rowExtra = '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; padding-top:6px; border-top:1px dashed #cbd5e0;">' +
-          makeDeBtn(8, "", "width:100%; text-align:center; padding:5px 2px;") +
-          makeDeBtn(9, "", "width:100%; text-align:center; padding:5px 2px;") +
-          makeDeBtn(11, "", "width:100%; text-align:center; padding:5px 2px;") +
+        var rowExtra = '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; padding-top:7px; border-top:1px dashed #cbd5e0;">' +
+          makeDeBtn(8, false, "text-align:center; padding:6px 2px;") +
+          makeDeBtn(9, false, "text-align:center; padding:6px 2px;") +
+          makeDeBtn(11, false, "text-align:center; padding:6px 2px;") +
         '</div>';
         document.getElementById("preset-area").innerHTML =
           rowTop + rowGrid + rowBot + rowExtra +
@@ -5621,7 +5634,7 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.3.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.3.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
