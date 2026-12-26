@@ -260,6 +260,10 @@
     .surg-ext-big { display: flex; align-items: center; justify-content: center; font-size: 18px !important; font-weight: 900 !important; border-radius: 4px !important; width: 100%; height: 100%; }
     .surg-bottom-grid { display: grid; grid-template-columns: 1.25fr 1.15fr 0.85fr; gap: 5px; }
     .surg-bottom-grid .p-chip { width: 100%; text-align: center; padding: 6px 3px; }
+    .de-4col-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; align-items: center; }
+    .de-col-stack { display: flex; flex-direction: column; gap: 5px; }
+    .sq-tall-btn { min-height: 44px; display: flex; align-items: center; justify-content: center; text-align: center !important; line-height: 1.2; white-space: normal !important; padding: 5px 3px !important; width: 100%; }
+    .btn-fav { border: 2px solid #4299e1 !important; background: #f5faff !important; color: #2b6cb0 !important; font-weight: 900 !important; box-shadow: 0 1px 2px rgba(49, 130, 206, 0.12) !important; }
     .rct-top-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 5px; margin-bottom: 12px; }
     .rct-top-grid .p-chip { width: 100%; text-align: center; padding: 7px 4px; }
     .rct-rcf-tall { grid-column: 3; grid-row: 1 / 3; display: flex; align-items: center; justify-content: center; line-height: 1.25; }
@@ -344,6 +348,7 @@
 
 
 
+
   <!-- ここから a-8 -->
     <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
     <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
@@ -419,7 +424,7 @@
     </div><!-- close main-split -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.3.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.3.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -2109,7 +2114,6 @@
           '</div>' +
         '</div>';
     }
-
     function pickDhStaff(name) {
       if (!name) {
         selectedDhStaffs = new Array();
@@ -2169,7 +2173,6 @@
       }
       renderRctMatrix();
     }
-
     function isSrpChainActive() {
       return Boolean(!editingId && nextApptDraft && nextApptDraft.srp_chain);
     }
@@ -2212,40 +2215,39 @@
         if (headRight) {
           headRight.innerHTML = '<button type="button" class="p-chip sub" style="padding:2px 8px; font-size:10.5px;" onclick="setDeArch(\'\')">指定なし</button>';
         }
-        function makeDeBtn(idx, extraGapStyle) {
+        function makeDeBtn(idx, extraCls, extraStyle) {
           var p = list.at(idx);
           if (!p) return "";
           var isGray = (dePdCimpMode && p.name !== "PD-Cimp" && p.name !== "BT");
           var isPdAct = (dePdCimpMode && p.name === "PD-Cimp");
-          var cls = "p-chip" + (isPdAct ? " active-chip" : "");
+          var favCls = (p.name === "PD-Cimp" || p.name === "完成" || p.name === "Adj") ? " btn-fav" : "";
+          var cls = "p-chip" + favCls + (isPdAct ? " active-chip" : "") + (extraCls ? (" " + extraCls) : "");
           var st = isGray
-            ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;' + (extraGapStyle || "") + '" disabled'
-            : (extraGapStyle ? (' style="' + extraGapStyle + '"') : "");
+            ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;' + (extraStyle || "") + '" disabled'
+            : (extraStyle ? (' style="' + extraStyle + '"') : "");
           var showMin = (p.min && p.min !== 30) ? (" (" + p.min + ")") : "";
           var lbl = (dePdCimpMode && p.name === "BT") ? "+BT" : (p.name + showMin);
           return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'de\',' + idx + ')">' + lbl + '</button>';
         }
-        var row1Html = '<div class="preset-grid" style="margin-bottom:6px;">' +
-          makeDeBtn(0, "margin-right:8px;") +
-          makeDeBtn(1, "") +
-          makeDeBtn(2, "margin-right:8px;") +
-          makeDeBtn(3, "") +
+        var rowTop = '<div style="margin-bottom:5px;">' + makeDeBtn(0, "", "width:100%; text-align:left;") + '</div>';
+        var rowGrid = '<div class="de-4col-grid" style="margin-bottom:8px;">' +
+          '<div class="de-col-stack">' + makeDeBtn(1, "sq-tall-btn", "") + makeDeBtn(2, "sq-tall-btn", "") + '</div>' +
+          '<div>' + makeDeBtn(3, "sq-tall-btn", "") + '</div>' +
+          '<div class="de-col-stack">' + makeDeBtn(4, "sq-tall-btn", "") + makeDeBtn(5, "sq-tall-btn", "") + '</div>' +
+          '<div>' + makeDeBtn(6, "sq-tall-btn", "") + '</div>' +
         '</div>';
-        var row2Html = '<div class="preset-grid" style="margin-bottom:6px;">' +
-          makeDeBtn(4, "") +
-          makeDeBtn(5, "margin-right:8px;") +
-          makeDeBtn(6, "") +
-          makeDeBtn(7, "") +
-          makeDeBtn(8, "") +
+        var rowBot = '<div style="display:flex; flex-direction:column; gap:5px; margin-bottom:7px;">' +
+          '<div style="width:55%;">' + makeDeBtn(7, "", "width:100%; text-align:left;") + '</div>' +
+          '<div style="width:78%;">' + makeDeBtn(10, "", "width:100%; text-align:left;") + '</div>' +
+          '<div style="width:55%;">' + makeDeBtn(12, "", "width:100%; text-align:left;") + '</div>' +
         '</div>';
-        var row3Html = '<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px;">' +
-          makeDeBtn(9, "width:100%; text-align:center; padding:5px 2px;") +
-          makeDeBtn(10, "width:100%; text-align:center; padding:5px 2px;") +
-          makeDeBtn(11, "width:100%; text-align:center; padding:5px 2px;") +
-          makeDeBtn(12, "width:100%; text-align:center; padding:5px 2px;") +
+        var rowExtra = '<div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:5px; padding-top:6px; border-top:1px dashed #cbd5e0;">' +
+          makeDeBtn(8, "", "width:100%; text-align:center; padding:5px 2px;") +
+          makeDeBtn(9, "", "width:100%; text-align:center; padding:5px 2px;") +
+          makeDeBtn(11, "", "width:100%; text-align:center; padding:5px 2px;") +
         '</div>';
         document.getElementById("preset-area").innerHTML =
-          row1Html + row2Html + row3Html +
+          rowTop + rowGrid + rowBot + rowExtra +
           '<div id="cat-opt-area" style="display:none;"></div>';
         return;
       }
@@ -2297,7 +2299,6 @@
           '</div>';
         return;
       }
-
       if (cat === "tmj") {
         document.getElementById("preset-area").innerHTML =
           '<div style="display:grid; grid-template-columns:1fr 1fr; gap:5px; margin-bottom:5px;">' +
@@ -2367,6 +2368,7 @@
       }
     }
     switchCat("pro", document.getElementById("tab-pro"));
+
 
 
 
@@ -5619,7 +5621,7 @@
         '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
         (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
         '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.3.1　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '<div class="ps-footer">Ver.5.3.2　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
 
