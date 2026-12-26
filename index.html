@@ -208,7 +208,7 @@
 
 
 
-<!-- ここから a-6 -->
+/* ここから a-6 */
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     .modal {
@@ -222,7 +222,7 @@
     }
     #appt-modal .modal-body {
       position: relative; width: 96vw; max-width: 960px;
-      height: 615px; max-height: 94vh; padding: 12px 16px;
+      max-height: 94vh; padding: 12px 16px;
     }
     .appt-2col-grid {
       display: grid; grid-template-columns: 1fr 1.15fr;
@@ -235,7 +235,7 @@
     #appt-modal .modal-footer {
       position: absolute; right: 16px; bottom: 12px;
       border-top: none; margin-top: 0; padding-top: 0;
-      display: flex; align-items: flex-end; gap: 10px; z-index: 20;
+      display: flex; align-items: center; gap: 10px; z-index: 20;
     }
     #appt-modal #del-appt-btn {
       min-width: 82px; height: 46px; padding: 0 14px !important;
@@ -248,26 +248,23 @@
       font-weight: 900 !important; border-radius: 11px !important;
     }
     #appt-modal #save-appt-btn {
-      flex: none !important; width: 104px; height: 104px;
+      flex: none !important; min-width: 150px; height: 46px;
       display: inline-flex !important; align-items: center;
       justify-content: center; text-align: center;
-      font-size: 16.5px !important; font-weight: 900 !important;
-      border-radius: 15px !important; padding: 6px !important;
-      box-shadow: 0 4px 10px rgba(49, 151, 149, 0.32) !important;
+      font-size: 15.5px !important; font-weight: 900 !important;
+      border-radius: 11px !important; padding: 0 20px !important;
+      box-shadow: 0 3px 8px rgba(49, 151, 149, 0.32) !important;
     }
     #appt-modal #save-appt-btn:disabled {
       opacity: 1 !important; background: #a0aec0 !important;
       color: #ffffff !important; box-shadow: none !important;
     }
     @media (max-width: 820px) {
-      #appt-modal .modal-body { max-width: 520px; height: auto; }
+      #appt-modal .modal-body { max-width: 520px; }
       .appt-2col-grid { grid-template-columns: 1fr; }
       #appt-modal .modal-footer {
         position: static; justify-content: flex-end;
         border-top: 1px solid #cbd5e0; margin-top: 8px; padding-top: 8px;
-      }
-      #appt-modal #save-appt-btn {
-        width: 92px; height: 92px; font-size: 15px !important;
       }
     }
     .modal-body {
@@ -324,6 +321,7 @@
       border-radius: 22px; padding: 22px;
       box-shadow: 0 16px 36px rgba(0,0,0,0.3); text-align: center;
     }
+
 
 
     
@@ -614,76 +612,162 @@
 
 
         <!-- ここから a-11 -->
-           <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
-           <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+           <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+           <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
           <div class="sec-box">
-            <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:5px; gap:6px;">
+            <div style="display:flex; justify-content:space-between;
+                        align-items:flex-start; margin-bottom:5px; gap:6px;">
               <div style="display:flex; flex-direction:column; gap:5px;">
-                <span class="sec-lbl" style="margin:0;">① 部位選択（歯式ワンタップ・複数可）</span>
+                <span class="sec-lbl" style="margin:0;">
+                  ① 部位選択（歯式ワンタップ・複数可）
+                </span>
                 <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                  <button type="button" class="btn btn-sm" id="perm-mode-btn" style="padding:2px 6px; font-size:11px; background:#319795; color:#fff; border:1px solid #285e61;" onclick="setToothChartMode('perm')">🦷 永久歯</button>
-                  <button type="button" class="btn btn-sm" id="dec-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="setToothChartMode('dec')">🍼 乳歯</button>
-                  <button type="button" class="btn btn-sm" id="imp-mode-btn" style="padding:2px 6px; font-size:11px; background:#fff; border:1px solid #cbd5e0;" onclick="setToothChartMode('imp')">🔩 インプラント</button>
+                  <button type="button" class="btn btn-sm" id="perm-mode-btn"
+                    style="padding:2px 6px; font-size:11px; background:#319795;
+                           color:#fff; border:1px solid #285e61;"
+                    onclick="setToothChartMode('perm')">🦷 永久歯</button>
+                  <button type="button" class="btn btn-sm" id="dec-mode-btn"
+                    style="padding:2px 6px; font-size:11px; background:#fff;
+                           border:1px solid #cbd5e0;"
+                    onclick="setToothChartMode('dec')">🍼 乳歯</button>
+                  <button type="button" class="btn btn-sm" id="imp-mode-btn"
+                    style="padding:2px 6px; font-size:11px; background:#fff;
+                           border:1px solid #cbd5e0;"
+                    onclick="setToothChartMode('imp')">🔩 インプラント</button>
                 </div><!-- close tooth-mode-btns -->
               </div><!-- close part-head-left -->
-              <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; flex-shrink:0;">
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="右上" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('右上')">右上</button>
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="上前" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('上前')">上前</button>
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="左上" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('左上')">左上</button>
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="右下" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('右下')">右下</button>
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="下前" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('下前')">下前</button>
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="左下" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('左下')">左下</button>
+              <div style="display:grid; grid-template-columns:repeat(3, 1fr);
+                          gap:4px; flex-shrink:0;">
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="右上" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('右上')">右上</button>
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="上前" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('上前')">上前</button>
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="左上" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('左上')">左上</button>
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="右下" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('右下')">右下</button>
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="下前" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('下前')">下前</button>
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="左下" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('左下')">左下</button>
               </div><!-- close arch-6-grid -->
             </div><!-- close part-head-row -->
 
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; flex-wrap:wrap; margin-bottom:6px;">
+            <div style="display:flex; justify-content:space-between;
+                        align-items:center; gap:4px; flex-wrap:wrap;
+                        margin-bottom:6px;">
               <div style="display:flex; gap:4px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="全顎" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('全顎')">全顎</button>
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="上顎" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('上顎')">上顎</button>
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="下顎" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('下顎')">下顎</button>
-                <button type="button" class="btn btn-sm arch-region-btn" data-arch="上下顎" style="padding:4px 8px; font-size:11px;" onclick="setWholeArch('上下顎')">上下顎</button>
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="全顎" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('全顎')">全顎</button>
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="上顎" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('上顎')">上顎</button>
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="下顎" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('下顎')">下顎</button>
+                <button type="button" class="btn btn-sm arch-region-btn"
+                  data-arch="上下顎" style="padding:4px 8px; font-size:11px;"
+                  onclick="setWholeArch('上下顎')">上下顎</button>
               </div><!-- close arch-4-btns -->
-              <button type="button" class="btn btn-sm" style="padding:3px 7px; font-size:11px; background:#fff5f5; border:1px solid #feb2b2; color:#c53030;" onclick="clearTeeth()">クリア</button>
+              <button type="button" class="btn btn-sm"
+                style="padding:3px 7px; font-size:11px; background:#fff5f5;
+                       border:1px solid #feb2b2; color:#c53030;"
+                onclick="clearTeeth()">クリア</button>
             </div><!-- close arch-sub-row -->
 
             <div class="dental-grid" id="upper-teeth"></div>
             <div class="dental-grid" id="lower-teeth"></div>
-            <div style="font-size:13px; font-weight:bold; color:#2b6cb0;">選択部位：<span id="part-preview" class="dental-sym" style="font-size:15px;">なし</span></div>
+            <div style="font-size:13px; font-weight:bold; color:#2b6cb0;">
+              選択部位：<span id="part-preview" class="dental-sym"
+                style="font-size:15px;">なし</span>
+            </div><!-- close part-preview-row -->
           </div><!-- close part-sec-box -->
           <div class="sec-box">
             <span class="sec-lbl">③ 所要時間・特別オプション</span>
             <div class="dur-row" id="dur-btn-row">
-              <button type="button" class="dur-btn" data-min="10" onclick="setDuration(10)">10分</button>
-              <button type="button" class="dur-btn" data-min="15" onclick="setDuration(15)">15分</button>
-              <button type="button" class="dur-btn active" data-min="30" onclick="setDuration(30)">30分</button>
-              <button type="button" class="dur-btn" data-min="45" onclick="setDuration(45)">45分</button>
-              <button type="button" class="dur-btn" data-min="60" onclick="setDuration(60)">60分</button>
+              <button type="button" class="dur-btn" data-min="10"
+                onclick="setDuration(10)">10分</button>
+              <button type="button" class="dur-btn" data-min="15"
+                onclick="setDuration(15)">15分</button>
+              <button type="button" class="dur-btn active" data-min="30"
+                onclick="setDuration(30)">30分</button>
+              <button type="button" class="dur-btn" data-min="45"
+                onclick="setDuration(45)">45分</button>
+              <button type="button" class="dur-btn" data-min="60"
+                onclick="setDuration(60)">60分</button>
             </div><!-- close dur-btn-row -->
 
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:6px; width:100%;">
-              <div id="special-chk-col" style="display:flex; flex-direction:column; align-items:flex-start; gap:5px; min-width:0;">
-                <label class="opt-chip" style="margin:0; padding:5px 10px; font-size:12.5px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" id="f-brothers" style="width:14px; height:14px; margin:0;" onchange="onBrothersChange()">3きょうだいF（縦60分枠）</label>
-                <label class="opt-chip" style="margin:0; padding:5px 10px; font-size:12.5px; line-height:1.2; width:fit-content; white-space:nowrap; display:inline-flex; align-items:center; gap:5px;"><input type="checkbox" id="f-squeeze-chk" style="width:14px; height:14px; margin:0;" onchange="onSqueezeChange()">⚡ ねじ込み枠に入れる</label>
+            <div style="display:flex; justify-content:space-between;
+                        align-items:center; gap:8px; margin-top:6px;
+                        width:100%;">
+              <div id="special-chk-col"
+                   style="display:flex; flex-direction:column;
+                          align-items:flex-start; gap:5px; min-width:0;">
+                <label class="opt-chip"
+                  style="margin:0; padding:5px 10px; font-size:12.5px;
+                         line-height:1.2; width:fit-content;
+                         white-space:nowrap; display:inline-flex;
+                         align-items:center; gap:5px;">
+                  <input type="checkbox" id="f-brothers"
+                    style="width:14px; height:14px; margin:0;"
+                    onchange="onBrothersChange()">3きょうだいF（縦60分枠）
+                </label>
+                <label class="opt-chip"
+                  style="margin:0; padding:5px 10px; font-size:12.5px;
+                         line-height:1.2; width:fit-content;
+                         white-space:nowrap; display:inline-flex;
+                         align-items:center; gap:5px;">
+                  <input type="checkbox" id="f-squeeze-chk"
+                    style="width:14px; height:14px; margin:0;"
+                    onchange="onSqueezeChange()">⚡ ねじ込み枠に入れる
+                </label>
               </div><!-- close special-chk-col -->
-              <button type="button" id="f-side-caution-btn" onclick="toggleModalSideCaution()" style="width:62px; height:62px; flex-shrink:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; border-radius:10px; border:2px solid #2b6cb0; background:#90cdf4; color:#1a365d; font-size:12px; font-weight:900; line-height:1.2; cursor:pointer; padding:2px; box-shadow:0 2px 4px rgba(0,0,0,0.08); margin-left:auto;"><span>横注意</span><span>OFF</span></button>
+              <button type="button" id="f-side-caution-btn"
+                onclick="toggleModalSideCaution()"
+                style="width:62px; height:62px; flex-shrink:0; display:flex;
+                       flex-direction:column; align-items:center;
+                       justify-content:center; gap:2px; border-radius:10px;
+                       border:2px solid #2b6cb0; background:#90cdf4;
+                       color:#1a365d; font-size:12px; font-weight:900;
+                       line-height:1.2; cursor:pointer; padding:2px;
+                       box-shadow:0 2px 4px rgba(0,0,0,0.08);
+                       margin-left:auto;">
+                <span>横注意</span><span>OFF</span>
+              </button>
             </div><!-- close special-opt-row -->
 
-            <div id="brothers-box" style="display:none; margin-top:8px; padding:8px; background:#fff5f7; border:1px solid #fbb6ce; border-radius:10px;">
-              <div style="font-size:12px; font-weight:bold; color:#b83280; margin-bottom:6px;">残り2人分の情報を入力してください</div>
+            <div id="brothers-box"
+                 style="display:none; margin-top:8px; padding:8px;
+                        background:#fff5f7; border:1px solid #fbb6ce;
+                        border-radius:10px;">
+              <div style="font-size:12px; font-weight:bold; color:#b83280;
+                          margin-bottom:6px;">
+                残り2人分の情報を入力してください
+              </div><!-- close bro-lbl -->
               <div style="display:flex; gap:6px; margin-bottom:6px;">
-                <input type="text" id="f-chart2" maxlength="4" inputmode="numeric" placeholder="2人目 カルテNo" oninput="onChartInput(this, 'f-name2')" style="flex:1;">
-                <input type="text" id="f-name2" lang="ja" class="ime-ja" placeholder="2人目 患者氏名" style="flex:2;">
+                <input type="text" id="f-chart2" maxlength="4"
+                  inputmode="numeric" placeholder="2人目 カルテNo"
+                  oninput="onChartInput(this, 'f-name2')" style="flex:1;">
+                <input type="text" id="f-name2" lang="ja" class="ime-ja"
+                  placeholder="2人目 患者氏名" style="flex:2;">
               </div><!-- close bro2-row -->
               <div style="display:flex; gap:6px;">
-                <input type="text" id="f-chart3" maxlength="4" inputmode="numeric" placeholder="3人目 カルテNo" oninput="onChartInput(this, 'f-name3')" style="flex:1;">
-                <input type="text" id="f-name3" lang="ja" class="ime-ja" placeholder="3人目 患者氏名" style="flex:2;">
+                <input type="text" id="f-chart3" maxlength="4"
+                  inputmode="numeric" placeholder="3人目 カルテNo"
+                  oninput="onChartInput(this, 'f-name3')" style="flex:1;">
+                <input type="text" id="f-name3" lang="ja" class="ime-ja"
+                  placeholder="3人目 患者氏名" style="flex:2;">
               </div><!-- close bro3-row -->
             </div><!-- close brothers-box -->
 
-            <div style="margin-top:8px;">
-              <label class="sec-lbl">備考メモ（注意点など）</label>
-              <input type="text" id="f-note" lang="ja" class="ime-ja" placeholder="例：60分指示など">
-            </div><!-- close note-field -->
+            <input type="hidden" id="f-note" value="">
           </div><!-- close opt-sec-box -->
         </div><!-- close appt-left-col -->
 
