@@ -207,111 +207,35 @@
     .ver-foot { text-align: center; font-size: 11px; color: #6b8782; font-weight: bold; margin-top: 5px; flex-shrink: 0; }
 
 
-<!-- ここから a-6 -->
+/* ここから a-6 */
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
     /* ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● */
-    .modal {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45);
-      display: none; align-items: center; justify-content: center;
-      padding: 12px; z-index: 100;
-    }
-    #appt-modal {
-      justify-content: center; align-items: center;
-      padding: 8px 10px; background: rgba(0,0,0,0.38);
-    }
-    #appt-modal .modal-body {
-      width: 96vw; max-width: 960px; max-height: 95vh;
-      padding: 11px 15px;
-    }
-    .appt-2col-grid {
-      display: grid; grid-template-columns: 1fr 1.15fr;
-      gap: 10px; align-items: stretch;
-    }
-    .appt-col {
-      display: flex; flex-direction: column; gap: 8px; min-width: 0;
-    }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; padding: 12px; z-index: 100; }
+    #appt-modal { justify-content: center; align-items: center; padding: 10px; background: rgba(0,0,0,0.38); }
+    #appt-modal .modal-body { width: 96vw; max-width: 960px; max-height: 94vh; padding: 12px 16px; }
+    .appt-2col-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; align-items: start; }
+    .appt-col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
     .appt-col .sec-box { margin-bottom: 0; padding: 8px 10px; }
-    .appt-right-actions {
-      display: flex; justify-content: flex-end; align-items: flex-end;
-      gap: 9px; margin-top: auto; padding-top: 4px;
-    }
-    .btn-appt-del {
-      min-width: 78px; height: 46px; padding: 0 14px !important;
-      font-size: 13.5px !important; font-weight: 900 !important;
-      border-radius: 11px !important;
-    }
-    .btn-appt-close {
-      min-width: 96px; height: 46px; padding: 0 16px !important;
-      font-size: 14px !important; font-weight: 900 !important;
-      border-radius: 11px !important;
-    }
-    .btn-appt-save-sq {
-      width: 108px; height: 108px; flex-shrink: 0;
-      display: inline-flex !important; align-items: center;
-      justify-content: center; text-align: center;
-      font-size: 16.5px !important; font-weight: 900 !important;
-      border-radius: 15px !important; padding: 6px !important;
-      box-shadow: 0 4px 10px rgba(49, 151, 149, 0.32) !important;
-    }
     @media (max-width: 820px) {
       #appt-modal .modal-body { max-width: 520px; }
       .appt-2col-grid { grid-template-columns: 1fr; }
-      .btn-appt-save-sq { width: 92px; height: 92px; font-size: 15px !important; }
     }
-    .modal-body {
-      width: 100%; max-width: 640px; max-height: 92vh;
-      display: flex; flex-direction: column; background: #e6f4f1;
-      border-radius: 20px; padding: 16px;
-      box-shadow: 8px 8px 16px #9fb8b3;
-    }
-    .modal-scroll {
-      flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0;
-    }
-    .modal-footer {
-      display: flex; gap: 8px; padding-top: 8px; margin-top: 8px;
-      border-top: 1px solid #cbd5e0; flex-shrink: 0;
-    }
-    input[type="text"], input[type="password"], input[type="date"],
-    select, textarea {
-      width: 100%; padding: 8px 10px; border: none; border-radius: 10px;
-      background: #e6f4f1;
-      box-shadow: inset 2px 2px 5px #c4dad5, inset -2px -2px 5px #ffffff;
-      font-size: 14px; color: #2d3748; font-family: inherit;
-    }
+    .modal-body { width: 100%; max-width: 640px; max-height: 92vh; display: flex; flex-direction: column; background: #e6f4f1; border-radius: 20px; padding: 16px; box-shadow: 8px 8px 16px #9fb8b3; }
+    .modal-scroll { flex: 1; overflow-y: auto; padding-right: 4px; min-height: 0; }
+    .modal-footer { display: flex; gap: 8px; padding-top: 8px; margin-top: 8px; border-top: 1px solid #cbd5e0; flex-shrink: 0; }
+    input[type="text"], input[type="password"], input[type="date"], select, textarea { width: 100%; padding: 8px 10px; border: none; border-radius: 10px; background: #e6f4f1; box-shadow: inset 2px 2px 5px #c4dad5, inset -2px -2px 5px #ffffff; font-size: 14px; color: #2d3748; font-family: inherit; }
     textarea { resize: none; line-height: 1.4; }
     .ime-ja { ime-mode: active; }
-    .sec-box {
-      background: #f0f9f7; border-radius: 12px; padding: 10px;
-      margin-bottom: 10px; border: 1px solid #cbd5e0;
-    }
-    .sec-lbl {
-      font-size: 12px; font-weight: bold; color: #285e61;
-      margin-bottom: 6px; display: block;
-    }
-    .dental-grid {
-      display: grid; grid-template-columns: repeat(16, 1fr);
-      gap: 2px; margin-bottom: 6px;
-    }
+    .sec-box { background: #f0f9f7; border-radius: 12px; padding: 10px; margin-bottom: 10px; border: 1px solid #cbd5e0; }
+    .sec-lbl { font-size: 12px; font-weight: bold; color: #285e61; margin-bottom: 6px; display: block; }
+    .dental-grid { display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px; margin-bottom: 6px; }
     .dental-grid.dec-mode { grid-template-columns: repeat(10, 1fr); }
-    .tooth-btn {
-      padding: 5px 0; font-size: 11px; font-weight: bold;
-      border: 1px solid #cbd5e0; background: #fff; border-radius: 5px;
-      cursor: pointer; text-align: center;
-    }
-    .tooth-btn.active {
-      background: #319795; color: #fff; border-color: #285e61;
-    }
+    .tooth-btn { padding: 5px 0; font-size: 11px; font-weight: bold; border: 1px solid #cbd5e0; background: #fff; border-radius: 5px; cursor: pointer; text-align: center; }
+    .tooth-btn.active { background: #319795; color: #fff; border-color: #285e61; }
     .tooth-mid { border-right: 2px solid #2d3748 !important; }
-    .auth-overlay {
-      position: fixed; inset: 0; background: rgba(26, 54, 93, 0.72);
-      backdrop-filter: blur(4px); display: none; align-items: center;
-      justify-content: center; padding: 16px; z-index: 9999;
-    }
-    .auth-box {
-      width: 100%; max-width: 380px; background: #e6f4f1;
-      border-radius: 22px; padding: 22px;
-      box-shadow: 0 16px 36px rgba(0,0,0,0.3); text-align: center;
-    }
+    .auth-overlay { position: fixed; inset: 0; background: rgba(26, 54, 93, 0.72); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+    .auth-box { width: 100%; max-width: 380px; background: #e6f4f1; border-radius: 22px; padding: 22px; box-shadow: 0 16px 36px rgba(0,0,0,0.3); text-align: center; }
+
 
 
 <!-- ここから a-7 -->
@@ -678,81 +602,53 @@
 
 
                 <!-- ここから a-12 -->
-        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
-        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
         <div class="appt-col" id="appt-right-col">
           <div class="sec-box">
-            <div style="display:flex; justify-content:space-between;
-                        align-items:center; margin-bottom:6px; gap:6px;">
-              <span class="sec-lbl" style="margin:0;" id="tx-step-lbl">
-                ② 処置内容プリセット（タップで入力）
-              </span>
-              <button type="button" class="btn btn-orange btn-sm"
-                      id="add-second-tx-btn" style="display:none;"
-                      onclick="startSecondTreatment()">＋ さらに治療追加</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
+              <span class="sec-lbl" style="margin:0;" id="tx-step-lbl">② 処置内容プリセット（タップで入力）</span>
+              <button type="button" class="btn btn-orange btn-sm" id="add-second-tx-btn" style="display:none;" onclick="startSecondTreatment()">＋ さらに治療追加</button>
             </div><!-- close tx-sec-head -->
 
             <div class="zone-major">
-              <div style="font-size:10px; font-weight:bold; color:#4a5568;
-                          margin-bottom:4px;">▼ 大項目（カテゴリ）</div>
+              <div style="font-size:10px; font-weight:bold; color:#4a5568; margin-bottom:4px;">▼ 大項目（カテゴリ）</div>
               <div class="tab-row" id="cat-tabs">
-                <button type="button" class="tab-btn active" id="tab-pro"
-                        onclick="switchCat('pro', this)">補綴・imp</button>
-                <button type="button" class="tab-btn" id="tab-de"
-                        onclick="switchCat('de', this)">義歯</button>
-                <button type="button" class="tab-btn no-round" id="tab-surg"
-                        onclick="switchCat('surg', this)">外科</button>
-                <button type="button" class="tab-btn" id="tab-urgent"
-                        onclick="switchCat('urgent', this)">急患</button>
-                <button type="button" class="tab-btn tab-dh-tall" id="tab-dh"
-                        onclick="switchCat('dh', this)">DH</button>
-                <button type="button" class="tab-btn" id="tab-rct"
-                        onclick="switchCat('rct', this)">RCT・充填</button>
-                <button type="button" class="tab-btn" id="tab-wh"
-                        onclick="switchCat('wh', this)">W</button>
-                <button type="button" class="tab-btn no-round" id="tab-tmj"
-                        onclick="switchCat('tmj', this)">TMJ</button>
-                <button type="button" class="tab-btn" id="tab-short"
-                        onclick="switchCat('short', this)">短時間</button>
-                <button type="button" class="tab-btn" id="tab-dec"
-                        style="display:none; grid-column: 1 / -1;
-                               border-color:#fbb6ce;"
-                        onclick="switchCat('dec', this)">🍼 乳歯処置</button>
+                <button type="button" class="tab-btn active" id="tab-pro" onclick="switchCat('pro', this)">補綴・imp</button>
+                <button type="button" class="tab-btn" id="tab-de" onclick="switchCat('de', this)">義歯</button>
+                <button type="button" class="tab-btn no-round" id="tab-surg" onclick="switchCat('surg', this)">外科</button>
+                <button type="button" class="tab-btn" id="tab-urgent" onclick="switchCat('urgent', this)">急患</button>
+                <button type="button" class="tab-btn tab-dh-tall" id="tab-dh" onclick="switchCat('dh', this)">DH</button>
+                <button type="button" class="tab-btn" id="tab-rct" onclick="switchCat('rct', this)">RCT・充填</button>
+                <button type="button" class="tab-btn" id="tab-wh" onclick="switchCat('wh', this)">W</button>
+                <button type="button" class="tab-btn no-round" id="tab-tmj" onclick="switchCat('tmj', this)">TMJ</button>
+                <button type="button" class="tab-btn" id="tab-short" onclick="switchCat('short', this)">短時間</button>
+                <button type="button" class="tab-btn" id="tab-dec" style="display:none; grid-column: 1 / -1; border-color:#fbb6ce;" onclick="switchCat('dec', this)">🍼 乳歯処置</button>
               </div><!-- close cat-tabs -->
             </div><!-- close zone-major -->
             <div class="zone-minor">
               <div class="zone-minor-head">
-                <div style="font-size:10px; font-weight:bold; color:#2b6cb0;">
-                  ▼ 中項目（処置メニュー選択）
-                </div><!-- close minor-lbl -->
+                <div style="font-size:10px; font-weight:bold; color:#2b6cb0;">▼ 中項目（処置メニュー選択）</div>
                 <div id="minor-head-right"></div>
               </div><!-- close zone-minor-head -->
               <div id="preset-area"></div>
             </div><!-- close zone-minor -->
 
             <div class="zone-free">
-              <label class="sec-lbl" style="color:#b7791f; margin-bottom:4px;">
-                ▼ 決定内容・自由入力（複数部位時は自動改行表示・手入力編集OK）
-              </label>
-              <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja"
-                        placeholder="プリセット選択または直接入力"
-                        oninput="onTxManualInput()"></textarea>
+              <label class="sec-lbl" style="color:#b7791f; margin-bottom:4px;">▼ 決定内容・自由入力（複数部位時は自動改行表示・手入力編集OK）</label>
+              <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
             </div><!-- close zone-free -->
           </div><!-- close tx-sec-box -->
-
-          <div class="appt-right-actions">
-            <button type="button" class="btn btn-danger btn-appt-del"
-                    id="del-appt-btn" style="display:none;">削除</button>
-            <button type="button" class="btn btn-appt-close"
-                    id="close-modal-btn">閉じる</button>
-            <button type="button" class="btn btn-primary btn-appt-save-sq"
-                    id="save-appt-btn" disabled>保存する</button>
-          </div><!-- close appt-right-actions -->
         </div><!-- close appt-right-col -->
       </div><!-- close modal-scroll-appt-2col-grid -->
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-danger" id="del-appt-btn" style="display:none;">削除</button>
+        <button type="button" class="btn" id="close-modal-btn" style="flex:1;">閉じる</button>
+        <button type="button" class="btn btn-primary" id="save-appt-btn" disabled style="flex:1.5;">保存する</button>
+      </div><!-- close modal-footer -->
     </div><!-- close modal-body -->
   </div><!-- close appt-modal -->
-
 
 
 
