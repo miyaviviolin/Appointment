@@ -424,7 +424,7 @@
     </div><!-- close main-split -->
     <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.3.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">Ver.5.3.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
           style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
@@ -2775,18 +2775,20 @@
           opLanes: opAppts.map(function(a) { return a.lane; })
         };
       }
-      var lanes = new Array("DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY");
+      var lanes = new Array("DR1","DR2","DR3","SQUEEZE","DH1","DH2","DH3","PRIORITY");
       var colgroupHtml = '<colgroup>' +
         '<col style="width:52px;">' +
         '<col style="width:16.4%;"><col style="width:16.4%;"><col style="width:16.4%;">' +
+        '<col style="width:15.6%;">' +
         '<col style="width:10.6%;"><col style="width:10.6%;"><col style="width:10.6%;">' +
-        '<col style="width:15.6%;"><col style="width:3.4%;">' +
+        '<col style="width:3.4%;">' +
         '</colgroup>';
       var headers = '<tr><th>時間</th>' +
         '<th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th>' +
-        '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
         '<th class="th-sq">⚡ ねじ込み</th>' +
+        '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
         '<th class="th-pr" title="🚨 最優先枠" style="font-size:11px; padding:7px 1px;">優先</th></tr>';
+
       var slots = buildTimeSlots(curDate);
       var rowsHtml = slots.map(function(sl) {
         if (sl.zone === "break") {
@@ -5456,8 +5458,9 @@
 
             var hasPriority = appts.some(function(a) { return a.lane === "PRIORITY"; });
       var lanes = hasPriority
-        ? ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"]
-        : ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
+        ? new Array("DR1","DR2","DR3","SQUEEZE","DH1","DH2","DH3","PRIORITY")
+        : new Array("DR1","DR2","DR3","SQUEEZE","DH1","DH2","DH3");
+
       var slots = buildTimeSlots(curDate);
       var cellMap = {};
       ["DR1","DR2","DR3","DH1","DH2","DH3"].forEach(function(lane) {
@@ -5517,16 +5520,18 @@
       }
       var colgroupHtml = hasPriority
         ? ('<colgroup><col style="width:4.5%;"><col style="width:14.8%;">' +
-           '<col style="width:14.8%;"><col style="width:14.8%;"><col style="width:9.6%;">' +
-           '<col style="width:9.6%;"><col style="width:9.6%;"><col style="width:14.8%;">' +
+           '<col style="width:14.8%;"><col style="width:14.8%;"><col style="width:14.8%;">' +
+           '<col style="width:9.6%;"><col style="width:9.6%;"><col style="width:9.6%;">' +
            '<col style="width:7.5%;"></colgroup>')
         : ('<colgroup><col style="width:4.5%;"><col style="width:16.2%;">' +
-           '<col style="width:16.2%;"><col style="width:16.2%;"><col style="width:10.4%;">' +
-           '<col style="width:10.4%;"><col style="width:10.4%;"><col style="width:15.7%;"></colgroup>');
+           '<col style="width:16.2%;"><col style="width:16.2%;"><col style="width:15.7%;">' +
+           '<col style="width:10.4%;"><col style="width:10.4%;"><col style="width:10.4%;"></colgroup>');
       var headers = '<tr><th>時間</th><th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th>' +
-        '<th class="th-dr">Dr 3</th><th class="th-dh">DH 1</th><th class="th-dh">DH 2</th>' +
-        '<th class="th-dh">DH 3</th><th class="th-sq">⚡ ねじ込み</th>' +
+        '<th class="th-dr">Dr 3</th><th class="th-sq">⚡ ねじ込み</th>' +
+        '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th>' +
+        '<th class="th-dh">DH 3</th>' +
         (hasPriority ? '<th class="th-pr">🚨 最優先</th>' : '') + '</tr>';
+
       var breakRightSpan = hasPriority ? 5 : 4;
       var rowsHtml = slots.map(function(sl, rIdx) {
         if (sl.zone === "break") {
