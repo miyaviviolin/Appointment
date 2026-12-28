@@ -221,8 +221,8 @@
       padding: 10px; background: rgba(0,0,0,0.38);
     }
     #appt-modal .modal-body {
-      position: relative; width: 96vw; max-width: 960px;
-      max-height: 94vh; padding: 12px 16px;
+      width: 96vw; max-width: 960px; max-height: 94vh;
+      padding: 12px 16px;
     }
     .appt-2col-grid {
       display: grid; grid-template-columns: 1fr 1.15fr;
@@ -233,10 +233,11 @@
     }
     .appt-col .sec-box { margin-bottom: 0; padding: 8px 10px; }
     #appt-modal .modal-footer {
-      position: absolute; right: 16px; bottom: 12px;
-      border-top: none; margin-top: 0; padding-top: 0;
-      display: flex; align-items: center; gap: 10px; z-index: 20;
+      display: grid; grid-template-columns: 1fr 1.15fr;
+      gap: 10px; align-items: center;
+      border-top: none; margin-top: 6px; padding-top: 0;
     }
+    #appt-modal .modal-footer-spacer { display: block; }
     #appt-modal #del-appt-btn {
       min-width: 82px; height: 46px; padding: 0 14px !important;
       font-size: 13.5px !important; font-weight: 900 !important;
@@ -263,7 +264,7 @@
       #appt-modal .modal-body { max-width: 520px; }
       .appt-2col-grid { grid-template-columns: 1fr; }
       #appt-modal .modal-footer {
-        position: static; justify-content: flex-end;
+        display: flex; justify-content: flex-end;
         border-top: 1px solid #cbd5e0; margin-top: 8px; padding-top: 8px;
       }
     }
@@ -321,7 +322,6 @@
       border-radius: 22px; padding: 22px;
       box-shadow: 0 16px 36px rgba(0,0,0,0.3); text-align: center;
     }
-
 
 
     
@@ -849,53 +849,84 @@
 
 
                 <!-- ここから a-12 -->
-        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
-        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
+        <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
         <div class="appt-col" id="appt-right-col">
           <div class="sec-box">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; gap:6px;">
-              <span class="sec-lbl" style="margin:0;" id="tx-step-lbl">② 処置内容プリセット（タップで入力）</span>
-              <button type="button" class="btn btn-orange btn-sm" id="add-second-tx-btn" style="display:none;" onclick="startSecondTreatment()">＋ さらに治療追加</button>
+            <div style="display:flex; justify-content:space-between;
+                        align-items:center; margin-bottom:6px; gap:6px;">
+              <span class="sec-lbl" style="margin:0;" id="tx-step-lbl">
+                ② 処置内容プリセット（タップで入力）
+              </span>
+              <button type="button" class="btn btn-orange btn-sm"
+                      id="add-second-tx-btn" style="display:none;"
+                      onclick="startSecondTreatment()">＋ さらに治療追加</button>
             </div><!-- close tx-sec-head -->
 
             <div class="zone-major">
-              <div style="font-size:10px; font-weight:bold; color:#4a5568; margin-bottom:4px;">▼ 大項目（カテゴリ）</div>
+              <div style="font-size:10px; font-weight:bold; color:#4a5568;
+                          margin-bottom:4px;">▼ 大項目（カテゴリ）</div>
               <div class="tab-row" id="cat-tabs">
-                <button type="button" class="tab-btn active" id="tab-pro" onclick="switchCat('pro', this)">補綴・imp</button>
-                <button type="button" class="tab-btn" id="tab-de" onclick="switchCat('de', this)">義歯</button>
-                <button type="button" class="tab-btn no-round" id="tab-surg" onclick="switchCat('surg', this)">外科</button>
-                <button type="button" class="tab-btn" id="tab-urgent" onclick="switchCat('urgent', this)">急患</button>
-                <button type="button" class="tab-btn tab-dh-tall" id="tab-dh" onclick="switchCat('dh', this)">DH</button>
-                <button type="button" class="tab-btn" id="tab-rct" onclick="switchCat('rct', this)">RCT・充填</button>
-                <button type="button" class="tab-btn" id="tab-wh" onclick="switchCat('wh', this)">W</button>
-                <button type="button" class="tab-btn no-round" id="tab-tmj" onclick="switchCat('tmj', this)">TMJ</button>
-                <button type="button" class="tab-btn" id="tab-short" onclick="switchCat('short', this)">短時間</button>
-                <button type="button" class="tab-btn" id="tab-dec" style="display:none; grid-column: 1 / -1; border-color:#fbb6ce;" onclick="switchCat('dec', this)">🍼 乳歯処置</button>
+                <button type="button" class="tab-btn active" id="tab-pro"
+                        onclick="switchCat('pro', this)">補綴・imp</button>
+                <button type="button" class="tab-btn" id="tab-de"
+                        onclick="switchCat('de', this)">義歯</button>
+                <button type="button" class="tab-btn no-round" id="tab-surg"
+                        onclick="switchCat('surg', this)">外科</button>
+                <button type="button" class="tab-btn" id="tab-urgent"
+                        onclick="switchCat('urgent', this)">急患</button>
+                <button type="button" class="tab-btn tab-dh-tall" id="tab-dh"
+                        onclick="switchCat('dh', this)">DH</button>
+                <button type="button" class="tab-btn" id="tab-rct"
+                        onclick="switchCat('rct', this)">RCT・充填</button>
+                <button type="button" class="tab-btn" id="tab-wh"
+                        onclick="switchCat('wh', this)">W</button>
+                <button type="button" class="tab-btn no-round" id="tab-tmj"
+                        onclick="switchCat('tmj', this)">TMJ</button>
+                <button type="button" class="tab-btn" id="tab-short"
+                        onclick="switchCat('short', this)">短時間</button>
+                <button type="button" class="tab-btn" id="tab-dec"
+                        style="display:none; grid-column: 1 / -1;
+                               border-color:#fbb6ce;"
+                        onclick="switchCat('dec', this)">🍼 乳歯処置</button>
               </div><!-- close cat-tabs -->
             </div><!-- close zone-major -->
             <div class="zone-minor">
               <div class="zone-minor-head">
-                <div style="font-size:10px; font-weight:bold; color:#2b6cb0;">▼ 中項目（処置メニュー選択）</div>
+                <div style="font-size:10px; font-weight:bold; color:#2b6cb0;">
+                  ▼ 中項目（処置メニュー選択）
+                </div><!-- close minor-lbl -->
                 <div id="minor-head-right"></div>
               </div><!-- close zone-minor-head -->
               <div id="preset-area"></div>
             </div><!-- close zone-minor -->
 
             <div class="zone-free">
-              <label class="sec-lbl" style="color:#b7791f; margin-bottom:4px;">▼ 決定内容・自由入力（複数部位時は自動改行表示・手入力編集OK）</label>
-              <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja" placeholder="プリセット選択または直接入力" oninput="onTxManualInput()"></textarea>
+              <label class="sec-lbl" style="color:#b7791f; margin-bottom:4px;">
+                ▼ 決定内容・自由入力（複数部位時は自動改行表示・手入力編集OK）
+              </label>
+              <textarea id="f-treatment" rows="2" lang="ja" class="ime-ja"
+                        placeholder="プリセット選択または直接入力"
+                        oninput="onTxManualInput()"></textarea>
             </div><!-- close zone-free -->
           </div><!-- close tx-sec-box -->
         </div><!-- close appt-right-col -->
       </div><!-- close modal-scroll-appt-2col-grid -->
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-danger" id="del-appt-btn" style="display:none;">削除</button>
-        <button type="button" class="btn" id="close-modal-btn" style="flex:1;">閉じる</button>
-        <button type="button" class="btn btn-primary" id="save-appt-btn" disabled style="flex:1.5;">保存する</button>
+        <div class="modal-footer-spacer"></div>
+        <div style="display:flex; justify-content:flex-end; align-items:center;
+                    gap:10px;">
+          <button type="button" class="btn btn-danger"
+                  id="del-appt-btn" style="display:none;">削除</button>
+          <button type="button" class="btn" id="close-modal-btn">閉じる</button>
+          <button type="button" class="btn btn-primary"
+                  id="save-appt-btn" disabled>保存する</button>
+        </div><!-- close footer-btn-group -->
       </div><!-- close modal-footer -->
     </div><!-- close modal-body -->
   </div><!-- close appt-modal -->
+
 
 
 
