@@ -2789,6 +2789,7 @@
         '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
         '<th class="th-pr" title="🚨 最優先枠" style="font-size:11px; padding:7px 1px;">優先</th></tr>';
 
+
       var slots = buildTimeSlots(curDate);
       var rowsHtml = slots.map(function(sl) {
         if (sl.zone === "break") {
@@ -2934,15 +2935,17 @@
  // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
  // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
       var mainLanes = new Array("DR1","DR2","DR3","DH1","DH2","DH3");
+      var laneThIdx = { DR1: 1, DR2: 2, DR3: 3, DH1: 5, DH2: 6, DH3: 7 };
       var colBox = {};
       var ths = tbl.querySelectorAll("thead th");
-      mainLanes.forEach(function(ln, idx) {
-        var th = ths.item(idx + 1);
+      mainLanes.forEach(function(ln) {
+        var th = ths.item(Reflect.get(laneThIdx, ln));
         if (th) {
           var r = th.getBoundingClientRect();
           Reflect.set(colBox, ln, { left: r.left - wrapRect.left + scrLeft, width: r.width });
         }
       });
+
 
       var rowTopMap = {};
       var rowBottomMap = {};
@@ -5461,6 +5464,7 @@
         ? new Array("DR1","DR2","DR3","SQUEEZE","DH1","DH2","DH3","PRIORITY")
         : new Array("DR1","DR2","DR3","SQUEEZE","DH1","DH2","DH3");
 
+
       var slots = buildTimeSlots(curDate);
       var cellMap = {};
       ["DR1","DR2","DR3","DH1","DH2","DH3"].forEach(function(lane) {
@@ -5531,6 +5535,7 @@
         '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th>' +
         '<th class="th-dh">DH 3</th>' +
         (hasPriority ? '<th class="th-pr">🚨 最優先</th>' : '') + '</tr>';
+
 
       var breakRightSpan = hasPriority ? 5 : 4;
       var rowsHtml = slots.map(function(sl, rIdx) {
