@@ -491,38 +491,63 @@
 
 
 
-    <!-- ここから a-9 -->
+
+
+        <!-- ここから a-9 -->
         <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
         <!-- ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●● -->
     <div id="voice-live-banner" class="voice-live-banner">
       <span id="voice-live-text">🎤 音声聞き取り中... 日時をお話しください（例：「1月15日の10時半」）</span>
-      <button type="button" class="btn btn-sm" style="background:#ffffff; color:#c53030; padding:3px 10px; font-weight:900;"
-        onclick="stopVoiceDateTimeInput()">✕ 停止</button>
+      <button type="button" class="btn btn-sm"
+              style="background:#ffffff; color:#c53030; padding:3px 10px;
+                     font-weight:900;"
+              onclick="stopVoiceDateTimeInput()">✕ 停止</button>
     </div><!-- close voice-live-banner -->
-    <div id="next-appt-banner" style="display:none; align-items:center; justify-content:center; gap:10px; background:#fffaf0; border:2px solid #dd6b20; color:#7b341e; padding:5px 12px; border-radius:10px; font-size:13px; font-weight:bold; margin-bottom:5px; flex-shrink:0;">
+    <div id="next-appt-banner"
+         style="display:none; align-items:center; justify-content:center;
+                gap:10px; background:#fffaf0; border:2px solid #dd6b20;
+                color:#7b341e; padding:5px 12px; border-radius:10px;
+                font-size:13px; font-weight:bold; margin-bottom:5px;
+                flex-shrink:0;">
       <span id="next-appt-banner-text"></span>
-      <button type="button" class="btn btn-sm" style="background:#fed7d7; color:#742a2a; padding:2px 8px;"
-        onclick="clearNextApptDraft()">✕ 解除</button>
+      <button type="button" class="btn btn-sm"
+              style="background:#fed7d7; color:#742a2a; padding:2px 8px;"
+              onclick="clearNextApptDraft()">✕ 解除</button>
     </div><!-- close next-appt-banner -->
-    <div id="status" style="color:#e53e3e; font-size:12px; font-weight:bold; text-align:center;"></div>
+    <div id="status"
+         style="color:#e53e3e; font-size:12px; font-weight:bold;
+                text-align:center;"></div>
     <div class="main-split">
       <div class="left-pane">
         <div class="board-wrap" id="board-wrap"></div>
       </div><!-- close left-pane -->
     </div><!-- close main-split -->
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:5px; flex-shrink:0;">
+    <div style="display:flex; justify-content:space-between;
+                align-items:center; margin-top:5px; flex-shrink:0;">
       <div style="width:240px;"></div>
-      <div class="ver-foot" style="margin:0;">Ver.5.3.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>
+      <div class="ver-foot" style="margin:0;">
+        Ver.5.3.6　© 2026 Fukui Dental Clinic. All Rights Reserved.
+      </div><!-- close ver-foot -->
       <div style="display:flex; align-items:center; gap:6px;">
         <button type="button" class="btn btn-sm" id="open-import-btn"
-          style="background:#e9d8fd; border:1px solid #d6bcfa; color:#44337a; font-size:11px; padding:3px 8px;">JSON一括取込</button>
+                style="background:#e9d8fd; border:1px solid #d6bcfa;
+                       color:#44337a; font-size:11px; padding:3px 8px;">
+          JSON一括取込
+        </button>
         <button type="button" class="btn btn-sm" id="open-role-btn"
-          style="background:#edf2f7; border:1px solid #cbd5e0; color:#2d3748; font-size:11px; padding:3px 8px;">管理・設定</button>
+                style="background:#edf2f7; border:1px solid #cbd5e0;
+                       color:#2d3748; font-size:11px; padding:3px 8px;">
+          管理・設定
+        </button>
         <button type="button" class="btn btn-sm" onclick="openClinicReauth()"
-          style="background:#edf2f7; border:1px solid #cbd5e0; font-size:11px; padding:3px 8px;">🔑 再認証</button>
+                style="background:#edf2f7; border:1px solid #cbd5e0;
+                       font-size:11px; padding:3px 8px;">
+          🔑 再認証
+        </button>
       </div><!-- close footer-btns -->
     </div><!-- close footer-bar -->
   </div><!-- close box -->
+
 
 
 
@@ -3012,7 +3037,8 @@
       document.getElementById("dr-am-btn").innerText = "午前" + drSlotsAm + "枠";
       document.getElementById("dr-pm-btn").innerText = "午後" + drSlotsPm + "枠";
       document.getElementById("dh-am-btn").innerText = "午前" + dhSlotsAm + "枠";
-      document.getElementById("dh-lunch-btn").innerText = "昼DH" + dhSlotsLunch + "枠";
+      document.getElementById("dh-lunch-btn").innerText =
+        "昼DH" + dhSlotsLunch + "枠";
       document.getElementById("dh-pm-btn").innerText = "午後" + dhSlotsPm + "枠";
       document.getElementById("reset-auto-btn").style.display =
         manualOverride ? "inline-block" : "none";
@@ -3053,18 +3079,22 @@
           opLanes: opAppts.map(function(a) { return a.lane; })
         };
       }
-      var lanes = new Array("DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY");
+      var lanes = new Array(
+        "DR1", "DR2", "DR3", "SQUEEZE", "DH1", "DH2", "DH3", "PRIORITY"
+      );
       var colgroupHtml = '<colgroup>' +
         '<col style="width:52px;">' +
         '<col style="width:16.4%;"><col style="width:16.4%;"><col style="width:16.4%;">' +
+        '<col style="width:15.6%;">' +
         '<col style="width:10.6%;"><col style="width:10.6%;"><col style="width:10.6%;">' +
-        '<col style="width:15.6%;"><col style="width:3.4%;">' +
+        '<col style="width:3.4%;">' +
         '</colgroup>';
       var headers = '<tr><th>時間</th>' +
         '<th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th><th class="th-dr">Dr 3</th>' +
-        '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
         '<th class="th-sq">⚡ ねじ込み</th>' +
-        '<th class="th-pr" title="🚨 最優先枠" style="font-size:11px; padding:7px 1px;">優先</th></tr>';
+        '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th><th class="th-dh">DH 3</th>' +
+        '<th class="th-pr" title="🚨 最優先枠" ' +
+        'style="font-size:11px; padding:7px 1px;">優先</th></tr>';
       var slots = buildTimeSlots(curDate);
       var rowsHtml = slots.map(function(sl) {
         if (sl.zone === "break") {
@@ -3074,25 +3104,33 @@
               (isSat && a.start_time >= "12:30" && a.start_time < "14:30"));
           });
           var visChips = breakVis.map(function(v) {
-            return '<span class="break-vis-chip" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' +
+            return '<span class="break-vis-chip" ' +
+              'onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' +
               escapeHtml(v.patient_name) +
-              (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') + '</span>';
+              (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') +
+              '</span>';
           }).join("");
-          var brStyle = isSat ? ' style="cursor:pointer; height:36px;"' : ' style="cursor:pointer;"';
-          return '<tr data-row-time="' + sl.time + '" class="zone-break"' + brStyle +
-            ' title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')">' +
-            '<td colspan="4" style="text-align:left; padding-left:10px; border-right:none;">' +
-            sl.label + visChips +
-            ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td>' +
+          var brStyle = isSat
+            ? ' style="cursor:pointer; height:36px;"'
+            : ' style="cursor:pointer;"';
+          return '<tr data-row-time="' + sl.time + '" class="zone-break"' +
+            brStyle + ' title="タップして訪問客予定を登録" ' +
+            'onclick="openVisitorModal(null,\'' + sl.time + '\')">' +
+            '<td colspan="4" style="text-align:left; padding-left:10px; ' +
+            'border-right:none;">' + sl.label + visChips +
+            ' <span style="font-size:10px; color:#553c9a; ' +
+            'margin-left:6px;">[＋訪問客]</span></td>' +
             '<td colspan="5" style="border-left:none;"></td></tr>';
         }
         var zSlots = getZoneSlots(sl.zone);
         var impOp = getImplantOpInfoAt(sl.time, appts);
-        var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
+        var trCls = sl.zone === "early"
+          ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
         var cells = lanes.map(function(lane) {
           var isDr = lane.indexOf("DR") === 0, isDh = lane.indexOf("DH") === 0;
           var slotNum = (isDr || isDh) ? Number(lane.slice(2)) : 0;
-          var laneDisabled = (isDr && slotNum > zSlots.dr) || (isDh && slotNum > zSlots.dh);
+          var laneDisabled = (isDr && slotNum > zSlots.dr) ||
+            (isDh && slotNum > zSlots.dh);
           var isImpDhOpen = false;
           if (isDr && impOp.active && impOp.opLanes.indexOf(lane) === -1 &&
               sl.zone !== "early" && sl.zone !== "lunch") {
@@ -3103,9 +3141,13 @@
             if (sl.zone === "early") laneDisabled = true;
             if (sl.zone === "lunch" && isDr) laneDisabled = true;
           }
-          var dndAttrs = ' ondragover="onDragOverSlot(event)" ondragleave="onDragLeaveSlot(event)" ondrop="onDropSlot(event,\'' + sl.time + '\',\'' + lane + '\',1)"';
+          var dndAttrs = ' ondragover="onDragOverSlot(event)" ' +
+            'ondragleave="onDragLeaveSlot(event)" ' +
+            'ondrop="onDropSlot(event,\'' + sl.time + '\',\'' + lane + '\',1)"';
           if (lane === "SQUEEZE" || lane === "PRIORITY") {
-            var cellAppts = appts.filter(function(a) { return a.lane === lane && a.start_time === sl.time; });
+            var cellAppts = appts.filter(function(a) {
+              return a.lane === lane && a.start_time === sl.time;
+            });
             var cCls = (lane === "PRIORITY") ? "appt-pr" : "appt-sq";
             var sqCards = cellAppts.map(function(a) {
               var rawNote = String(a.note || "");
@@ -3119,88 +3161,144 @@
               var hlCls = isHl ? " appt-highlight" : "";
               var cauTag = isCaution ? "⚠️" : "";
               var ordBadge = hasChairOrd
-                ? '<span style="position:absolute; right:3px; bottom:2px; z-index:4; background:#dd6b20; color:#fff; font-size:9px; font-weight:900; padding:0 4px; border-radius:4px; box-shadow:0 1px 2px rgba(0,0,0,0.25); pointer-events:none;">📤次回指示</span>'
-                : (hasChairDone ? '<span style="position:absolute; right:3px; bottom:2px; z-index:4; background:#3182ce; color:#fff; font-size:9px; font-weight:900; padding:0 4px; border-radius:4px; box-shadow:0 1px 2px rgba(0,0,0,0.25); pointer-events:none;">✔指示済</span>' : '');
-              var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
+                ? '<span style="position:absolute; right:3px; bottom:2px; ' +
+                  'z-index:4; background:#dd6b20; color:#fff; font-size:9px; ' +
+                  'font-weight:900; padding:0 4px; border-radius:4px; ' +
+                  'box-shadow:0 1px 2px rgba(0,0,0,0.25); pointer-events:none;">' +
+                  '📤次回指示</span>'
+                : (hasChairDone
+                    ? '<span style="position:absolute; right:3px; bottom:2px; ' +
+                      'z-index:4; background:#3182ce; color:#fff; font-size:9px; ' +
+                      'font-weight:900; padding:0 4px; border-radius:4px; ' +
+                      'box-shadow:0 1px 2px rgba(0,0,0,0.25); ' +
+                      'pointer-events:none;">✔指示済</span>'
+                    : '');
+              var partSpan = a.part
+                ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> '
+                : '';
               var txHtml = escapeHtml(a.treatment).replace(/\n/g, "<br>");
-              var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" onpointerup="clearCardPress()" onpointerleave="clearCardPress()" onpointercancel="clearCardPress()" oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
-              return '<div data-appt-id="' + a.id + '" class="appt-card ' + cCls + dimCls + cauCls + hlCls + '" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
-                '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span></div>' +
-                '<div class="appt-tx">' + partSpan + txHtml + '</div>' + ordBadge + '</div>';
+              var pressAttrs = ' onpointerdown="startCardPress(event,' + a.id + ')" ' +
+                'onpointerup="clearCardPress()" onpointerleave="clearCardPress()" ' +
+                'onpointercancel="clearCardPress()" ' +
+                'oncontextmenu="event.preventDefault(); toggleCautionFlag(' + a.id + ')"';
+              return '<div data-appt-id="' + a.id + '" class="appt-card ' +
+                cCls + dimCls + cauCls + hlCls + '" draggable="true" ' +
+                'ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ' +
+                'ondragend="onDragEndAppt()"' + pressAttrs +
+                ' onclick="handleCardClick(event,' + a.id + ')">' +
+                '<div class="appt-head"><span class="appt-title-wrap">' +
+                cauTag + '<span class="appt-id">' + escapeHtml(a.chart_no) +
+                '</span><span class="appt-name">' + escapeHtml(a.patient_name) +
+                '</span></span></div>' +
+                '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
+                ordBadge + '</div>';
             }).join("");
-            var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1) ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
-            return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + innerHtml + '</td>';
+            var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1)
+              ? ('<div class="sq-row">' + sqCards + '</div>') : sqCards;
+            return '<td class="slot-cell" data-time="' + sl.time +
+              '" data-lane="' + lane + '"' + dndAttrs +
+              ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' +
+              innerHtml + '</td>';
           }
           if (laneDisabled) {
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
-                var pmBreakVis = appts.filter(function(a) { return a.lane === "VISITOR" && (a.start_time === "14:30" || a.start_time === "14:45"); });
+                var pmBreakVis = appts.filter(function(a) {
+                  return a.lane === "VISITOR" &&
+                    (a.start_time === "14:30" || a.start_time === "14:45");
+                });
                 var pmVisChips = pmBreakVis.map(function(v) {
-                  return '<span class="break-vis-chip" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">📦 ' + escapeHtml(v.patient_name) + (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') + '</span>';
+                  return '<span class="break-vis-chip" ' +
+                    'onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">' +
+                    '📦 ' + escapeHtml(v.patient_name) +
+                    (v.treatment ? '（' + escapeHtml(v.treatment) + '）' : '') +
+                    '</span>';
                 }).join("");
-                return '<td colspan="3" rowspan="2" style="background:#e2e8f0; color:#4a5568; font-size:11px; font-weight:bold; text-align:left; padding-left:10px; vertical-align:middle; cursor:pointer; border-top:2px solid #94a3b8;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'14:30\')">昼休憩（14:30〜15:00）' + pmVisChips + ' <span style="font-size:10px; color:#553c9a; margin-left:6px;">[＋訪問客]</span></td>';
+                return '<td colspan="3" rowspan="2" style="background:#e2e8f0; ' +
+                  'color:#4a5568; font-size:11px; font-weight:bold; ' +
+                  'text-align:left; padding-left:10px; vertical-align:middle; ' +
+                  'cursor:pointer; border-top:2px solid #94a3b8;" ' +
+                  'title="タップして訪問客予定を登録" ' +
+                  'onclick="openVisitorModal(null,\'14:30\')">' +
+                  '昼休憩（14:30〜15:00）' + pmVisChips +
+                  ' <span style="font-size:10px; color:#553c9a; ' +
+                  'margin-left:6px;">[＋訪問客]</span></td>';
               }
               return "";
             }
             if (!isSat && sl.time === "14:45" && isDr) return "";
             if (sl.zone === "lunch" && lane === "DR1") {
-              var lunchVis = appts.filter(function(a) { return a.lane === "VISITOR" && a.start_time === sl.time; });
+              var lunchVis = appts.filter(function(a) {
+                return a.lane === "VISITOR" && a.start_time === sl.time;
+              });
               if (lunchVis.length > 0) {
                 var vHtml = lunchVis.map(function(v) {
-                  return '<div class="appt-card appt-vis" style="height:auto; margin-bottom:2px;" onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">' +
-                    '<div class="appt-head"><span>📦 ' + escapeHtml(v.patient_name) + '</span></div>' +
-                    (v.treatment ? '<div class="appt-tx" style="font-size:10px;">' + escapeHtml(v.treatment) + '</div>' : '') + '</div>';
+                  return '<div class="appt-card appt-vis" ' +
+                    'style="height:auto; margin-bottom:2px;" ' +
+                    'onclick="event.stopPropagation(); openVisitorModal(' + v.id + ')">' +
+                    '<div class="appt-head"><span>📦 ' +
+                    escapeHtml(v.patient_name) + '</span></div>' +
+                    (v.treatment
+                      ? '<div class="appt-tx" style="font-size:10px;">' +
+                        escapeHtml(v.treatment) + '</div>'
+                      : '') + '</div>';
                 }).join("");
-                return '<td class="slot-off" style="padding:2px; cursor:pointer;" onclick="openVisitorModal(null,\'' + sl.time + '\')">' + vHtml + '</td>';
+                return '<td class="slot-off" style="padding:2px; ' +
+                  'cursor:pointer;" onclick="openVisitorModal(null,\'' +
+                  sl.time + '\')">' + vHtml + '</td>';
               }
-              return '<td class="slot-off" style="cursor:pointer;" title="タップして訪問客予定を登録" onclick="openVisitorModal(null,\'' + sl.time + '\')">昼パート帯（＋訪問客）</td>';
+              return '<td class="slot-off" style="cursor:pointer;" ' +
+                'title="タップして訪問客予定を登録" ' +
+                'onclick="openVisitorModal(null,\'' + sl.time + '\')">' +
+                '昼パート帯（＋訪問客）</td>';
             }
             var offLabel = "休止枠";
             if (sl.zone === "early") offLabel = "診療前";
             else if (sl.zone === "lunch" && isDr) offLabel = "昼パート帯";
             else if (halfClosed === "AM" && sl.zone === "am") offLabel = "午前休診";
-            else if (halfClosed === "PM" && (sl.zone === "pm" || sl.zone === "lunch")) offLabel = "午後休診";
-            return '<td class="slot-off" data-time="' + sl.time + '" data-lane="' + lane + '"' + dndAttrs + '>' + offLabel + '</td>';
+            else if (halfClosed === "PM" &&
+                     (sl.zone === "pm" || sl.zone === "lunch")) {
+              offLabel = "午後休診";
+            }
+            return '<td class="slot-off" data-time="' + sl.time +
+              '" data-lane="' + lane + '"' + dndAttrs + '>' + offLabel + '</td>';
           }
-          var openDhStyle = isImpDhOpen ? ' style="background:#f0fff4; text-align:center; vertical-align:middle;"' : '';
-          var openDhInner = isImpDhOpen ? '<span style="font-size:10px; font-weight:bold; color:#2c7a7b; opacity:0.85;">🦷 DH開放可</span>' : '';
-          return '<td class="slot-cell" data-time="' + sl.time + '" data-lane="' + lane + '"' + openDhStyle + dndAttrs + ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' + openDhInner + '</td>';
+          var openDhStyle = isImpDhOpen
+            ? ' style="background:#f0fff4; text-align:center; vertical-align:middle;"'
+            : '';
+          var openDhInner = isImpDhOpen
+            ? '<span style="font-size:10px; font-weight:bold; color:#2c7a7b; ' +
+              'opacity:0.85;">🦷 DH開放可</span>'
+            : '';
+          return '<td class="slot-cell" data-time="' + sl.time +
+            '" data-lane="' + lane + '"' + openDhStyle + dndAttrs +
+            ' onclick="openNewModal(\'' + sl.time + '\',\'' + lane + '\')">' +
+            openDhInner + '</td>';
         }).join("");
         var hrNum = Number(sl.time.slice(0, 2));
         var mmStr = sl.time.slice(3, 5);
-        var lineCls = (sl.time === "12:30" || sl.time === "15:00") ? "line-zone-sep" : ((mmStr === "00") ? "line-00" : (mmStr === "30" ? "line-30" : "line-15"));
-        var timeCls = (mmStr === "00") ? "time-00" : (mmStr === "30" ? "time-30" : "time-15");
-        var altCls = (hrNum % 2 === 0 && sl.zone !== "early" && sl.zone !== "lunch") ? "hour-alt" : "";
+        var lineCls = (sl.time === "12:30" || sl.time === "15:00")
+          ? "line-zone-sep"
+          : ((mmStr === "00") ? "line-00" : (mmStr === "30" ? "line-30" : "line-15"));
+        var timeCls = (mmStr === "00")
+          ? "time-00" : (mmStr === "30" ? "time-30" : "time-15");
+        var altCls = (hrNum % 2 === 0 && sl.zone !== "early" && sl.zone !== "lunch")
+          ? "hour-alt" : "";
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
-        var rowStyle = (!isSat && sl.time === "14:30") ? ' style="border-top:2px solid #94a3b8;"' : '';
-        return '<tr data-row-time="' + sl.time + '"' + rowStyle + ' class="' + new Array(trCls, lineCls, altCls).join(" ").trim() + '"><td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
+        var rowStyle = (!isSat && sl.time === "14:30")
+          ? ' style="border-top:2px solid #94a3b8;"' : '';
+        return '<tr data-row-time="' + sl.time + '"' + rowStyle + ' class="' +
+          new Array(trCls, lineCls, altCls).join(" ").trim() + '">' +
+          '<td class="time-col ' + timeCls + '">' + dispTime + '</td>' +
+          cells + '</tr>';
       }).join("");
-      wrap.innerHTML = '<table class="board" id="board-table">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table><div id="board-overlay"></div>';
+      wrap.innerHTML = '<table class="board" id="board-table">' +
+        colgroupHtml + '<thead>' + headers + '</thead><tbody>' +
+        rowsHtml + '</tbody></table><div id="board-overlay"></div>';
       renderBoardOverlay();
       scrollToHighlightedAppt();
     }
 
-
-
-    function scrollToHighlightedAppt() {
-      if (!highlightApptId) return;
-      var el = document.querySelector('[data-appt-id="' + highlightApptId + '"]');
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-    }
-
-    function renderBoardOverlay() {
-      var wrap = document.getElementById("board-wrap");
-      var tbl = document.getElementById("board-table");
-      var ov = document.getElementById("board-overlay");
-      if (!wrap || !tbl || !ov) return;
-
-      var wrapRect = wrap.getBoundingClientRect();
-      var scrTop = wrap.scrollTop;
-      var scrLeft = wrap.scrollLeft;
-      ov.style.width = tbl.offsetWidth + "px";
-      ov.style.height = tbl.offsetHeight + "px";
 
 
           
@@ -5829,43 +5927,60 @@
 
       
 
- // ここから a-38----2
-    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
 
 
-            var hasPriority = appts.some(function(a) { return a.lane === "PRIORITY"; });
+       // ここから a-38----2
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+    // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+      var hasPriority = appts.some(function(a) { return a.lane === "PRIORITY"; });
       var lanes = hasPriority
-        ? ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE","PRIORITY"]
-        : ["DR1","DR2","DR3","DH1","DH2","DH3","SQUEEZE"];
+        ? new Array("DR1", "DR2", "DR3", "SQUEEZE", "DH1", "DH2", "DH3", "PRIORITY")
+        : new Array("DR1", "DR2", "DR3", "SQUEEZE", "DH1", "DH2", "DH3");
       var slots = buildTimeSlots(curDate);
       var cellMap = {};
-      ["DR1","DR2","DR3","DH1","DH2","DH3"].forEach(function(lane) {
+      new Array("DR1", "DR2", "DR3", "DH1", "DH2", "DH3").forEach(function(lane) {
         var isDr = lane.indexOf("DR") === 0;
-        var laneItems = appts.filter(function(a){ return a.lane === lane; })
-          .sort(function(x, y){ return timeToMin(x.start_time) - timeToMin(y.start_time) || x.id - y.id; });
+        var laneItems = appts.filter(function(a) { return a.lane === lane; })
+          .sort(function(x, y) {
+            return timeToMin(x.start_time) - timeToMin(y.start_time) || x.id - y.id;
+          });
         var idx = 0;
         while (idx < laneItems.length) {
-          var first = laneItems[idx];
-          var sIdx = slots.findIndex(function(s){ return s.time === first.start_time; });
+          var first = laneItems.at(idx);
+          var sIdx = slots.findIndex(function(s) {
+            return s.time === first.start_time;
+          });
           if (sIdx === -1) { idx++; continue; }
-          var eIdx = Math.min(slots.length - 1, sIdx + spanRows(first.duration) - 1);
-          var group = [first];
+          var eIdx = Math.min(
+            slots.length - 1, sIdx + spanRows(first.duration) - 1
+          );
+          var group = new Array(first);
           var j = idx + 1;
           while (j < laneItems.length) {
-            var nxt = laneItems[j];
-            var ns = slots.findIndex(function(s){ return s.time === nxt.start_time; });
+            var nxt = laneItems.at(j);
+            var ns = slots.findIndex(function(s) {
+              return s.time === nxt.start_time;
+            });
             if (ns !== -1 && ns <= eIdx) {
               group.push(nxt);
-              eIdx = Math.max(eIdx, Math.min(slots.length - 1, ns + spanRows(nxt.duration) - 1));
+              eIdx = Math.max(
+                eIdx, Math.min(slots.length - 1, ns + spanRows(nxt.duration) - 1)
+              );
               j++;
             } else break;
           }
           var span = eIdx - sIdx + 1;
           var isMulti = group.length > 1;
-          var inner = group.map(function(a){ return buildPsCardHtml(a, isDr, isMulti); }).join("");
-          cellMap[sIdx + "_" + lane] = { rowspan: span, html: isMulti ? ('<div class="ps-cell-flex">' + inner + '</div>') : inner };
-          for (var r = sIdx + 1; r <= eIdx; r++) cellMap[r + "_" + lane] = "SKIP";
+          var inner = group.map(function(a) {
+            return buildPsCardHtml(a, isDr, isMulti);
+          }).join("");
+          Reflect.set(cellMap, sIdx + "_" + lane, {
+            rowspan: span,
+            html: isMulti ? ('<div class="ps-cell-flex">' + inner + '</div>') : inner
+          });
+          for (var r = sIdx + 1; r <= eIdx; r++) {
+            Reflect.set(cellMap, r + "_" + lane, "SKIP");
+          }
           idx = j;
         }
       });
@@ -5897,43 +6012,53 @@
       }
       var colgroupHtml = hasPriority
         ? ('<colgroup><col style="width:4.5%;"><col style="width:14.8%;">' +
-           '<col style="width:14.8%;"><col style="width:14.8%;"><col style="width:9.6%;">' +
-           '<col style="width:9.6%;"><col style="width:9.6%;"><col style="width:14.8%;">' +
+           '<col style="width:14.8%;"><col style="width:14.8%;">' +
+           '<col style="width:14.8%;"><col style="width:9.6%;">' +
+           '<col style="width:9.6%;"><col style="width:9.6%;">' +
            '<col style="width:7.5%;"></colgroup>')
         : ('<colgroup><col style="width:4.5%;"><col style="width:16.2%;">' +
-           '<col style="width:16.2%;"><col style="width:16.2%;"><col style="width:10.4%;">' +
-           '<col style="width:10.4%;"><col style="width:10.4%;"><col style="width:15.7%;"></colgroup>');
+           '<col style="width:16.2%;"><col style="width:16.2%;">' +
+           '<col style="width:15.7%;"><col style="width:10.4%;">' +
+           '<col style="width:10.4%;"><col style="width:10.4%;"></colgroup>');
       var headers = '<tr><th>時間</th><th class="th-dr">Dr 1</th><th class="th-dr">Dr 2</th>' +
-        '<th class="th-dr">Dr 3</th><th class="th-dh">DH 1</th><th class="th-dh">DH 2</th>' +
-        '<th class="th-dh">DH 3</th><th class="th-sq">⚡ ねじ込み</th>' +
+        '<th class="th-dr">Dr 3</th><th class="th-sq">⚡ ねじ込み</th>' +
+        '<th class="th-dh">DH 1</th><th class="th-dh">DH 2</th>' +
+        '<th class="th-dh">DH 3</th>' +
         (hasPriority ? '<th class="th-pr">🚨 最優先</th>' : '') + '</tr>';
       var breakRightSpan = hasPriority ? 5 : 4;
       var rowsHtml = slots.map(function(sl, rIdx) {
         if (sl.zone === "break") {
           var breakVis = appts.filter(function(a) {
-            return a.lane === "VISITOR" && (a.start_time === sl.time || a.start_time === "14:45" ||
+            return a.lane === "VISITOR" && (a.start_time === sl.time ||
+              a.start_time === "14:45" ||
               (isSat && a.start_time >= "12:30" && a.start_time < "14:30"));
           });
           var visText = breakVis.map(function(v) {
             return "📦 " + escapeHtml(v.patient_name) +
               (v.treatment ? "（" + escapeHtml(v.treatment) + "）" : "");
           }).join(" / ");
-          return '<tr class="zone-break"><td colspan="4" style="text-align:left; border-right:none;">' +
+          return '<tr class="zone-break"><td colspan="4" ' +
+            'style="text-align:left; border-right:none;">' +
             sl.label + (visText ? "　" + visText : "") +
-            '</td><td colspan="' + breakRightSpan + '" style="border-left:none;"></td></tr>';
+            '</td><td colspan="' + breakRightSpan +
+            '" style="border-left:none;"></td></tr>';
         }
         var zSlots = getZoneSlots(sl.zone);
         var impOp = getImplantOpInfoAtForPrint(sl.time, appts);
-        var trCls = sl.zone === "early" ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
+        var trCls = sl.zone === "early"
+          ? "zone-early" : (sl.zone === "lunch" ? "zone-lunch" : "");
         var cells = lanes.map(function(lane) {
           var isDr = lane.indexOf("DR") === 0, isDh = lane.indexOf("DH") === 0;
           if (isDr || isDh) {
             var mapped = Reflect.get(cellMap, rIdx + "_" + lane);
             if (mapped === "SKIP") return "";
-            if (mapped) return '<td rowspan="' + mapped.rowspan + '">' + mapped.html + '</td>';
+            if (mapped) {
+              return '<td rowspan="' + mapped.rowspan + '">' + mapped.html + '</td>';
+            }
           }
           var slotNum = (isDr || isDh) ? Number(lane.slice(2)) : 0;
-          var laneDisabled = (isDr && slotNum > zSlots.dr) || (isDh && slotNum > zSlots.dh);
+          var laneDisabled = (isDr && slotNum > zSlots.dr) ||
+            (isDh && slotNum > zSlots.dh);
           var isImpDhOpen = false;
           if (isDr && impOp.active && impOp.opLanes.indexOf(lane) === -1 &&
               sl.zone !== "early" && sl.zone !== "lunch") {
@@ -5953,12 +6078,17 @@
               var rawNote = String(a.note || "");
               var isCaution = rawNote.indexOf("【要注意】") !== -1;
               var isDrDim = rawNote.indexOf("【DR半透明】") !== -1;
-              var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
+              var partSpan = a.part
+                ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> '
+                : '';
               var txHtml = escapeHtml(a.treatment).replace(/\n/g, " / ");
-              return '<div class="appt-card ' + cCls + (isDrDim ? ' appt-dr-dim' : '') +
-                (isCaution ? ' appt-caution' : '') + '"><div class="appt-head"><span class="appt-title-wrap">' +
-                (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' +
-                escapeHtml(a.patient_name) + '</span></span></div><div class="appt-tx">' +
+              return '<div class="appt-card ' + cCls +
+                (isDrDim ? ' appt-dr-dim' : '') +
+                (isCaution ? ' appt-caution' : '') + '">' +
+                '<div class="appt-head"><span class="appt-title-wrap">' +
+                (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) +
+                '</span><span>' + escapeHtml(a.patient_name) +
+                '</span></span></div><div class="appt-tx">' +
                 partSpan + txHtml + '</div></div>';
             }).join("");
             var innerHtml = (lane === "SQUEEZE" && cellAppts.length > 1)
@@ -5969,15 +6099,18 @@
             if (!isSat && sl.time === "14:30" && isDr) {
               if (lane === "DR1") {
                 var pmVis = appts.filter(function(a) {
-                  return a.lane === "VISITOR" && (a.start_time === "14:30" || a.start_time === "14:45");
+                  return a.lane === "VISITOR" &&
+                    (a.start_time === "14:30" || a.start_time === "14:45");
                 });
                 var pmVisStr = pmVis.map(function(v) {
                   return "📦 " + escapeHtml(v.patient_name) +
                     (v.treatment ? "（" + escapeHtml(v.treatment) + "）" : "");
                 }).join(" / ");
-                return '<td colspan="3" rowspan="2" style="background:#e2e8f0; color:#4a5568; ' +
-                  'font-size:9px; font-weight:bold; text-align:left; padding-left:6px; vertical-align:middle;">' +
-                  '昼休憩（14:30〜15:00）' + (pmVisStr ? " " + pmVisStr : "") + '</td>';
+                return '<td colspan="3" rowspan="2" style="background:#e2e8f0; ' +
+                  'color:#4a5568; font-size:9px; font-weight:bold; ' +
+                  'text-align:left; padding-left:6px; vertical-align:middle;">' +
+                  '昼休憩（14:30〜15:00）' + (pmVisStr ? " " + pmVisStr : "") +
+                  '</td>';
               }
               return "";
             }
@@ -5987,36 +6120,47 @@
                 return a.lane === "VISITOR" && a.start_time === sl.time;
               });
               if (lunchVis.length > 0) {
-                return '<td class="slot-off" style="padding:1px;">' + lunchVis.map(function(v) {
-                  return '<div class="appt-card appt-vis"><div class="appt-head"><span>📦 ' +
-                    escapeHtml(v.patient_name) + '</span></div></div>';
-                }).join("") + '</td>';
+                return '<td class="slot-off" style="padding:1px;">' +
+                  lunchVis.map(function(v) {
+                    return '<div class="appt-card appt-vis"><div class="appt-head">' +
+                      '<span>📦 ' + escapeHtml(v.patient_name) + '</span></div></div>';
+                  }).join("") + '</td>';
               }
               return '<td class="slot-off">昼パート帯</td>';
             }
-            var offTxt = (sl.zone === "early") ? "診療前" : ((sl.zone === "lunch" && isDr) ? "昼パート帯" : "休止枠");
+            var offTxt = (sl.zone === "early")
+              ? "診療前" : ((sl.zone === "lunch" && isDr) ? "昼パート帯" : "休止枠");
             return '<td class="slot-off">' + offTxt + '</td>';
           }
           if (isImpDhOpen) {
-            return '<td style="background:#f0fff4; color:#2c7a7b; font-size:8px; text-align:center; vertical-align:middle;">DH開放可</td>';
+            return '<td style="background:#f0fff4; color:#2c7a7b; font-size:8px; ' +
+              'text-align:center; vertical-align:middle;">DH開放可</td>';
           }
           return '<td></td>';
         }).join("");
         var mmStr = sl.time.slice(3, 5);
-        var lineCls = (sl.time === "12:30" || sl.time === "15:00") ? "line-zone-sep" : ((mmStr === "00") ? "line-00" : "");
-        var timeCls = (mmStr === "00") ? "time-00" : (mmStr === "30" ? "time-30" : "time-15");
+        var lineCls = (sl.time === "12:30" || sl.time === "15:00")
+          ? "line-zone-sep" : ((mmStr === "00") ? "line-00" : "");
+        var timeCls = (mmStr === "00")
+          ? "time-00" : (mmStr === "30" ? "time-30" : "time-15");
         var dispTime = (mmStr === "15" || mmStr === "45") ? (":" + mmStr) : sl.time;
         return '<tr class="' + new Array(trCls, lineCls).join(" ").trim() + '">' +
-          '<td class="time-col ' + timeCls + '">' + dispTime + '</td>' + cells + '</tr>';
+          '<td class="time-col ' + timeCls + '">' + dispTime + '</td>' +
+          cells + '</tr>';
       }).join("");
       sheet.innerHTML = '<div class="ps-header"><div class="ps-title">診療予約表　' +
         escapeHtml(formatDateWithDow(curDate).replace(/-/g, "/")) +
-        '</div><div class="ps-meta">予約人数：<strong>計' + totalPts + '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
-        (infoItems.length ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>' : '') +
-        '<table class="ps-board">' + colgroupHtml + '<thead>' + headers + '</thead><tbody>' + rowsHtml + '</tbody></table>' +
-        '<div class="ps-footer">Ver.5.3.3　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
+        '</div><div class="ps-meta">予約人数：<strong>計' + totalPts +
+        '名</strong>　｜　印刷日時：' + printedAt + '</div></div>' +
+        (infoItems.length
+          ? '<div class="ps-info-bar">' + infoItems.join("　｜　") + '</div>'
+          : '') +
+        '<table class="ps-board">' + colgroupHtml + '<thead>' + headers +
+        '</thead><tbody>' + rowsHtml + '</tbody></table>' +
+        '<div class="ps-footer">Ver.5.3.6　© 2026 Fukui Dental Clinic. All Rights Reserved.</div>';
       window.print();
     }
+
 
 
 
