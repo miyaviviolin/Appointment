@@ -2479,11 +2479,12 @@
       if (!a) return false;
       var ln = String(a.lane || "");
       if (ln.indexOf("DH") === 0) return true;
-      if (ln.indexOf("DR") === 0) return false;
       var tx = String(a.treatment || "");
       var nt = String(a.note || "");
       if (nt.indexOf("【担当DH:") !== -1) return true;
-      return /メンテ|DH（初回）|F（フッ素）|(?:^|\s)F(?:\s|$)|P検|SRP|ブラッシング/.test(tx);
+      var dhRe = /メンテ|DH[（(]?初回[）)]?|F（フッ素）|(?:^|\s)F(?:\s|$)|P検|SRP|ブラッシング/;
+      if (dhRe.test(tx)) return true;
+      return false;
     }
 
     function onDragStartAppt(ev, id) {
@@ -2519,6 +2520,7 @@
       clearDayCache(curDate);
       await loadAll(false, true);
     }
+
     async function onDropSlot(ev, baseTime, newLane, rowSpanCount) {
       ev.preventDefault();
       document.body.classList.remove("is-dragging");
@@ -2564,6 +2566,7 @@
         await loadAll(false, true);
       }
     }
+
     async function toggleDrDimState(id) {
       var a = appts.find(function(x) { return x.id === id; });
       if (!a) return;
@@ -3054,10 +3057,19 @@
             var wPx = Math.max(20, subW - 4);
             var tPx = it.top + 2;
             var hPx = Math.max(22, it.height - 4);
-            html += '<div data-appt-id="' + a.id + '" class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
-              '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span></div>' +
-              '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
-              noteHtml + rightBadges + '</div>';
+            var isShortSingle = (!isMulti && Number(a.duration || 30) <= 15);
+            if (isShortSingle) {
+              var inlineTx = escapeHtml(a.treatment).replace(/\n+/g, " ");
+              var inlineNote = cleanNote ? (" " + escapeHtml(cleanNote)) : "";
+              html += '<div data-appt-id="' + a.id + '" class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px; padding:2px 5px; justify-content:center;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
+                '<div class="appt-head" style="margin:0; padding:1px 4px;"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span><span style="margin-left:5px; font-weight:900;">' + partSpan + inlineTx + inlineNote + '</span></span></div>' +
+                rightBadges + '</div>';
+            } else {
+              html += '<div data-appt-id="' + a.id + '" class="' + cardCls + '" style="left:' + lPx + 'px; top:' + tPx + 'px; width:' + wPx + 'px; height:' + hPx + 'px;" draggable="true" ondragstart="clearCardPress(); onDragStartAppt(event,' + a.id + ')" ondragend="onDragEndAppt()"' + pressAttrs + ' onclick="handleCardClick(event,' + a.id + ')">' +
+                '<div class="appt-head"><span class="appt-title-wrap">' + cauTag + broTag + '<span class="appt-id">' + escapeHtml(a.chart_no) + '</span><span class="appt-name">' + escapeHtml(a.patient_name) + '</span></span></div>' +
+                '<div class="appt-tx">' + partSpan + txHtml + '</div>' +
+                noteHtml + rightBadges + '</div>';
+            }
           });
         });
       });
@@ -5421,7 +5433,7 @@
 
              // ここから a-38----1
              // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
-        // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
+        // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     function buildPsCardHtml(a, isDr, isMulti) {
       var rawNote = String(a.note || "");
       var isCaution = rawNote.indexOf("【要注意】") !== -1;
@@ -5433,12 +5445,17 @@
       var dhName = dhMatch ? dhMatch.at(1) : "";
       var showAsDh = isDhTreatmentCard(a);
       var drColorCls = "appt-dr" + (isSideCaution ? " appt-dr-side" : "") + (isDrDim ? " appt-dr-dim" : "");
-      var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? " appt-dh appt-dh-blue" : "appt-dh");
+      var dhColorCls = isDhRed ? "appt-dh appt-dh-red" : (isDhBlue ? "appt-dh appt-dh-blue" : "appt-dh");
       var baseColorCls = a.is_brothers ? "appt-bro" : (showAsDh ? dhColorCls : drColorCls);
       var cardCls = "appt-card " + baseColorCls + (isCaution ? " appt-caution" : "") + (isMulti ? " overlap-multi" : "");
       var partSpan = a.part ? '<span class="dental-sym">' + escapeHtml(a.part) + '</span> ' : '';
       var txHtml = escapeHtml(a.treatment).replace(/\n/g, " / ");
       var dhBadgeHtml = dhName ? '<span style="color:#e53e3e; font-weight:900; font-size:8.5px; background:#fff5f5; border:1px solid #feb2b2; border-radius:3px; padding:0 3px; flex-shrink:0; margin-left:auto;">' + escapeHtml(dhName) + '</span>' : '';
+      var isShortSingle = (!isMulti && Number(a.duration || 30) <= 15);
+      if (isShortSingle) {
+        return '<div class="' + cardCls + '" style="justify-content:center;">' +
+          '<div class="appt-head" style="display:flex; justify-content:space-between; align-items:center; gap:2px;"><span class="appt-title-wrap">' + (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' + escapeHtml(a.patient_name) + '</span><span style="margin-left:4px; font-weight:900;">' + partSpan + txHtml + '</span></span>' + dhBadgeHtml + '</div></div>';
+      }
       return '<div class="' + cardCls + '">' +
         '<div class="appt-head"><span class="appt-title-wrap">' + (isCaution ? '⚠️' : '') + '<span>' + escapeHtml(a.chart_no) + '</span><span>' + escapeHtml(a.patient_name) + '</span></span></div>' +
         '<div class="appt-tx" style="display:flex; justify-content:space-between; align-items:flex-end; gap:2px; width:100%;"><span>' + partSpan + txHtml + '</span>' + dhBadgeHtml + '</div></div>';
@@ -5465,6 +5482,7 @@
       }
       if (halfClosed === "AM") infoItems.push("<strong>※ 午前休診</strong>");
       if (halfClosed === "PM") infoItems.push("<strong>※ 午後休診</strong>");
+
 
 
       
