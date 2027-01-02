@@ -1125,12 +1125,11 @@
           // ●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●●
     var PRESETS = {
       dh: new Array(
-        { name: "メンテ", min: 30, dh: true },
+        { name: "メンテ", min: 30, dh: true, fav: true },
         { name: "メンテ", min: 45, dh: true },
-        { name: "メンテ", min: 60, dh: true },
-        { name: "DH（初回）", min: 60, dh: true },
-        { name: "DH（初回）", min: 45, dh: true },
-        { name: "F", min: 30, dh: true },
+        { name: "初回DH", min: 45, dh: true },
+        { name: "初回DH", min: 60, dh: true },
+        { name: "F", min: 30, dh: true, fav: true },
         { name: "P検+SRP", min: 30, dh: true },
         { name: "SRP", min: 30, dh: true },
         { name: "ブラッシング", min: 30, dh: true },
@@ -1686,7 +1685,8 @@
     function detectCatFromTreatment(txStr, laneStr) {
       var t = String(txStr || "");
       if (!t) return (String(laneStr || "").indexOf("DH") === 0) ? "dh" : "pro";
-      if (/メンテ|DH（初回）|F（フッ素）|(?:^|\s)F(?:\s|$)|P検|SRP|ブラッシング/.test(t)) return "dh";
+      var dhRe = /メンテ|初回DH|DH[（(]?初回[）)]?|F（フッ素）|(?:^|\s)F(?:\s|$)|P検|SRP|ブラッシング/;
+      if (dhRe.test(t)) return "dh";
       if (/CAD|ファイバーコア|Tec|TEk|Br|前ソ|\bIn\b|冠|imp|Set|set/i.test(t) &&
           !/個人トレー|PD-Cimp|FD-Cimp|BT|TF|義歯|インプラント|副子|Wトレー/.test(t)) return "pro";
       if (/抜髄|感根処|RCT|RCF|CR|C処|ムシバ/.test(t)) return "rct";
@@ -2167,7 +2167,6 @@
           ib("治療", 30, "治療", "") +
         '</div>';
     }
-
     function toggleRctPre() {
       rctSel.pre = (rctSel.pre === "除去") ? "" : "除去";
       var p = new Array(rctSel.pre, rctSel.item).filter(Boolean);
@@ -2361,26 +2360,39 @@
       var optHolder = (cat === "surg" || cat === "de") ? '<div id="cat-opt-area" style="display:none;"></div>' : '';
       var dhPickerHolder = (cat === "dh") ? '<div id="dh-staff-picker" style="display:none;"></div>' : '';
       var srpLock = isSrpChainActive();
-      function makePresetBtn(p, idx, isSubGrid) {
+      function makePresetBtn(p, idx, isGridCell) {
         var cls = "p-chip" + (p.dh ? " dh" : "") + (p.sub ? " sub" : "");
         var isDeGray = (cat === "de" && dePdCimpMode && p.name !== "PD-Cimp" && p.name !== "BT");
         var isSrpGray = (srpLock && cat === "dh" && p.name !== "SRP" && !p.sub);
         var isGrayOut = isDeGray || isSrpGray;
         var isPdAct = (cat === "de" && dePdCimpMode && p.name === "PD-Cimp");
         if (isPdAct) cls += " active-chip";
-        var extraSt = isSubGrid ? " padding:5px 2px; text-align:center; width:100%;" : "";
+        var styleParts = new Array();
+        if (isGridCell) {
+          styleParts.push("padding:6px 2px; text-align:center; width:100%; font-size:11.5px;");
+        }
+        if (p.fav && !isGrayOut) {
+          styleParts.push("border:2.5px solid #2c7a7b; background:#b2f5ea; color:#1d4044; font-weight:900; box-shadow:0 2px 4px rgba(44,122,123,0.25);");
+        }
+        if (isGrayOut) {
+          styleParts.push("opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;");
+        }
+        var extraSt = styleParts.join(" ");
         var st = isGrayOut
-          ? ' style="opacity:0.35; background:#edf2f7; border-color:#cbd5e0; color:#a0aec0; cursor:not-allowed;' + extraSt + '" disabled'
-          : (extraSt ? ' style="' + extraSt + '"' : '');
+          ? (' style="' + extraSt + '" disabled')
+          : (extraSt ? (' style="' + extraSt + '"') : '');
         var showMin = (p.min && (cat === "dh" || p.min !== 30)) ? (" (" + p.min + ")") : "";
         var lbl = (cat === "de" && dePdCimpMode && p.name === "BT") ? "+BT" : (p.sub ? p.name : (p.name + showMin));
         return '<button type="button" class="' + cls + '"' + st + ' onclick="applyPresetObj(\'' + cat + '\',' + idx + ')">' + lbl + '</button>';
       }
       var mainBtns = new Array(), subBtns = new Array();
       list.forEach(function(p, idx) {
-        if (p.sub) subBtns.push(makePresetBtn(p, idx, subBtns.length >= 0));
-        else mainBtns.push(makePresetBtn(p, idx, false));
+        if (p.sub) subBtns.push(makePresetBtn(p, idx, true));
+        else mainBtns.push(makePresetBtn(p, idx, cat === "dh"));
       });
+      var mainHtml = (cat === "dh")
+        ? ('<div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:5px;">' + mainBtns.join("") + '</div>')
+        : ('<div class="preset-grid">' + mainBtns.join("") + '</div>');
       var subHtml = "";
       if (subBtns.length > 0) {
         var subGridStyle = (subBtns.length >= 4)
@@ -2388,14 +2400,13 @@
           : 'display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; padding-top:7px; border-top:1px dashed #fbd38d;';
         subHtml = '<div style="' + subGridStyle + '">' + subBtns.join("") + '</div>';
       }
-      document.getElementById("preset-area").innerHTML = '<div class="preset-grid">' + mainBtns.join("") + '</div>' + subHtml + optHolder + dhPickerHolder;
+      document.getElementById("preset-area").innerHTML = mainHtml + subHtml + optHolder + dhPickerHolder;
 
       if (cat === "dh" && (selectedDhStaffs.length > 0 || srpLock)) {
         renderDhStaffPicker(true);
       }
     }
     switchCat("pro", document.getElementById("tab-pro"));
-
 
 
 
@@ -2481,7 +2492,7 @@
       var tx = String(a.treatment || "");
       var nt = String(a.note || "");
       if (nt.indexOf("【担当DH:") !== -1) return true;
-      var dhRe = /メンテ|DH[（(]?初回[）)]?|F（フッ素）|(?:^|\s)F(?:\s|$)|P検|SRP|ブラッシング/;
+      var dhRe = /メンテ|初回DH|DH[（(]?初回[）)]?|F（フッ素）|(?:^|\s)F(?:\s|$)|P検|SRP|ブラッシング/;
       if (dhRe.test(tx)) return true;
       return false;
     }
@@ -2519,7 +2530,6 @@
       clearDayCache(curDate);
       await loadAll(false, true);
     }
-
     async function onDropSlot(ev, baseTime, newLane, rowSpanCount) {
       ev.preventDefault();
       document.body.classList.remove("is-dragging");
@@ -2565,7 +2575,6 @@
         await loadAll(false, true);
       }
     }
-
     async function toggleDrDimState(id) {
       var a = appts.find(function(x) { return x.id === id; });
       if (!a) return;
